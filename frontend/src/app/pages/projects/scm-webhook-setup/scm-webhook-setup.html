@@ -1,0 +1,41 @@
+@let current = connection();
+<div class="url">
+  <label class="label" [for]="'kn-scm-webhook-url-' + current.id">{{
+    'scm.webhook.url' | transloco
+  }}</label>
+  <div class="row">
+    <input
+      readonly
+      class="value"
+      autocomplete="off"
+      [id]="'kn-scm-webhook-url-' + current.id"
+      [value]="current.webhookUrl"
+      [attr.data-testid]="'kn-scm-connection-' + current.id + '-webhook-url'"
+    />
+    <button
+      appearance="secondary"
+      size="s"
+      [tuiButtonCopy]="current.webhookUrl"
+      [attr.data-testid]="'kn-scm-connection-' + current.id + '-webhook-copy'"
+    >
+      {{ 'scm.webhook.copy' | transloco }}
+    </button>
+  </div>
+</div>
+
+<ol class="steps" [attr.data-testid]="'kn-scm-connection-' + current.id + '-webhook-steps'">
+  @for (step of steps(); track step) {
+    <li>{{ step | transloco }}</li>
+  }
+</ol>
+
+@if (selfManaged()) {
+  <output
+    tuiNotification
+    size="s"
+    appearance="warning"
+    [attr.data-testid]="'kn-scm-connection-' + current.id + '-webhook-local'"
+  >
+    {{ 'scm.webhook.' + current.type + '.local' | transloco }}
+  </output>
+}

@@ -1,0 +1,3 @@
+# Whatever the build context (repository root or a folder holding only the jar), send only the jar.
+*
+!backend/target/kanop-backend-*.jar

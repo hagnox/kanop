@@ -1,0 +1,9 @@
+{
+  "name": "invalid-mapping-cron",
+  "triggers": [
+    "schedule:61 * * * * *"
+  ],
+  "script": {
+    "file": "sso-groups.mjs"
+  }
+}

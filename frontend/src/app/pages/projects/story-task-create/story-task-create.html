@@ -1,0 +1,89 @@
+@if (!open()) {
+  <button
+    tuiButton
+    size="m"
+    type="button"
+    appearance="flat"
+    iconStart="@tui.plus"
+    data-testid="kn-story-tasks-create-open"
+    (click)="show()"
+  >
+    {{ 'details.tasks.newName' | transloco }}
+  </button>
+} @else {
+  <form
+    class="create"
+    novalidate
+    data-testid="kn-story-tasks-create-form"
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    (keydown.escape)="hide($event)"
+  >
+    <div class="name">
+      <tui-textfield tuiTextfieldSize="m" [invalid]="!!nameError()">
+        <label tuiLabel
+          >{{ 'details.tasks.newName' | transloco }}<span aria-hidden="true"> *</span></label
+        >
+        <input
+          #name
+          tuiInput
+          autocomplete="off"
+          formControlName="name"
+          maxlength="100"
+          required
+          data-testid="kn-story-tasks-create-name-input"
+        />
+      </tui-textfield>
+      <tui-error [error]="nameError()" data-testid="kn-story-tasks-create-name-error" />
+    </div>
+    <tui-textfield tuiTextfieldSize="m" class="estimation">
+      <label tuiLabel>{{ 'details.tasks.estimation' | transloco }}</label>
+      <input
+        tuiInputNumber
+        formControlName="estimation"
+        postfix=" h"
+        [min]="0"
+        [tuiNumberFormat]="numberFormat().input"
+        data-testid="kn-story-tasks-create-estimation-input"
+      />
+    </tui-textfield>
+    <button
+      tuiIconButton
+      size="m"
+      type="button"
+      appearance="flat"
+      iconStart="@tui.align-left"
+      data-testid="kn-story-tasks-create-description-toggle"
+      [attr.aria-expanded]="descriptionOpen()"
+      (click)="descriptionOpen.set(!descriptionOpen())"
+    >
+      {{
+        (descriptionOpen() ? 'details.tasks.hideDescription' : 'details.tasks.addDescription')
+          | transloco
+      }}
+    </button>
+    @if (descriptionOpen()) {
+      <tui-textfield class="description">
+        <label tuiLabel>{{ 'details.tasks.description' | transloco }}</label>
+        <textarea
+          tuiTextarea
+          formControlName="description"
+          maxlength="3000"
+          [minRows]="2"
+          [maxRows]="6"
+          data-testid="kn-story-tasks-create-description-input"
+        ></textarea>
+      </tui-textfield>
+    }
+    <button
+      tuiButton
+      size="m"
+      type="submit"
+      iconStart="@tui.plus"
+      data-testid="kn-story-tasks-create-button"
+      [loading]="saving()"
+    >
+      {{ 'details.tasks.add' | transloco }}
+    </button>
+  </form>
+}

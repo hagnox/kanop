@@ -1,0 +1,11 @@
+{
+  "name": "invalid-no-auth",
+  "path": "no-auth",
+  "methods": [
+    "GET"
+  ],
+  "runAs": "hookbot",
+  "script": {
+    "source": "export default function () { return { status: 200 }; }"
+  }
+}

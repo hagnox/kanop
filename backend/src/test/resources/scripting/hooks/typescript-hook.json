@@ -1,0 +1,9 @@
+{
+  "name": "typescript-hook",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": { "projectKeys": ["TSHOOK"] },
+  "retry": { "max": 0 },
+  "script": { "type": "text/typescript", "file": "typescript-hook.ts" }
+}

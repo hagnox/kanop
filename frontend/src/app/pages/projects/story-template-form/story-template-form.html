@@ -1,0 +1,259 @@
+<form
+  tuiForm="m"
+  novalidate
+  data-testid="kn-story-template-form"
+  [formGroup]="form"
+  (ngSubmit)="save()"
+>
+  <div class="row">
+    <div class="cell">
+      <tui-textfield [invalid]="!!nameError()">
+        <label tuiLabel
+          >{{ 'settings.templates.name' | transloco }}<span aria-hidden="true"> *</span></label
+        >
+        <input
+          tuiInput
+          autocomplete="off"
+          formControlName="name"
+          maxlength="100"
+          required
+          data-testid="kn-story-template-name-input"
+          (input)="clearNameTaken()"
+        />
+      </tui-textfield>
+      <tui-error [error]="nameError()" data-testid="kn-story-template-name-error" />
+    </div>
+    <tui-textfield tuiChevron [stringify]="typeLabel()">
+      <label tuiLabel>{{ 'settings.templates.storyType' | transloco }}</label>
+      <input tuiSelect formControlName="storyType" data-testid="kn-story-template-type-select" />
+      <tui-data-list-wrapper *tuiDropdown [items]="types" />
+    </tui-textfield>
+  </div>
+
+  <tui-textfield>
+    <label tuiLabel>{{ 'settings.templates.description' | transloco }}</label>
+    <textarea
+      tuiTextarea
+      formControlName="description"
+      [minRows]="2"
+      [maxRows]="6"
+      data-testid="kn-story-template-description-input"
+    ></textarea>
+  </tui-textfield>
+  <tui-error [error]="descriptionError()" />
+
+  <kn-color-picker
+    testId="kn-story-template-color"
+    [optional]="true"
+    [control]="form.controls.color"
+    [label]="'settings.templates.storyColor' | transloco"
+    [error]="colorError()"
+  />
+
+  <h4 class="list-title">
+    {{ 'settings.templates.tasks' | transloco: { count: tasks.length } }}
+  </h4>
+  @if (tasks.length === 0) {
+    <p class="muted" data-testid="kn-story-template-tasks-empty">
+      {{ 'settings.templates.noTask' | transloco }}
+    </p>
+  }
+  <ol
+    cdkDropList
+    knDropList
+    class="rows"
+    formArrayName="tasks"
+    data-testid="kn-story-template-tasks"
+    (knDropped)="drop($event)"
+  >
+    @for (row of tasks.controls; track row; let i = $index) {
+      <li
+        cdkDrag
+        class="item"
+        [formGroupName]="i"
+        [attr.data-testid]="'kn-story-template-task-' + i"
+      >
+        <div class="line">
+          <tui-icon
+            cdkDragHandle
+            icon="@tui.grip-vertical"
+            class="grip"
+            role="img"
+            [attr.aria-label]="'settings.templates.dragTask' | transloco"
+            [attr.data-testid]="'kn-story-template-task-' + i + '-handle'"
+          />
+          <span class="position">{{ i + 1 }}</span>
+          <div class="cell name">
+            <tui-textfield tuiTextfieldSize="m" [invalid]="!!taskError(row, 'name')">
+              <label tuiLabel
+                >{{ 'settings.templates.taskName' | transloco
+                }}<span aria-hidden="true"> *</span></label
+              >
+              <input
+                tuiInput
+                autocomplete="off"
+                formControlName="name"
+                maxlength="100"
+                required
+                [attr.data-testid]="'kn-story-template-task-' + i + '-name'"
+              />
+            </tui-textfield>
+            <tui-error [error]="taskError(row, 'name')" />
+          </div>
+          <tui-textfield tuiTextfieldSize="m" class="estimation">
+            <label tuiLabel>{{ 'details.tasks.estimation' | transloco }}</label>
+            <input
+              tuiInputNumber
+              formControlName="estimation"
+              postfix=" h"
+              [min]="0"
+              [tuiNumberFormat]="numberFormat().input"
+              [attr.data-testid]="'kn-story-template-task-' + i + '-estimation'"
+            />
+          </tui-textfield>
+          @if (repositories().length > 0) {
+            <tui-textfield
+              tuiChevron
+              tuiTextfieldSize="m"
+              tuiDropdownLimitWidth="min"
+              class="repository"
+              [stringify]="repositoryLabel()"
+            >
+              <label tuiLabel>{{ 'settings.templates.repository' | transloco }}</label>
+              <input
+                tuiSelect
+                formControlName="repositoryId"
+                [placeholder]="'settings.templates.anyRepository' | transloco"
+                knHintWhileClosed
+                [tuiHintOverflow]="repositoryHint(row.controls.repositoryId.value)"
+                [attr.data-testid]="'kn-story-template-task-' + i + '-repository'"
+              />
+              <tui-data-list-wrapper
+                *tuiDropdown
+                class="repository-options"
+                [items]="repositoryIds()"
+                [itemContent]="repositoryOption"
+              />
+            </tui-textfield>
+          }
+          <div class="tools">
+            <button
+              tuiIconButton
+              size="xs"
+              appearance="flat"
+              type="button"
+              iconStart="@tui.arrow-up"
+              [disabled]="i === 0"
+              [attr.aria-label]="'settings.templates.moveUp' | transloco: { position: i + 1 }"
+              [attr.data-testid]="'kn-story-template-task-' + i + '-up'"
+              (click)="move(i, i - 1)"
+            ></button>
+            <button
+              tuiIconButton
+              size="xs"
+              appearance="flat"
+              type="button"
+              iconStart="@tui.arrow-down"
+              [disabled]="i === tasks.length - 1"
+              [attr.aria-label]="'settings.templates.moveDown' | transloco: { position: i + 1 }"
+              [attr.data-testid]="'kn-story-template-task-' + i + '-down'"
+              (click)="move(i, i + 1)"
+            ></button>
+            <button
+              tuiIconButton
+              size="xs"
+              appearance="flat"
+              type="button"
+              iconStart="@tui.align-left"
+              [attr.aria-expanded]="unfolded().has(row)"
+              [attr.aria-label]="
+                'settings.templates.toggleTaskDescription' | transloco: { position: i + 1 }
+              "
+              [attr.data-testid]="'kn-story-template-task-' + i + '-description-toggle'"
+              (click)="toggleDescription(row)"
+            ></button>
+            <button
+              tuiIconButton
+              size="xs"
+              appearance="action-destructive"
+              type="button"
+              iconStart="@tui.trash"
+              [attr.aria-label]="'settings.templates.removeTask' | transloco: { position: i + 1 }"
+              [attr.data-testid]="'kn-story-template-task-' + i + '-remove'"
+              (click)="removeTask(i)"
+            ></button>
+          </div>
+        </div>
+        <kn-color-picker
+          class="indent"
+          [testId]="'kn-story-template-task-' + i + '-color'"
+          [optional]="true"
+          [control]="row.controls.color"
+          [label]="'board.fields.color' | transloco"
+        />
+        @if (unfolded().has(row)) {
+          <tui-textfield>
+            <label tuiLabel>{{ 'settings.templates.taskDescription' | transloco }}</label>
+            <textarea
+              tuiTextarea
+              formControlName="description"
+              maxlength="3000"
+              [minRows]="1"
+              [maxRows]="6"
+              [attr.data-testid]="'kn-story-template-task-' + i + '-description'"
+            ></textarea>
+          </tui-textfield>
+          <tui-error [error]="taskError(row, 'description')" />
+        }
+      </li>
+    }
+  </ol>
+  <ng-template #repositoryOption let-id>
+    <kn-repository-option
+      [type]="repositoryType(id)"
+      [path]="repositoryPath(id)"
+      [attr.data-testid]="'kn-story-template-repository-option-' + id"
+    />
+  </ng-template>
+  @if (repositories().length > 0) {
+    <p class="muted hint">{{ 'settings.templates.repositoryHint' | transloco }}</p>
+  }
+  <div class="kn-visually-hidden" aria-live="polite" data-testid="kn-story-template-announcer">
+    {{ announcement() }}
+  </div>
+
+  <footer class="actions">
+    <button
+      tuiButton
+      size="m"
+      appearance="secondary"
+      type="button"
+      iconStart="@tui.plus"
+      data-testid="kn-story-template-add-task"
+      [disabled]="tasks.length >= maxTasks"
+      (click)="addTask()"
+    >
+      {{ 'settings.templates.addTask' | transloco }}
+    </button>
+    <span class="spacer"></span>
+    <button
+      tuiButton
+      size="m"
+      appearance="secondary"
+      type="button"
+      data-testid="kn-story-template-cancel"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      size="m"
+      type="submit"
+      data-testid="kn-story-template-save"
+      [loading]="saving()"
+    >
+      {{ 'common.save' | transloco }}
+    </button>
+  </footer>
+</form>

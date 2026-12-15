@@ -1,0 +1,96 @@
+<section class="spaces" data-testid="kn-spaces-page">
+  <kn-page-header
+    testId="kn-spaces-title"
+    [heading]="'spaces.title' | transloco"
+    [subtitle]="'spaces.subtitle' | transloco"
+    [count]="loading() || failed() ? null : spaces().length"
+  >
+    @if (canCreate() && spaces().length > 0) {
+      <button
+        knPageActions
+        tuiButton
+        size="s"
+        type="button"
+        iconStart="@tui.plus"
+        data-testid="kn-spaces-create-button"
+        (click)="openCreate()"
+      >
+        {{ 'spaces.create.open' | transloco }}
+      </button>
+    }
+  </kn-page-header>
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-spaces-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  } @else if (failed()) {
+    <tui-block-status size="m" role="alert" data-testid="kn-spaces-error">
+      <h4>{{ 'common.loadFailed' | transloco }}</h4>
+      {{ 'errors.UNKNOWN' | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-spaces-retry-button"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (spaces().length > 0) {
+    <ul class="grid" data-testid="kn-spaces-list">
+      @for (space of spaces(); track space.id) {
+        <li>
+          <a
+            appearance="floating"
+            class="card"
+            tuiCardLarge
+            [attr.data-testid]="'kn-spaces-card-' + space.key"
+            [routerLink]="home(space.key)"
+          >
+            <header tuiHeader>
+              <h2 tuiTitle>
+                <span class="key" data-testid="kn-spaces-card-key">{{ space.key }}</span>
+                <span tuiSubtitle tuiHintOverflow class="name" data-testid="kn-spaces-card-name">{{
+                  space.name
+                }}</span>
+              </h2>
+            </header>
+            <div class="badges">
+              <span
+                tuiBadge
+                appearance="info"
+                iconStart="@tui.book-open"
+                data-testid="kn-spaces-card-role-badge"
+                >{{ 'spaces.roles.' + (space.role ?? 'ADMIN') | transloco }}</span
+              >
+            </div>
+          </a>
+        </li>
+      }
+    </ul>
+  } @else {
+    <tui-block-status size="m" role="status" data-testid="kn-spaces-empty">
+      <tui-icon tuiSlot="top" icon="@tui.library" />
+      <h4>{{ 'spaces.emptyTitle' | transloco }}</h4>
+      {{ (canCreate() ? 'spaces.emptyAdmin' : 'spaces.emptyMember') | transloco }}
+      @if (canCreate()) {
+        <button
+          tuiButton
+          size="s"
+          type="button"
+          iconStart="@tui.plus"
+          data-testid="kn-spaces-empty-create-button"
+          (click)="openCreate()"
+        >
+          {{ 'spaces.create.first' | transloco }}
+        </button>
+      }
+    </tui-block-status>
+  }
+</section>

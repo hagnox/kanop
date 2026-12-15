@@ -1,0 +1,214 @@
+<section
+  tuiCardLarge="compact"
+  appearance="outline-grayscale"
+  class="editor"
+  [attr.data-testid]="'kn-board-columns-' + board()"
+>
+  <div class="grid">
+    <ol class="columns">
+      @for (column of columns(); track column.id) {
+        @if (drafts()[column.id]; as draft) {
+          <li class="column" [attr.data-testid]="key(column)">
+            <div class="name">
+              <tui-textfield tuiTextfieldSize="m">
+                <label tuiLabel>{{ 'settings.columns.name' | transloco }}</label>
+                <input
+                  tuiInput
+                  maxlength="50"
+                  [readOnly]="!editable()"
+                  [tuiHintOverflow]="draft.name"
+                  [ngModel]="draft.name"
+                  [attr.data-testid]="key(column) + '-name'"
+                  (ngModelChange)="edit(column, { name: $event })"
+                />
+              </tui-textfield>
+              @if (draft.name | columnName; as shown) {
+                @if (shown !== draft.name) {
+                  <small class="shown-as" [attr.data-testid]="key(column) + '-shown-as'">{{
+                    'settings.columns.shownAs' | transloco: { name: shown }
+                  }}</small>
+                }
+              }
+            </div>
+            <tui-textfield
+              tuiChevron
+              tuiTextfieldSize="m"
+              [tuiTextfieldCleaner]="false"
+              [stringify]="categoryLabel()"
+              [tuiHint]="
+                editable() && lastOfCategory(column)
+                  ? ('settings.columns.keepOne' | transloco)
+                  : null
+              "
+            >
+              <label tuiLabel>{{ 'settings.columns.category' | transloco }}</label>
+              <input
+                tuiSelect
+                [readOnly]="!editable() || lastOfCategory(column)"
+                [ngModel]="draft.category"
+                [attr.data-testid]="key(column) + '-category'"
+                (ngModelChange)="edit(column, { category: $event })"
+              />
+              <tui-data-list-wrapper *tuiDropdown [items]="categories" />
+            </tui-textfield>
+            <tui-textfield tuiTextfieldSize="m">
+              <label tuiLabel>{{ 'settings.columns.wip' | transloco }}</label>
+              <input
+                tuiInputNumber
+                [min]="1"
+                [readOnly]="!editable()"
+                [ngModel]="draft.wipLimit"
+                [attr.data-testid]="key(column) + '-wip'"
+                (ngModelChange)="edit(column, { wipLimit: $event })"
+              />
+            </tui-textfield>
+            @if (editable()) {
+              <span class="actions">
+                @let leftBlocked = moveBlocked(column, -1);
+                <button
+                  tuiIconButton
+                  size="xs"
+                  appearance="flat"
+                  type="button"
+                  iconStart="@tui.chevron-left"
+                  [disabled]="busy()"
+                  [attr.aria-disabled]="leftBlocked ? true : null"
+                  [tuiAppearanceState]="leftBlocked ? 'disabled' : null"
+                  [tuiHint]="leftBlocked ? (leftBlocked | transloco) : null"
+                  [tuiHintDescribe]
+                  [attr.aria-describedby]="leftBlocked ? key(column) + '-left-reason' : null"
+                  [attr.aria-label]="'settings.columns.moveLeft' | transloco: { name: column.name }"
+                  [attr.data-testid]="key(column) + '-left'"
+                  (click)="leftBlocked || shift(column, -1)"
+                ></button>
+                @let rightBlocked = moveBlocked(column, 1);
+                <button
+                  tuiIconButton
+                  size="xs"
+                  appearance="flat"
+                  type="button"
+                  iconStart="@tui.chevron-right"
+                  [disabled]="busy()"
+                  [attr.aria-disabled]="rightBlocked ? true : null"
+                  [tuiAppearanceState]="rightBlocked ? 'disabled' : null"
+                  [tuiHint]="rightBlocked ? (rightBlocked | transloco) : null"
+                  [tuiHintDescribe]
+                  [attr.aria-describedby]="rightBlocked ? key(column) + '-right-reason' : null"
+                  [attr.aria-label]="
+                    'settings.columns.moveRight' | transloco: { name: column.name }
+                  "
+                  [attr.data-testid]="key(column) + '-right'"
+                  (click)="rightBlocked || shift(column, 1)"
+                ></button>
+                @let deleteBlocked = lastOfCategory(column);
+                <button
+                  tuiIconButton
+                  size="xs"
+                  appearance="action-destructive"
+                  type="button"
+                  iconStart="@tui.trash"
+                  [disabled]="busy()"
+                  [attr.aria-disabled]="deleteBlocked ? true : null"
+                  [tuiAppearanceState]="deleteBlocked ? 'disabled' : null"
+                  [tuiHint]="deleteBlocked ? ('settings.columns.keepOne' | transloco) : null"
+                  [tuiHintDescribe]
+                  [attr.aria-describedby]="deleteBlocked ? key(column) + '-delete-reason' : null"
+                  [attr.aria-label]="'settings.columns.delete' | transloco: { name: column.name }"
+                  [attr.data-testid]="key(column) + '-delete'"
+                  (click)="deleteBlocked || remove(column)"
+                ></button>
+                @if (leftBlocked) {
+                  <span class="kn-visually-hidden" [id]="key(column) + '-left-reason'">{{
+                    leftBlocked | transloco
+                  }}</span>
+                }
+                @if (rightBlocked) {
+                  <span class="kn-visually-hidden" [id]="key(column) + '-right-reason'">{{
+                    rightBlocked | transloco
+                  }}</span>
+                }
+                @if (deleteBlocked) {
+                  <span class="kn-visually-hidden" [id]="key(column) + '-delete-reason'">{{
+                    'settings.columns.keepOne' | transloco
+                  }}</span>
+                }
+              </span>
+            }
+          </li>
+        }
+      }
+    </ol>
+
+    @if (editable()) {
+      <form
+        class="column"
+        [attr.data-testid]="'kn-board-columns-' + board() + '-add'"
+        (ngSubmit)="add()"
+      >
+        <tui-textfield tuiTextfieldSize="m">
+          <label tuiLabel>{{ 'settings.columns.newName' | transloco }}</label>
+          <input
+            tuiInput
+            name="name"
+            maxlength="50"
+            [ngModel]="newColumn().name"
+            [attr.data-testid]="'kn-board-columns-' + board() + '-add-name'"
+            (ngModelChange)="updateNew({ name: $event })"
+          />
+        </tui-textfield>
+        <tui-textfield
+          tuiChevron
+          tuiTextfieldSize="m"
+          [tuiTextfieldCleaner]="false"
+          [stringify]="categoryLabel()"
+        >
+          <label tuiLabel>{{ 'settings.columns.category' | transloco }}</label>
+          <input
+            tuiSelect
+            name="category"
+            [ngModel]="newColumn().category"
+            [attr.data-testid]="'kn-board-columns-' + board() + '-add-category'"
+            (ngModelChange)="updateNew({ category: $event })"
+          />
+          <tui-data-list-wrapper *tuiDropdown [items]="categories" />
+        </tui-textfield>
+        <tui-textfield tuiTextfieldSize="m">
+          <label tuiLabel>{{ 'settings.columns.wip' | transloco }}</label>
+          <input
+            tuiInputNumber
+            name="wip"
+            [min]="1"
+            [ngModel]="newColumn().wipLimit"
+            [attr.data-testid]="'kn-board-columns-' + board() + '-add-wip'"
+            (ngModelChange)="updateNew({ wipLimit: $event })"
+          />
+        </tui-textfield>
+        <button
+          tuiButton
+          size="m"
+          type="submit"
+          iconStart="@tui.plus"
+          [disabled]="busy() || !newColumn().name.trim()"
+          [attr.data-testid]="'kn-board-columns-' + board() + '-add-button'"
+        >
+          {{ 'settings.columns.add' | transloco }}
+        </button>
+      </form>
+    }
+  </div>
+  @if (editable()) {
+    <div class="save">
+      <button
+        tuiButton
+        size="m"
+        appearance="primary"
+        type="button"
+        [disabled]="busy() || !canSave()"
+        [attr.data-testid]="'kn-board-columns-' + board() + '-save'"
+        (click)="saveAll()"
+      >
+        {{ 'common.save' | transloco }}
+      </button>
+    </div>
+  }
+</section>

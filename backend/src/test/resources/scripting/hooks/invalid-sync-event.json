@@ -1,0 +1,7 @@
+{
+  "name": "invalid-sync-event",
+  "on": "story.deleted",
+  "mode": "sync",
+  "runAs": "hookbot",
+  "script": { "source": "export default function () {}" }
+}

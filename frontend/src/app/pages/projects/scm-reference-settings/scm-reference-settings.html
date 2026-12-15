@@ -1,0 +1,180 @@
+<h2 class="title" id="kn-scm-reference-title">{{ 'scm.reference.title' | transloco }}</h2>
+<p class="kn-section-hint">{{ 'scm.reference.hint' | transloco }}</p>
+
+@if (loading()) {
+  <div class="kn-skeleton-list" role="status" data-testid="kn-scm-reference-loading">
+    <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+    <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+  </div>
+} @else if (failed()) {
+  <p class="kn-section-hint" role="alert" data-testid="kn-scm-reference-error">
+    {{ 'common.loadFailed' | transloco }}
+    <button
+      tuiButton
+      size="xs"
+      appearance="flat"
+      type="button"
+      data-testid="kn-scm-reference-retry"
+      (click)="load()"
+    >
+      {{ 'common.retry' | transloco }}
+    </button>
+  </p>
+} @else {
+  <form
+    tuiForm="m"
+    class="kn-field-width"
+    novalidate
+    data-testid="kn-scm-reference-form"
+    [formGroup]="form"
+    (ngSubmit)="save()"
+  >
+    <tui-textfield [invalid]="!!prefixError()" [tuiTextfieldCleaner]="false">
+      <label tuiLabel>{{ 'scm.reference.prefix' | transloco }}</label>
+      <input
+        tuiInput
+        autocomplete="off"
+        formControlName="prefix"
+        [readOnly]="!editable()"
+        [placeholder]="pkey()"
+        [attr.maxlength]="limits.prefix"
+        data-testid="kn-scm-reference-prefix-input"
+      />
+    </tui-textfield>
+    <tui-error [error]="prefixError()" data-testid="kn-scm-reference-prefix-error" />
+    <p class="kn-section-hint">{{ 'scm.reference.prefixHint' | transloco: { key: pkey() } }}</p>
+
+    <div class="patterns">
+      <div class="cell">
+        <tui-textfield [invalid]="!!storyPatternError()" [tuiTextfieldCleaner]="false">
+          <label tuiLabel>{{ 'scm.reference.storyPattern' | transloco }}</label>
+          <input
+            tuiInput
+            autocomplete="off"
+            formControlName="storyPattern"
+            [readOnly]="!editable()"
+            [attr.maxlength]="limits.pattern"
+            data-testid="kn-scm-reference-story-pattern-input"
+          />
+        </tui-textfield>
+        <tui-error [error]="storyPatternError()" data-testid="kn-scm-reference-story-error" />
+        <p class="example" data-testid="kn-scm-reference-story-example">
+          {{ 'scm.reference.example' | transloco }} <code>{{ storyExample() }}</code>
+        </p>
+      </div>
+      <div class="cell">
+        <tui-textfield [invalid]="!!taskPatternError()" [tuiTextfieldCleaner]="false">
+          <label tuiLabel>{{ 'scm.reference.taskPattern' | transloco }}</label>
+          <input
+            tuiInput
+            autocomplete="off"
+            formControlName="taskPattern"
+            [readOnly]="!editable()"
+            [attr.maxlength]="limits.pattern"
+            data-testid="kn-scm-reference-task-pattern-input"
+          />
+        </tui-textfield>
+        <tui-error [error]="taskPatternError()" data-testid="kn-scm-reference-task-error" />
+        <p class="example" data-testid="kn-scm-reference-task-example">
+          {{ 'scm.reference.example' | transloco }} <code>{{ taskExample() }}</code>
+        </p>
+      </div>
+    </div>
+    <tui-error [error]="serverPatternError()" data-testid="kn-scm-reference-pattern-server-error" />
+    <p class="kn-section-hint">{{ 'scm.reference.patternHint' | transloco }}</p>
+
+    <tui-textfield multi [invalid]="!!keywordsError()" [tuiTextfieldCleaner]="false">
+      <label tuiLabel>{{ 'scm.reference.keywords' | transloco }}</label>
+      <input
+        tuiInputChip
+        formControlName="closingKeywords"
+        [separator]="separator"
+        [readOnly]="!editable()"
+        [placeholder]="editable() ? ('scm.reference.keywordsPlaceholder' | transloco) : ''"
+        data-testid="kn-scm-reference-keywords-input"
+      />
+    </tui-textfield>
+    <tui-error [error]="keywordsError()" data-testid="kn-scm-reference-keywords-error" />
+    <p class="kn-section-hint">{{ 'scm.reference.keywordsHint' | transloco }}</p>
+
+    <h3 class="title subtitle" id="kn-scm-branches-title">
+      {{ 'scm.branches.title' | transloco }}
+    </h3>
+    <div class="cell">
+      <tui-textfield [invalid]="!!branchTemplateError()" [tuiTextfieldCleaner]="false">
+        <label tuiLabel>{{ 'scm.branches.template' | transloco }}</label>
+        <input
+          tuiInput
+          autocomplete="off"
+          spellcheck="false"
+          formControlName="branchTemplate"
+          [readOnly]="!editable()"
+          [attr.maxlength]="limits.branchTemplate"
+          data-testid="kn-scm-branches-template-input"
+        />
+      </tui-textfield>
+      <div class="status">
+        <tui-error [error]="branchTemplateError()" data-testid="kn-scm-branches-template-error" />
+        @if (branchExample(); as example) {
+          <p class="example" data-testid="kn-scm-branches-example">
+            {{ 'scm.reference.example' | transloco }} <code class="branch">{{ example }}</code>
+          </p>
+        }
+      </div>
+    </div>
+    <p class="kn-section-hint">{{ 'scm.branches.templateHint' | transloco }}</p>
+
+    <label tuiLabel>
+      <input
+        tuiSwitch
+        type="checkbox"
+        formControlName="commentOnReviews"
+        data-testid="kn-scm-branches-comment-switch"
+      />
+      {{ 'scm.branches.commentOnReviews' | transloco }}
+    </label>
+    <p class="kn-section-hint">{{ 'scm.branches.commentOnReviewsHint' | transloco }}</p>
+
+    <h3 class="title subtitle" id="kn-scm-release-tags-title">
+      {{ 'scm.releaseTags.title' | transloco }}
+    </h3>
+    <div class="cell">
+      <tui-textfield [invalid]="!!releaseTagError()" [tuiTextfieldCleaner]="false">
+        <label tuiLabel>{{ 'scm.releaseTags.pattern' | transloco }}</label>
+        <input
+          tuiInput
+          autocomplete="off"
+          spellcheck="false"
+          formControlName="releaseTagPattern"
+          [readOnly]="!editable()"
+          [attr.maxlength]="limits.releaseTagPattern"
+          data-testid="kn-scm-release-tag-input"
+        />
+      </tui-textfield>
+      <div class="status">
+        <tui-error [error]="releaseTagError()" data-testid="kn-scm-release-tag-error" />
+        @if (releaseTagExample(); as example) {
+          <p class="example" data-testid="kn-scm-release-tag-example">
+            {{ 'scm.releaseTags.example' | transloco: { version: exampleVersion } }}
+            <code class="branch">{{ example }}</code>
+          </p>
+        }
+      </div>
+    </div>
+    <p class="kn-section-hint">{{ 'scm.releaseTags.hint' | transloco }}</p>
+
+    @if (editable()) {
+      <footer class="footer">
+        <button
+          tuiButton
+          size="m"
+          type="submit"
+          data-testid="kn-scm-reference-save-button"
+          [loading]="saving()"
+        >
+          {{ 'common.save' | transloco }}
+        </button>
+      </footer>
+    }
+  </form>
+}

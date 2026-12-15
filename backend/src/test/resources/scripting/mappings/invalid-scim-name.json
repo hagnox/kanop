@@ -1,0 +1,9 @@
+{
+  "name": "scim",
+  "triggers": [
+    "login"
+  ],
+  "script": {
+    "file": "sso-groups.mjs"
+  }
+}

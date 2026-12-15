@@ -1,0 +1,10 @@
+{{ data.text }}
+<a
+  tuiLink
+  class="link"
+  data-testid="kn-link-toast-link"
+  [routerLink]="data.commands"
+  [queryParams]="data.queryParams ?? null"
+  (click)="follow()"
+  >{{ data.link }}</a
+>

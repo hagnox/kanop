@@ -1,0 +1,83 @@
+<form
+  tuiForm="m"
+  novalidate
+  data-testid="kn-release-dialog-form"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+  <tui-textfield>
+    <label tuiLabel
+      >{{ 'planning.fields.name' | transloco }}<span aria-hidden="true"> *</span></label
+    >
+    <input
+      tuiAutoFocus
+      tuiInput
+      autocomplete="off"
+      formControlName="name"
+      required
+      data-testid="kn-release-dialog-name-input"
+      (input)="clearServerErrors()"
+    />
+  </tui-textfield>
+  <tui-error [error]="nameError()" data-testid="kn-release-dialog-name-error" />
+
+  <tui-textfield>
+    <label tuiLabel>{{ 'planning.fields.vision' | transloco }}</label>
+    <textarea
+      tuiTextarea
+      formControlName="vision"
+      data-testid="kn-release-dialog-vision-input"
+    ></textarea>
+  </tui-textfield>
+  <tui-error [error]="visionError()" />
+
+  <tui-textfield>
+    <label tuiLabel
+      >{{ 'planning.fields.startDate' | transloco }}<span aria-hidden="true"> *</span></label
+    >
+    <input
+      tuiInputDate
+      formControlName="startDate"
+      required
+      data-testid="kn-release-dialog-start-input"
+      (input)="clearServerErrors()"
+    />
+    <tui-calendar *tuiDropdown />
+  </tui-textfield>
+  <tui-error [error]="startError()" data-testid="kn-release-dialog-start-error" />
+
+  <tui-textfield>
+    <label tuiLabel
+      >{{ 'planning.fields.endDate' | transloco }}<span aria-hidden="true"> *</span></label
+    >
+    <input
+      tuiInputDate
+      formControlName="endDate"
+      required
+      data-testid="kn-release-dialog-end-input"
+      (input)="clearServerErrors()"
+    />
+    <tui-calendar *tuiDropdown />
+  </tui-textfield>
+  <tui-error [error]="endError()" data-testid="kn-release-dialog-end-error" />
+
+  <footer>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-release-dialog-cancel-button"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      type="submit"
+      data-testid="kn-release-dialog-submit-button"
+      [loading]="loading()"
+    >
+      {{ (editing ? 'common.save' : 'planning.releases.create') | transloco }}
+    </button>
+  </footer>
+</form>

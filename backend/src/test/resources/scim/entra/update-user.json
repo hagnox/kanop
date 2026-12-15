@@ -1,0 +1,32 @@
+{
+  "schemas": [
+    "urn:ietf:params:scim:api:messages:2.0:PatchOp"
+  ],
+  "Operations": [
+    {
+      "op": "Replace",
+      "path": "emails[type eq \"work\"].value",
+      "value": "Adele.Vance@contoso.example"
+    },
+    {
+      "op": "Replace",
+      "path": "name.familyName",
+      "value": "Vance-Ortiz"
+    },
+    {
+      "op": "Replace",
+      "path": "displayName",
+      "value": "Adele Vance-Ortiz"
+    },
+    {
+      "op": "Add",
+      "path": "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:department",
+      "value": "Sales"
+    },
+    {
+      "op": "Replace",
+      "path": "title",
+      "value": "Sales Manager"
+    }
+  ]
+}

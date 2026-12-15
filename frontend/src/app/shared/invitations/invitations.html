@@ -1,0 +1,169 @@
+<section class="invitations" [attr.data-testid]="testId()">
+  <h2 class="title">{{ 'invitations.title' | transloco }}</h2>
+  <p class="kn-section-hint">{{ 'invitations.hint.' + scope() | transloco }}</p>
+
+  <form
+    class="form"
+    [formGroup]="form"
+    [attr.data-testid]="testId() + '-form'"
+    (ngSubmit)="invite()"
+  >
+    <div class="email">
+      <tui-textfield tuiTextfieldSize="m">
+        <label tuiLabel
+          >{{ 'invitations.email' | transloco }}<span aria-hidden="true"> *</span></label
+        >
+        <input
+          #emailInput
+          tuiInput
+          type="email"
+          autocomplete="off"
+          required
+          formControlName="email"
+          [attr.data-testid]="testId() + '-email-input'"
+        />
+      </tui-textfield>
+      <tui-error [attr.data-testid]="testId() + '-email-error'" [error]="emailError()" />
+    </div>
+
+    <tui-textfield
+      tuiChevron
+      tuiDropdownLimitWidth="min"
+      tuiTextfieldSize="m"
+      class="role"
+      [tuiTextfieldCleaner]="false"
+      [stringify]="roleLabel()"
+    >
+      <label tuiLabel>{{ 'invitations.role' | transloco }}</label>
+      <input tuiSelect formControlName="role" [attr.data-testid]="testId() + '-role-select'" />
+      <tui-data-list-wrapper *tuiDropdown [items]="roles()" />
+    </tui-textfield>
+
+    <button
+      tuiButton
+      size="m"
+      type="submit"
+      [attr.data-testid]="testId() + '-invite-button'"
+      [disabled]="readonly() || busy()"
+    >
+      {{ 'invitations.invite' | transloco }}
+    </button>
+  </form>
+
+  @if (link(); as shown) {
+    <output
+      tuiNotification
+      appearance="warning"
+      size="s"
+      class="link"
+      [attr.data-testid]="testId() + '-link-notice'"
+    >
+      <span>{{ 'invitations.noMail' | transloco: { email: shown.email } }}</span>
+      <span class="link-row">
+        <tui-textfield tuiTextfieldSize="s" class="link-field">
+          <input
+            tuiInput
+            [readOnly]="true"
+            [value]="shown.url"
+            [attr.aria-label]="'invitations.link' | transloco"
+            [attr.data-testid]="testId() + '-link'"
+          />
+        </tui-textfield>
+        <button
+          tuiButton
+          appearance="secondary"
+          size="s"
+          type="button"
+          iconStart="@tui.copy"
+          [attr.data-testid]="testId() + '-copy-button'"
+          (click)="copy(shown.url)"
+        >
+          {{ 'invitations.copy' | transloco }}
+        </button>
+      </span>
+    </output>
+  }
+
+  @if (failed()) {
+    <output tuiNotification appearance="negative" size="s" [attr.data-testid]="testId() + '-error'">
+      <span>{{ 'invitations.loadFailed' | transloco }}</span>
+      <button tuiButton appearance="secondary" size="xs" type="button" (click)="reload()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </output>
+  } @else if (invitations().length === 0) {
+    <p class="empty" [attr.data-testid]="testId() + '-empty'">
+      {{ 'invitations.empty' | transloco }}
+    </p>
+  } @else {
+    <div class="scroll">
+      <table tuiTable class="kn-stacked-table" [attr.data-testid]="testId() + '-table'">
+        <thead>
+          <tr>
+            <th tuiTh>{{ 'invitations.email' | transloco }}</th>
+            <th tuiTh>{{ 'invitations.role' | transloco }}</th>
+            <th tuiTh>{{ 'invitations.expires' | transloco }}</th>
+            <th tuiTh>
+              <span class="kn-visually-hidden">{{ 'invitations.actions' | transloco }}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody tuiTbody [data]="invitations()">
+          @for (invitation of invitations(); track invitation.id) {
+            <tr tabindex="-1" [attr.data-testid]="testId() + '-row-' + invitation.email">
+              <td tuiTd class="address">
+                <span class="email" tuiHintOverflow>{{ invitation.email }}</span>
+                @if (inviter(invitation); as name) {
+                  <span class="inviter" tuiHintOverflow>{{
+                    'invitations.invitedBy' | transloco: { name }
+                  }}</span>
+                }
+              </td>
+              <td tuiTd class="nowrap" [attr.data-label]="'invitations.role' | transloco">
+                <span tuiBadge appearance="neutral">{{
+                  'roles.' + invitation.role | transloco
+                }}</span>
+              </td>
+              <td tuiTd class="nowrap" [attr.data-label]="'invitations.expires' | transloco">
+                @if (invitation.expired) {
+                  <span
+                    tuiBadge
+                    appearance="error"
+                    [attr.data-testid]="testId() + '-expired-' + invitation.email"
+                    >{{ 'invitations.expired' | transloco }}</span
+                  >
+                } @else {
+                  {{ invitation.expiresAt | dateTime: 'date' }}
+                }
+              </td>
+              <td tuiTd class="actions">
+                <button
+                  tuiButton
+                  appearance="flat"
+                  size="s"
+                  type="button"
+                  [attr.data-testid]="testId() + '-renew-' + invitation.email"
+                  [disabled]="readonly() || busy()"
+                  (click)="renew(invitation)"
+                >
+                  {{ 'invitations.renew' | transloco }}
+                </button>
+                <button
+                  tuiButton
+                  appearance="action-destructive"
+                  size="s"
+                  type="button"
+                  [attr.data-testid]="testId() + '-revoke-' + invitation.email"
+                  [disabled]="readonly()"
+                  (click)="revoke(invitation)"
+                >
+                  {{ 'invitations.revoke' | transloco }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

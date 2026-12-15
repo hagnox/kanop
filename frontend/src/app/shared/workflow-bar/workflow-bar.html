@@ -1,0 +1,14 @@
+<ol class="bar" data-testid="kn-workflow-bar">
+  @for (step of steps(); track step.state) {
+    <li
+      class="step"
+      tuiHintOverflow
+      [class.current]="step.state === current()"
+      [style.--kn-step-color]="'var(--kn-state-' + step.state + ')'"
+      [attr.aria-current]="step.state === current() ? 'step' : null"
+      [attr.data-testid]="'kn-workflow-step-' + step.state"
+    >
+      {{ step.labelKey | transloco }}
+    </li>
+  }
+</ol>

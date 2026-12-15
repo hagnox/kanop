@@ -1,0 +1,122 @@
+<span
+  knAppTheme
+  class="trigger"
+  tuiDropdownAlign="end"
+  [tuiDropdown]="panel"
+  [tuiDropdownMaxHeight]="480"
+  [tuiDropdownOpen]="open()"
+  (tuiDropdownOpenChange)="toggle($event)"
+>
+  <tui-badged-content tuiTheme="dark">
+    @if (unread() > 0) {
+      <tui-badge-notification
+        size="s"
+        tuiSlot="top"
+        class="count"
+        aria-hidden="true"
+        data-testid="kn-shell-notifications-count"
+        >{{ badge() }}</tui-badge-notification
+      >
+    }
+    <button
+      appearance="flat-grayscale"
+      iconStart="@tui.bell"
+      tuiIconButton
+      type="button"
+      class="bell"
+      knHintWhileClosed
+      data-testid="kn-shell-notifications-button"
+      [attr.aria-label]="
+        unread() > 0
+          ? ('shell.notificationsUnread' | transloco: { count: badge() })
+          : ('shell.notifications' | transloco)
+      "
+      [tuiHint]="'shell.notifications' | transloco"
+    ></button>
+  </tui-badged-content>
+</span>
+
+<ng-template #panel>
+  <div class="panel" data-testid="kn-shell-notifications-panel">
+    <h2 class="title">{{ 'notifications.title' | transloco }}</h2>
+    @if (loading()) {
+      <tui-loader class="state" size="m" data-testid="kn-shell-notifications-loading" />
+    } @else if (failed()) {
+      <div class="state" role="alert" data-testid="kn-shell-notifications-error">
+        <p>{{ 'notifications.loadError' | transloco }}</p>
+        <button
+          appearance="secondary"
+          size="s"
+          tuiButton
+          type="button"
+          data-testid="kn-shell-notifications-retry-button"
+          (click)="load()"
+        >
+          {{ 'common.retry' | transloco }}
+        </button>
+      </div>
+    } @else if (groups().length === 0) {
+      <p class="state empty" data-testid="kn-shell-notifications-empty">
+        {{ 'notifications.empty' | transloco }}
+      </p>
+    } @else {
+      @for (group of groups(); track group.projectId) {
+        <section
+          class="group"
+          [attr.aria-labelledby]="'kn-notifications-project-' + group.projectId"
+        >
+          <a
+            class="project"
+            [id]="'kn-notifications-project-' + group.projectId"
+            [routerLink]="['/projects', group.projectPkey]"
+            [attr.data-testid]="'kn-shell-notifications-project-' + group.projectId"
+            (click)="close()"
+            >{{ group.projectName }}</a
+          >
+          <ul class="items">
+            @for (activity of group.activities; track activity.id) {
+              <li
+                class="item"
+                [class.unread]="activity.unread"
+                [attr.data-testid]="'kn-shell-notification-' + activity.id"
+              >
+                <kn-user-avatar size="xs" [user]="activity.user" />
+                <div class="body">
+                  <div class="head">
+                    <span class="who">{{
+                      posterName(activity) || ('notifications.formerMember' | transloco)
+                    }}</span>
+                    <time class="when" [attr.datetime]="activity.createdAt">{{
+                      activity.createdAt | dateTime
+                    }}</time>
+                  </div>
+                  <div class="what">
+                    @if (activity.code === 'STATE') {
+                      {{
+                        'notifications.state'
+                          | transloco: { state: ('backlog.state.' + activity.newValue | transloco) }
+                      }}
+                    } @else {
+                      {{ 'notifications.created' | transloco }}
+                    }
+                    <a
+                      class="story"
+                      [routerLink]="storyLink(activity).commands"
+                      [queryParams]="storyLink(activity).queryParams"
+                      [attr.data-testid]="'kn-shell-notification-' + activity.id + '-link'"
+                      (click)="close()"
+                      >{{ activity.storyName }}</a
+                    >
+                  </div>
+                </div>
+                @if (activity.unread) {
+                  <span class="kn-visually-hidden">{{ 'notifications.unread' | transloco }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  </div>
+</ng-template>

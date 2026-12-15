@@ -1,0 +1,16 @@
+{
+  "name": "invalid-hmac-format",
+  "path": "hooks/stripe",
+  "methods": [
+    "POST"
+  ],
+  "auth": {
+    "type": "hmac",
+    "format": "stripe",
+    "secret": "${GITHUB_HOOK_SECRET}"
+  },
+  "runAs": "hookbot",
+  "script": {
+    "source": "export default function () { return { status: 200 }; }"
+  }
+}

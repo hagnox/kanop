@@ -1,0 +1,287 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../card';
+
+// Story card in a note grid: the size of the legacy note of the display mode (`--kn-note-width`,
+// `--kn-note-height` in styles.scss), every row in its own slot so nothing overlaps.
+:host {
+  @include card.card-surface;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  inline-size: var(--kn-note-width, 11.375rem);
+  block-size: var(--kn-note-height, 9.125rem);
+  padding: 0.5rem;
+  overflow: hidden;
+  font: var(--tui-typography-body-xs);
+  text-align: start;
+}
+
+:host(.kn-card-banded) {
+  @include card.card-banded;
+}
+
+:host(.kn-card-owned) {
+  @include card.card-owned;
+}
+
+:host(:hover:not(.selected)) {
+  @include card.card-lifted;
+}
+
+:host(.selected) {
+  @include card.card-selected;
+
+  // Forced colours drop the halo: a system-coloured outline instead.
+  @media (forced-colors: active) {
+    outline-color: Highlight;
+  }
+}
+
+// The key wrapper is a grid slot in list mode only; in a note its uid shrinks with an ellipsis.
+.key {
+  display: contents;
+}
+
+.top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  min-block-size: 1rem;
+  font-size: var(--kn-note-meta-size);
+  color: var(--tui-text-secondary);
+}
+
+.type {
+  flex: none;
+  font-size: var(--kn-icon-s);
+}
+
+.uid {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Effort at the end of the top row as a legacy number badge, the label in its hint: the key keeps
+// the room a worded effort took.
+.effort {
+  display: inline-flex;
+  flex: none;
+  max-inline-size: 50%;
+  margin-inline-start: auto;
+}
+
+.effort-value {
+  max-inline-size: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+// The name keeps its own space (never squeezed by the siblings): at most three lines, unbroken
+// words wrap anywhere, the full text is in a hint when cut.
+.name {
+  display: -webkit-box;
+  flex: none;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-weight: bold;
+  font-size: var(--kn-note-name-size);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--kn-note-name-lines, 3);
+}
+
+// A small note has no room for a three-line name above both the feature row and the tags row: the
+// name keeps two lines there (full text in its hint). Large notes set more (`.kn-note-grid-grid`).
+:host(.chip-rows) .name {
+  -webkit-line-clamp: var(--kn-note-name-lines-chips, 2);
+}
+
+// Feature chip and tags above the counters.
+.chips {
+  @include card.card-chips;
+  margin-block-start: auto;
+}
+
+.bottom {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  margin-block-start: auto;
+  font-size: var(--kn-note-meta-size);
+  color: var(--tui-text-secondary);
+}
+
+.chips + .bottom {
+  margin-block-start: 0;
+}
+
+.counters {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+
+.counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+
+  tui-icon {
+    font-size: 0.75rem;
+  }
+}
+
+.state {
+  min-inline-size: 0;
+  overflow: hidden;
+  font: inherit;
+}
+
+// The label is a flex item of the state (after its dot): only an element of its own gets the ellipsis.
+.state-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Backlog list mode: one row per story, fixed slots (type, id, name, chips, effort, counters,
+// state) so the columns line up from one row to the next. Every slot is on row 1: the top row's
+// effort comes before the name in the markup and would otherwise push it to a second row. The
+// feature and tags share their slot, which widens with the row so a wide screen shows them whole.
+:host-context(.kn-note-grid-list) {
+  display: grid;
+  grid-template-columns:
+    1rem 6.5rem minmax(0, 1fr) minmax(0, clamp(14rem, 30%, 28rem))
+    3rem 3rem 7rem;
+  align-items: center;
+  gap: 0.75rem;
+  block-size: auto;
+  padding-block: 0.375rem;
+  // Room for the keyboard move buttons shown on hover (`.kn-note-controls.move` in styles.scss).
+  padding-inline-end: 4.25rem;
+
+  .top,
+  .bottom {
+    display: contents;
+  }
+
+  .type,
+  .key,
+  .name,
+  .chips,
+  .effort,
+  .counters,
+  .state {
+    grid-row: 1;
+  }
+
+  .type {
+    grid-column: 1;
+  }
+
+  .key {
+    display: flex;
+    grid-column: 2;
+    align-items: center;
+    gap: 0.25rem;
+    min-inline-size: 0;
+  }
+
+  .name {
+    grid-column: 3;
+    -webkit-line-clamp: 1;
+  }
+
+  .chips {
+    @include card.card-chips-inline;
+    grid-column: 4;
+    margin-block-start: 0;
+  }
+
+  .effort {
+    grid-column: 5;
+    max-inline-size: none;
+    margin-inline-start: 0;
+  }
+
+  .counters {
+    grid-column: 6;
+  }
+
+  .state {
+    grid-column: 7;
+  }
+}
+
+// Narrow list (details panel open, small window): the name and the effort keep their room, the
+// counters give way (they are in the details too), then the chips.
+@container (max-width: 64rem) {
+  :host-context(.kn-note-grid-list) {
+    grid-template-columns: 1rem 6.5rem minmax(0, 1fr) minmax(0, 14rem) 3rem 7rem;
+
+    .counters {
+      display: none;
+    }
+
+    .state {
+      grid-column: 6;
+    }
+  }
+}
+
+@container (max-width: 52rem) {
+  :host-context(.kn-note-grid-list) {
+    grid-template-columns: 1rem 5rem minmax(0, 1fr) 3rem 6.5rem;
+
+    .chips {
+      display: none;
+    }
+
+    .effort {
+      grid-column: 4;
+    }
+
+    .state {
+      grid-column: 5;
+    }
+  }
+}
+
+// Narrowest list (planning columns, phone): on one line the fixed slots would leave the name a word
+// or nothing, so the row takes two lines: type, id, effort and state, then the whole width for the
+// name. The id and the effort keep their width; when the line is short the state label is cut first
+// (its dot stays). The keyboard move buttons and the menu cover the effort and state of the first
+// line while they show (styles.scss), so that line is as tall as they are.
+@container (max-width: 40rem) {
+  :host-context(.kn-note-grid-list) {
+    grid-template-columns: 1rem max-content minmax(0, 1fr) max-content minmax(0, max-content);
+    grid-template-rows: minmax(1.5rem, auto) auto;
+    gap: 0.125rem 0.5rem;
+    padding-inline-end: 0.5rem;
+
+    .key {
+      grid-column: 2;
+    }
+
+    .effort {
+      grid-column: 4;
+    }
+
+    .state {
+      grid-column: 5;
+    }
+
+    .name {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+  }
+}

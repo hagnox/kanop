@@ -1,0 +1,118 @@
+<section class="portfolio" data-testid="kn-portfolio-page">
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-portfolio-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+    </div>
+  } @else if (portfolio(); as portfolio) {
+    <kn-page-header
+      testId="kn-portfolio-title"
+      [heading]="portfolio.fkey + ' · ' + portfolio.name"
+      [subtitle]="portfolio.description"
+    >
+      @if (canEdit()) {
+        <ng-container knPageActions>
+          <button
+            tuiButton
+            appearance="secondary"
+            size="s"
+            type="button"
+            iconStart="@tui.pencil"
+            data-testid="kn-portfolio-edit-button"
+            (click)="edit(portfolio)"
+          >
+            {{ 'portfolios.edit.open' | transloco }}
+          </button>
+          <button
+            tuiButton
+            appearance="secondary-destructive"
+            size="s"
+            type="button"
+            iconStart="@tui.trash"
+            data-testid="kn-portfolio-delete-button"
+            (click)="delete(portfolio)"
+          >
+            {{ 'portfolios.delete.open' | transloco }}
+          </button>
+        </ng-container>
+      }
+    </kn-page-header>
+
+    <div class="meta">
+      <span tuiBadge appearance="neutral" data-testid="kn-portfolio-framework">{{
+        'portfolios.frameworks.' + portfolio.framework | transloco
+      }}</span>
+      <span tuiBadge appearance="info" data-testid="kn-portfolio-role">{{
+        'portfolios.page.yourRole'
+          | transloco: { role: 'portfolios.roles.' + (portfolio.role ?? 'ADMIN') | transloco }
+      }}</span>
+    </div>
+    @if (!canEdit()) {
+      <output tuiNotification appearance="info" size="s" data-testid="kn-portfolio-read-only">
+        {{ 'portfolios.page.readOnly' | transloco }}
+      </output>
+    }
+
+    @if (portfolio.projects.length > 1) {
+      <kn-portfolio-alignment [portfolio]="portfolio" />
+    }
+
+    <h2 class="section">{{ 'portfolios.page.projects' | transloco }}</h2>
+    @if (portfolio.projects.length > 0) {
+      <ul class="grid" data-testid="kn-portfolio-projects">
+        @for (project of projects(); track project.id) {
+          <li><kn-portfolio-project-card [project]="project" /></li>
+        }
+      </ul>
+      <h2 class="section">{{ 'portfolios.progress.title' | transloco }}</h2>
+      <kn-portfolio-progress [portfolio]="portfolio" />
+    } @else {
+      <tui-block-status size="m" role="status" data-testid="kn-portfolio-no-project">
+        <tui-icon tuiSlot="top" icon="@tui.folder-kanban" />
+        <h4>{{ 'portfolios.page.noProjectTitle' | transloco }}</h4>
+        {{
+          (canEdit() ? 'portfolios.page.noProjectOwner' : 'portfolios.page.noProject') | transloco
+        }}
+        @if (canEdit()) {
+          <button
+            tuiButton
+            size="s"
+            type="button"
+            iconStart="@tui.plus"
+            data-testid="kn-portfolio-add-projects-button"
+            (click)="edit(portfolio)"
+          >
+            {{ 'portfolios.page.addProjects' | transloco }}
+          </button>
+        }
+      </tui-block-status>
+    }
+
+    <kn-portfolio-members
+      [portfolio]="portfolio"
+      [canManage]="canEdit()"
+      (ownRoleChange)="ownRoleChanged($event)"
+    />
+  } @else {
+    <tui-block-status size="m" role="alert" data-testid="kn-portfolio-error">
+      <h4>
+        {{
+          (failure() === 'PORTFOLIO_NOT_FOUND' ? 'portfolios.page.notFound' : 'common.loadFailed')
+            | transloco
+        }}
+      </h4>
+      @if (failure() !== 'PORTFOLIO_NOT_FOUND') {
+        {{ 'errors.UNKNOWN' | transloco }}
+      }
+      <a
+        tuiButton
+        appearance="secondary"
+        size="s"
+        routerLink="/portfolios"
+        data-testid="kn-portfolio-back-link"
+        >{{ 'portfolios.page.back' | transloco }}</a
+      >
+    </tui-block-status>
+  }
+</section>

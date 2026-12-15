@@ -1,0 +1,32 @@
+<form tuiForm="m" novalidate data-testid="kn-doc-title-form" (submit)="submit($event)">
+  <tui-textfield>
+    <label tuiLabel
+      >{{ labelKey | transloco }}<span class="kn-required" aria-hidden="true"> *</span></label
+    >
+    <input
+      tuiAutoFocus
+      tuiInput
+      autocomplete="off"
+      required
+      data-testid="kn-doc-title-input"
+      [attr.maxlength]="max"
+      [formControl]="control"
+      (focus)="selectAll($event)"
+    />
+  </tui-textfield>
+  <tui-error [error]="error()" data-testid="kn-doc-title-error" />
+  <footer>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-doc-title-cancel-button"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button tuiButton type="submit" data-testid="kn-doc-title-submit-button">
+      {{ data.submitKey | transloco }}
+    </button>
+  </footer>
+</form>

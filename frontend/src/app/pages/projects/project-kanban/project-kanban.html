@@ -1,0 +1,253 @@
+<kn-details-drawer
+  [open]="selectedId() !== null"
+  [focus]="detailFocus()"
+  [knRevealSelected]="selectedId()"
+>
+  <section class="kanban" data-testid="kn-project-kanban-page">
+    <kn-page-header
+      testId="kn-project-kanban-title"
+      [heading]="'project.tabs.kanban' | transloco"
+      [count]="stories().length"
+    >
+      @if (canCreateStory()) {
+        <button
+          knPageActions
+          tuiButton
+          size="s"
+          appearance="primary"
+          type="button"
+          iconStart="@tui.plus"
+          data-testid="kn-project-kanban-create-story-button"
+          (click)="createStory()"
+        >
+          {{ 'backlog.create.open' | transloco }}
+        </button>
+      }
+      @if (!loading() && !failed() && creators().length > 0) {
+        <kn-page-toolbar data-testid="kn-project-kanban-bar">
+          <div
+            class="filters"
+            role="search"
+            data-testid="kn-project-kanban-filters"
+            [attr.aria-label]="'backlog.filter.label' | transloco"
+          >
+            <kn-member-filter
+              testId="kn-project-kanban-member-filter"
+              [label]="'backlog.filter.creators' | transloco"
+              [current]="currentMembers()"
+              [members]="creators()"
+              [(selected)]="creatorFilter"
+            />
+          </div>
+        </kn-page-toolbar>
+      }
+    </kn-page-header>
+
+    @if (loading()) {
+      <div class="kn-skeleton-list" role="status" data-testid="kn-project-kanban-loading">
+        <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+        @for (item of placeholders; track item) {
+          <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+        }
+      </div>
+    } @else if (failed()) {
+      <tui-block-status size="m" role="alert" data-testid="kn-project-kanban-error">
+        <h4>{{ 'common.loadFailed' | transloco }}</h4>
+        {{ 'errors.UNKNOWN' | transloco }}
+        <button
+          tuiButton
+          appearance="secondary"
+          size="s"
+          type="button"
+          data-testid="kn-project-kanban-retry-button"
+          (click)="retry()"
+        >
+          {{ 'common.retry' | transloco }}
+        </button>
+      </tui-block-status>
+    } @else {
+      @if (stories().length === 0) {
+        <p class="muted" role="status" data-testid="kn-project-kanban-empty">
+          {{ 'kanban.empty' | transloco }}
+        </p>
+      } @else if (noMatch()) {
+        <p class="muted" role="status" data-testid="kn-project-kanban-no-match">
+          {{ 'backlog.filter.noMatch' | transloco }}
+        </p>
+      }
+      <div class="columns">
+        <div data-testid="kn-project-kanban-head" [knStickyHead]="board">
+          <div class="head" role="presentation" [style.--kn-columns]="columns().length">
+            @for (column of columns(); track column.id) {
+              <h3 class="kn-column-title column-title" [class.over]="overLimit(column)">
+                <span
+                  tuiHintOverflow
+                  class="name"
+                  [attr.data-testid]="'kn-kanban-column-' + columnKey(column) + '-name'"
+                  >{{ column.name | columnName }}</span
+                >
+                @if (column.wipLimit !== null) {
+                  <span
+                    tuiBadge
+                    size="s"
+                    [appearance]="overLimit(column) ? 'warning' : 'neutral'"
+                    [attr.title]="overLimit(column) ? ('kanban.wipReached' | transloco) : null"
+                    [attr.data-testid]="'kn-kanban-column-' + columnKey(column) + '-wip'"
+                    >{{
+                      'kanban.wip'
+                        | transloco: { count: cells()[column.id].length, limit: column.wipLimit }
+                    }}</span
+                  >
+                } @else {
+                  <span
+                    class="kn-column-count"
+                    [attr.data-testid]="'kn-kanban-column-' + columnKey(column) + '-count'"
+                    >{{ cells()[column.id].length }}</span
+                  >
+                }
+                @if (column.category === 'DONE') {
+                  <tui-icon
+                    icon="@tui.check"
+                    class="kn-column-done"
+                    [attr.data-testid]="'kn-kanban-column-' + columnKey(column) + '-done'"
+                  />
+                }
+              </h3>
+            }
+          </div>
+        </div>
+        <div
+          #board
+          class="board"
+          data-testid="kn-project-kanban-board"
+          cdkDropListGroup
+          cdkScrollable
+          role="region"
+          [style.--kn-columns]="columns().length"
+          [attr.aria-label]="'kanban.label' | transloco"
+        >
+          @for (column of columns(); track column.id) {
+            <section
+              class="column"
+              [class.over]="overLimit(column)"
+              [attr.data-testid]="'kn-kanban-column-' + columnKey(column)"
+              [attr.aria-label]="'kanban.column' | transloco: { column: column.name | columnName }"
+            >
+              <ul
+                cdkDropList
+                knDropList
+                cdkDropListOrientation="vertical"
+                class="kn-note-grid cell"
+                role="list"
+                [knDropListData]="column"
+                [cdkDropListDisabled]="!canMove() || filtering()"
+                [attr.data-testid]="'kn-kanban-cell-' + columnKey(column)"
+                (knDropped)="onDrop($event)"
+              >
+                @for (story of shownCells()[column.id]; track story.id) {
+                  <li
+                    cdkDrag
+                    class="kn-note-item"
+                    [cdkDragData]="story"
+                    [cdkDragDisabled]="!canMove() || filtering()"
+                    [attr.data-testid]="'kn-kanban-story-' + story.uid"
+                  >
+                    <button
+                      type="button"
+                      class="kn-note-open"
+                      [attr.aria-label]="label(story) + ' ' + story.name"
+                      [attr.data-testid]="'kn-kanban-story-' + story.uid + '-open'"
+                      (click)="openStory(story)"
+                    >
+                      <kn-story-note
+                        [story]="story"
+                        [feature]="featureOf()(story.featureId)"
+                        [key]="label(story)"
+                        [selected]="selectedId() === story.id"
+                        [voting]="pokerVotes.storyIds().has(story.id)"
+                        [testIdPrefix]="'kn-kanban-story-' + story.uid"
+                        [attr.data-testid]="
+                          canMove() ? 'kn-kanban-story-' + story.uid + '-handle' : null
+                        "
+                      />
+                    </button>
+                    @if (canMove()) {
+                      <span class="kn-note-controls menu">
+                        <button
+                          tuiIconButton
+                          size="xs"
+                          appearance="floating"
+                          type="button"
+                          iconStart="@tui.ellipsis"
+                          tuiDropdownRole="menu"
+                          tuiDropdownAlign="end"
+                          [attr.aria-label]="'kanban.menu' | transloco: { id: label(story) }"
+                          [attr.data-testid]="'kn-kanban-story-' + story.uid + '-menu'"
+                          [tuiDropdown]="moveMenu"
+                          [tuiDropdownOpen]="openMenu() === story.id"
+                          (tuiDropdownOpenChange)="openMenu.set($event ? story.id : null)"
+                        >
+                          {{ 'kanban.menu' | transloco: { id: label(story) } }}
+                        </button>
+                        <ng-template #moveMenu>
+                          <tui-data-list class="row-menu">
+                            <tui-opt-group [label]="'board.task.moveTo' | transloco">
+                              @for (target of columns(); track target.id) {
+                                @if (target.id !== column.id) {
+                                  <button
+                                    tuiOption
+                                    type="button"
+                                    [attr.data-testid]="
+                                      'kn-kanban-story-' + story.uid + '-move-' + columnKey(target)
+                                    "
+                                    (click)="openMenu.set(null); moveTo(story, target)"
+                                  >
+                                    {{ target.name | columnName }}
+                                  </button>
+                                }
+                              }
+                            </tui-opt-group>
+                          </tui-data-list>
+                        </ng-template>
+                      </span>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      </div>
+    }
+
+    <p class="kn-visually-hidden" aria-live="polite" data-testid="kn-project-kanban-announcer">
+      {{ announcement() }}
+    </p>
+  </section>
+
+  <ng-container ngProjectAs="[knDetails]">
+    @if (selectedId(); as id) {
+      @if (projectId(); as projectId) {
+        <kn-story-detail
+          [projectId]="projectId"
+          [storyId]="id"
+          [pkey]="pkey()"
+          [features]="features()"
+          [candidates]="stories()"
+          [hasPrevious]="neighbour(-1) !== null"
+          [hasNext]="neighbour(1) !== null"
+          [(tab)]="detailTab"
+          [taskId]="selectedTaskId()"
+          [(taskTab)]="taskTab"
+          [(focus)]="detailFocus"
+          (taskIdChange)="onTaskToggled($event)"
+          (previous)="openNeighbour(-1)"
+          (next)="openNeighbour(1)"
+          (closed)="closeStory()"
+          (changed)="refresh()"
+          (deleted)="onDeleted()"
+        />
+      }
+    }
+  </ng-container>
+</kn-details-drawer>

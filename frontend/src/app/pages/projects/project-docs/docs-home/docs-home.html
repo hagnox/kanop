@@ -1,0 +1,18 @@
+@if (!store.loading() && !store.failed() && store.pages().length === 0) {
+  <tui-block-status size="m" role="status" data-testid="kn-docs-home-empty">
+    <h4>{{ 'docs.tree.emptyTitle' | transloco }}</h4>
+    {{ emptyKey() | transloco }}
+    @if (canWrite()) {
+      <button
+        tuiButton
+        size="s"
+        type="button"
+        iconStart="@tui.plus"
+        data-testid="kn-docs-home-create-button"
+        (click)="actions.create(null)"
+      >
+        {{ 'docs.tree.createFirst' | transloco }}
+      </button>
+    }
+  </tui-block-status>
+}

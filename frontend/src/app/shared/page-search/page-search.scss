@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// A placeholder rather than a floating label: at toolbar size the label and the typed text would
+// share one 2rem line.
+:host {
+  display: block;
+  flex: 1 1 11rem;
+  min-inline-size: 11rem;
+  max-inline-size: 18rem;
+}

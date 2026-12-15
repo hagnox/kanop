@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/breakpoints';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+  --kn-report-chart-height: 16rem;
+}
+
+.subtitle {
+  margin: -0.5rem 0 0;
+  overflow: hidden;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-m);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+/* Same height as the tabs, legend and chart, so the dialog does not jump once loaded. */
+.skeleton {
+  block-size: 24rem;
+  border-radius: var(--tui-radius-m);
+}
+
+.status-icon {
+  inline-size: 3rem;
+  block-size: 3rem;
+  color: var(--tui-text-tertiary);
+}
+
+// The baseline badge of the Remaining time tab goes under the tabs there: every tab keeps room
+// for that second row, so switching tabs does not resize the dialog.
+@media #{breakpoints.$narrow-phone} {
+  .toolbar {
+    min-block-size: calc(2 * var(--tui-height-s) + 0.5rem);
+    align-content: flex-start;
+  }
+}
+
+@media #{breakpoints.$phone} {
+  :host {
+    --kn-report-chart-height: 13rem;
+  }
+
+  .skeleton {
+    block-size: 21rem;
+  }
+}

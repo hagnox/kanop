@@ -1,0 +1,16 @@
+kanop:
+  # No localhost default: KANOP_PUBLIC_URL must be given, and be https unless it is a loopback address.
+  public-url: ${KANOP_PUBLIC_URL:}
+  require-https: true
+  auth:
+    token:
+      allow-generated-key: false
+
+server:
+  # The image serves plain http behind a TLS-terminating proxy, whose X-Forwarded-* headers give the client
+  # address and scheme. KANOP_FORWARD_HEADERS=none when clients reach Kanop directly.
+  forward-headers-strategy: ${KANOP_FORWARD_HEADERS:native}
+  servlet:
+    session:
+      cookie:
+        secure: true

@@ -1,0 +1,65 @@
+<h2 class="title" id="kn-scm-rules-title">{{ 'scm.rules.title' | transloco }}</h2>
+<p class="kn-section-hint">{{ 'scm.rules.hint' | transloco }}</p>
+
+@if (loading()) {
+  <div class="kn-skeleton-list" role="status" data-testid="kn-scm-rules-loading">
+    <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+    <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+  </div>
+} @else if (failed()) {
+  <p class="kn-section-hint" role="alert" data-testid="kn-scm-rules-error">
+    {{ 'common.loadFailed' | transloco }}
+    <button
+      tuiButton
+      size="xs"
+      appearance="flat"
+      type="button"
+      data-testid="kn-scm-rules-retry"
+      (click)="load()"
+    >
+      {{ 'common.retry' | transloco }}
+    </button>
+  </p>
+} @else {
+  <form
+    tuiForm="m"
+    novalidate
+    aria-labelledby="kn-scm-rules-title"
+    data-testid="kn-scm-rules-form"
+    [formGroup]="form"
+    (ngSubmit)="save()"
+  >
+    @for (rule of rules(); track rule) {
+      <div class="rule">
+        <label tuiLabel>
+          <input
+            tuiSwitch
+            type="checkbox"
+            [formControlName]="rule"
+            [attr.aria-describedby]="'kn-scm-rule-' + rule + '-hint'"
+            [attr.data-testid]="'kn-scm-rule-' + rule"
+          />
+          {{ 'scm.rules.' + rule | transloco }}
+        </label>
+        <p class="kn-section-hint" [id]="'kn-scm-rule-' + rule + '-hint'">
+          {{ 'scm.rules.' + rule + 'Hint' | transloco }}
+        </p>
+      </div>
+    }
+
+    @if (editable()) {
+      <footer class="footer">
+        <button
+          tuiButton
+          size="m"
+          type="submit"
+          data-testid="kn-scm-rules-save-button"
+          [disabled]="form.pristine"
+          [loading]="saving()"
+        >
+          {{ 'common.save' | transloco }}
+        </button>
+      </footer>
+    }
+  </form>
+}

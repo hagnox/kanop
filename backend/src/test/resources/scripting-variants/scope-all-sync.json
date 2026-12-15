@@ -1,0 +1,9 @@
+{
+  "name": "scope-all-sync",
+  "on": "story.created",
+  "mode": "sync",
+  "runAs": "hookbot",
+  "script": {
+    "source": "export default function (input) { return { reject: 'seen ' + input.story.name }; }"
+  }
+}

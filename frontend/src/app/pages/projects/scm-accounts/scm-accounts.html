@@ -1,0 +1,79 @@
+<p class="kn-section-hint">{{ 'scm.accounts.hint' | transloco }}</p>
+
+@if (loading()) {
+  <div class="row" role="status" [attr.data-testid]="testId() + '-loading'">
+    <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+    <span [tuiSkeleton]="'x'.repeat(40)"></span>
+  </div>
+} @else if (failed()) {
+  <p class="error" role="alert" [attr.data-testid]="testId() + '-error'">
+    {{ 'scm.accounts.loadFailed' | transloco }}
+    <button tuiButton size="xs" appearance="secondary" type="button" (click)="load()">
+      {{ 'common.retry' | transloco }}
+    </button>
+  </p>
+} @else if (accounts().length === 0) {
+  <p class="kn-section-hint" [attr.data-testid]="testId() + '-empty'">
+    {{ 'scm.accounts.empty' | transloco }}
+  </p>
+} @else {
+  <ul class="accounts" [attr.data-testid]="testId() + '-list'">
+    @for (account of accounts(); track account.id) {
+      <li class="account" [attr.data-testid]="testId() + '-' + account.id">
+        <kn-member-cell
+          class="member"
+          [user]="account.user"
+          [testIdPrefix]="testId() + '-' + account.id + '-member'"
+        />
+        <code class="login" [attr.data-testid]="testId() + '-' + account.id + '-login'">{{
+          account.login
+        }}</code>
+        @if (account.confirmed) {
+          <span
+            tuiBadge
+            size="s"
+            appearance="positive"
+            [attr.data-testid]="testId() + '-' + account.id + '-confirmed'"
+            >{{ confirmedBy(account) }}</span
+          >
+        } @else {
+          <span
+            tuiBadge
+            size="s"
+            appearance="warning"
+            [attr.data-testid]="testId() + '-' + account.id + '-pending'"
+            >{{ 'scm.accounts.pending' | transloco }}</span
+          >
+        }
+        <span class="spacer"></span>
+        @if (editable()) {
+          @if (!account.confirmed) {
+            <button
+              tuiButton
+              size="xs"
+              appearance="primary"
+              type="button"
+              [loading]="busy() === account.id"
+              [attr.aria-label]="'scm.accounts.confirmLabel' | transloco: params(account)"
+              [attr.data-testid]="testId() + '-' + account.id + '-confirm'"
+              (click)="confirm(account)"
+            >
+              {{ 'scm.accounts.confirm' | transloco }}
+            </button>
+          }
+          <button
+            tuiIconButton
+            size="xs"
+            appearance="action-destructive"
+            type="button"
+            iconStart="@tui.trash"
+            [disabled]="busy() === account.id"
+            [attr.aria-label]="'scm.accounts.remove' | transloco: { login: account.login }"
+            [attr.data-testid]="testId() + '-' + account.id + '-remove'"
+            (click)="remove(account)"
+          ></button>
+        }
+      </li>
+    }
+  </ul>
+}

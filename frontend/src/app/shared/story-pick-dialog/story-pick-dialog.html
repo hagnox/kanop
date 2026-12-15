@@ -1,0 +1,66 @@
+<form tuiForm="m" novalidate data-testid="kn-story-pick-form" (submit)="submit($event)">
+  <p class="task" data-testid="kn-story-pick-task">
+    <span class="name">{{ data.task.name }}</span>
+    @if (current(); as story) {
+      <span class="from">{{ 'storyPick.from' | transloco: { story: stringify(story) } }}</span>
+    }
+  </p>
+  <tui-textfield tuiChevron tuiDropdownLimitWidth="fixed" [stringify]="stringify">
+    <label tuiLabel>{{ 'storyPick.story' | transloco }}</label>
+    <input
+      tuiAutoFocus
+      tuiComboBox
+      autocomplete="off"
+      data-testid="kn-story-pick-input"
+      [formControl]="control"
+      (input)="onInput($event)"
+    />
+    <tui-data-list *tuiDropdown [emptyContent]="empty() | transloco: { query: query() }">
+      @for (group of groups(); track group.key) {
+        <tui-opt-group
+          [label]="group.label | transloco: group.params"
+          [attr.aria-label]="group.label | transloco: group.params"
+        >
+          @for (story of group.stories; track story.id) {
+            @let optionId = 'kn-story-pick-option-' + story.uid;
+            <button
+              tuiOption
+              type="button"
+              [id]="optionId"
+              [attr.data-testid]="optionId"
+              [value]="story"
+              (focus)="optionHint.refresh()"
+            >
+              <span
+                #optionHint="knClampHint"
+                class="option"
+                knClampHint
+                [tuiHintDescribe]="optionId"
+                >{{ stringify(story) }}</span
+              >
+            </button>
+          }
+        </tui-opt-group>
+      }
+    </tui-data-list>
+  </tui-textfield>
+  @if (data.kanban) {
+    <p class="note">{{ 'storyPick.leavesKanban' | transloco }}</p>
+  } @else if (data.task.sprintId !== null) {
+    <p class="note">{{ 'storyPick.leavesBoard' | transloco }}</p>
+  }
+  <footer>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-story-pick-cancel-button"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button tuiButton type="submit" data-testid="kn-story-pick-submit-button" [disabled]="!ready()">
+      {{ 'storyPick.move' | transloco }}
+    </button>
+  </footer>
+</form>

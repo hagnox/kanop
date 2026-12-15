@@ -1,0 +1,103 @@
+<section class="page" data-testid="kn-admin-scripting-page">
+  <kn-page-header [heading]="heading | transloco" [crumbs]="crumbs">
+    @if (status()?.enabled) {
+      <button
+        knPageActions
+        tuiButton
+        appearance="secondary"
+        iconStart="@tui.refresh-cw"
+        size="s"
+        type="button"
+        data-testid="kn-admin-scripting-reload-button"
+        [loading]="reloading()"
+        (click)="reload()"
+      >
+        {{ 'admin.scripting.reload' | transloco }}
+      </button>
+    }
+  </kn-page-header>
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-admin-scripting-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  } @else if (failureCode(); as code) {
+    <tui-block-status size="m" role="alert" data-testid="kn-admin-scripting-error">
+      <h4>{{ 'common.loadFailed' | transloco }}</h4>
+      {{ 'errors.' + code | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-admin-scripting-retry-button"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (status(); as status) {
+    @if (!status.enabled) {
+      <tui-block-status size="m" data-testid="kn-admin-scripting-disabled">
+        <h4>{{ 'admin.scripting.disabled' | transloco }}</h4>
+      </tui-block-status>
+    } @else {
+      <dl class="engine" data-testid="kn-admin-scripting-engine">
+        @if (status.engine; as engine) {
+          <div>
+            <dt>{{ 'admin.scripting.engine' | transloco }}</dt>
+            <dd>
+              <span data-testid="kn-admin-scripting-engine-version">{{ engine.version }}</span>
+              <span
+                tuiBadge
+                size="s"
+                data-testid="kn-admin-scripting-engine-mode"
+                [appearance]="engine.optimized ? 'positive' : 'warning'"
+                [iconStart]="engine.optimized ? '@tui.zap' : '@tui.turtle'"
+                [attr.data-optimized]="engine.optimized"
+                >{{
+                  (engine.optimized ? 'admin.scripting.optimized' : 'admin.scripting.interpreted')
+                    | transloco
+                }}</span
+              >
+            </dd>
+          </div>
+        }
+        @if (status.loadedAt) {
+          <div>
+            <dt>{{ 'admin.scripting.loadedAt' | transloco }}</dt>
+            <dd data-testid="kn-admin-scripting-loaded-at">{{ status.loadedAt | dateTime }}</dd>
+          </div>
+        }
+      </dl>
+
+      <tui-tabs [(activeItemIndex)]="tab">
+        @for (name of tabs; track name) {
+          <button tuiTab type="button" [attr.data-testid]="'kn-admin-scripting-tab-' + name">
+            {{ 'admin.scripting.tabs.' + name | transloco }}
+          </button>
+        }
+      </tui-tabs>
+
+      <div class="panel" role="tabpanel">
+        @switch (tabs[tab()]) {
+          @case ('files') {
+            <kn-scripting-files [files]="status.files" />
+          }
+          @case ('runs') {
+            <kn-scripting-runs />
+          }
+          @case ('jobs') {
+            <kn-scripting-jobs />
+          }
+          @case ('mappings') {
+            <kn-scripting-mappings [files]="status.files" />
+          }
+        }
+      </div>
+    }
+  }
+</section>

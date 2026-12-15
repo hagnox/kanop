@@ -1,0 +1,70 @@
+<form tuiForm="m" novalidate data-testid="kn-doc-move-form" (submit)="submit($event)">
+  <tui-textfield tuiChevron [tuiTextfieldCleaner]="false" [stringify]="parentLabel">
+    <label tuiLabel>{{ 'docs.tree.parentLabel' | transloco }}</label>
+    <input
+      tuiAutoFocus
+      tuiSelect
+      data-testid="kn-doc-move-parent-select"
+      [ngModel]="parent()"
+      [ngModelOptions]="{ standalone: true }"
+      (ngModelChange)="selectParent($event)"
+    />
+    <tui-data-list *tuiDropdown data-testid="kn-doc-move-parent-list">
+      @for (option of parents(); track option.key) {
+        <button
+          tuiOption
+          type="button"
+          class="option"
+          [value]="option.key"
+          [style.--kn-doc-depth]="option.depth"
+          [attr.data-testid]="'kn-doc-move-parent-' + option.key"
+        >
+          <span class="label">{{ option.label }}</span>
+        </button>
+      }
+    </tui-data-list>
+  </tui-textfield>
+
+  <tui-textfield tuiChevron [tuiTextfieldCleaner]="false" [stringify]="positionLabel">
+    <label tuiLabel>{{ 'docs.tree.positionLabel' | transloco }}</label>
+    <input
+      tuiSelect
+      data-testid="kn-doc-move-position-select"
+      [ngModel]="position()"
+      [ngModelOptions]="{ standalone: true }"
+      (ngModelChange)="position.set($event)"
+    />
+    <tui-data-list *tuiDropdown data-testid="kn-doc-move-position-list">
+      @for (option of positions(); track option.key) {
+        <button
+          tuiOption
+          type="button"
+          [value]="option.key"
+          [attr.data-testid]="'kn-doc-move-position-' + option.key"
+        >
+          <span class="label">{{ option.label }}</span>
+        </button>
+      }
+    </tui-data-list>
+  </tui-textfield>
+
+  <footer>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-doc-move-cancel-button"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      type="submit"
+      data-testid="kn-doc-move-submit-button"
+      [disabled]="unchanged()"
+    >
+      {{ 'docs.tree.move' | transloco }}
+    </button>
+  </footer>
+</form>

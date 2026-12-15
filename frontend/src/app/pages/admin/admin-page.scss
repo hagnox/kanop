@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: var(--kn-page-padding);
+}
+
+.toolbar {
+  display: flex;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}

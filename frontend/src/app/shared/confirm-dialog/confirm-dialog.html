@@ -1,0 +1,25 @@
+<div tuiForm="m" data-testid="kn-confirm-dialog">
+  <p class="content" data-testid="kn-confirm-dialog-content">{{ data.content }}</p>
+  <footer>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-confirm-dialog-no"
+      [tuiAutoFocus]="destructive()"
+      (click)="context.completeWith(false)"
+    >
+      {{ data.no }}
+    </button>
+    <button
+      tuiButton
+      type="button"
+      data-testid="kn-confirm-dialog-yes"
+      [appearance]="data.appearance"
+      [tuiAutoFocus]="!destructive()"
+      (click)="context.completeWith(true)"
+    >
+      {{ data.yes }}
+    </button>
+  </footer>
+</div>

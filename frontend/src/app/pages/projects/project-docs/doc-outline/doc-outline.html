@@ -1,0 +1,44 @@
+@if (variant() === 'menu') {
+  <tui-data-list
+    data-testid="kn-doc-outline-menu"
+    [attr.aria-label]="'docs.outline.title' | transloco"
+  >
+    @for (entry of store.entries(); track entry.id) {
+      <a
+        tuiOption
+        class="option"
+        [class.option_sub]="entry.level > 2"
+        [class.option_active]="entry.id === store.active()"
+        [attr.aria-current]="entry.id === store.active() ? 'location' : null"
+        [attr.data-testid]="'kn-doc-outline-entry-' + entry.anchor"
+        [routerLink]="[store.pageId()]"
+        [fragment]="entry.anchor"
+        (click)="go($event, entry)"
+      >
+        {{ entry.text }}
+      </a>
+    }
+  </tui-data-list>
+} @else {
+  <nav class="outline" aria-labelledby="kn-doc-outline-title" data-testid="kn-doc-outline">
+    <h2 class="title" id="kn-doc-outline-title">{{ 'docs.outline.title' | transloco }}</h2>
+    <ul class="list">
+      @for (entry of store.entries(); track entry.id) {
+        <li>
+          <a
+            class="entry"
+            [class.entry_sub]="entry.level > 2"
+            [class.entry_active]="entry.id === store.active()"
+            [attr.aria-current]="entry.id === store.active() ? 'location' : null"
+            [attr.data-testid]="'kn-doc-outline-entry-' + entry.anchor"
+            [routerLink]="[store.pageId()]"
+            [fragment]="entry.anchor"
+            (click)="go($event, entry)"
+          >
+            {{ entry.text }}
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+}

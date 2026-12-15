@@ -1,0 +1,131 @@
+<section class="attachments" data-testid="kn-attachments">
+  @switch (list.state()) {
+    @case ('loading') {
+      <div class="kn-skeleton-list" role="status" data-testid="kn-attachments-loading">
+        <span class="kn-visually-hidden">{{ 'attachments.loading' | transloco }}</span>
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(30)"></div>
+      </div>
+    }
+    @case ('failed') {
+      <p class="message" role="alert" data-testid="kn-attachments-error">
+        {{ 'attachments.loadFailed' | transloco }}
+        <button
+          tuiButton
+          appearance="secondary"
+          size="s"
+          type="button"
+          data-testid="kn-attachments-retry-button"
+          (click)="retry()"
+        >
+          {{ 'common.retry' | transloco }}
+        </button>
+      </p>
+    }
+    @case ('ready') {
+      @if (writable()) {
+        <div class="upload">
+          <label tuiInputFiles>
+            <input
+              tuiInputFiles
+              data-testid="kn-attachments-input"
+              [attr.aria-describedby]="list.error() ? ids().error + ' ' + ids().hint : ids().hint"
+              [attr.aria-invalid]="list.error() ? true : null"
+              [formControl]="list.control"
+              [maxFileSize]="maxFileSize"
+            />
+          </label>
+          <tui-error
+            [id]="ids().error"
+            role="alert"
+            data-testid="kn-attachments-upload-error"
+            [error]="list.error()"
+          />
+          <p class="hint" [id]="ids().hint">{{ 'attachments.hint' | transloco }}</p>
+        </div>
+      }
+
+      @if (list.items().length > 0 || list.uploading()) {
+        <tui-files class="files" data-testid="kn-attachments-list">
+          @for (attachment of list.items(); track attachment.id) {
+            <tui-file
+              size="m"
+              class="file"
+              [attr.data-testid]="'kn-attachment-' + attachment.id"
+              [file]="fileOf(attachment)"
+              [showDelete]="false"
+              [leftContent]="fileIcon"
+            >
+              <ng-template #fileIcon>
+                <tui-icon class="icon" [icon]="iconOf(attachment)" />
+              </ng-template>
+              <span class="meta">
+                <time
+                  tabindex="0"
+                  tuiHintDescribe
+                  [attr.datetime]="attachment.createdAt"
+                  [tuiHint]="attachment.createdAt | dateTime"
+                  >{{
+                    (author(attachment) ? 'attachments.addedBy' : 'attachments.addedAt')
+                      | transloco
+                        : {
+                            date: (attachment.createdAt | dateTime: 'relative'),
+                            name: author(attachment),
+                          }
+                  }}</time
+                >
+              </span>
+              <span class="actions">
+                <a
+                  tuiButton
+                  appearance="flat"
+                  size="xs"
+                  iconStart="@tui.download"
+                  data-testid="kn-attachment-download"
+                  [attr.download]="attachment.name"
+                  [attr.aria-label]="
+                    'attachments.downloadLabel' | transloco: { name: attachment.name }
+                  "
+                  [href]="downloadUrl(attachment)"
+                >
+                  {{ 'attachments.download' | transloco }}
+                </a>
+                @if (writable()) {
+                  <button
+                    tuiButton
+                    appearance="flat-destructive"
+                    size="xs"
+                    type="button"
+                    iconStart="@tui.trash"
+                    data-testid="kn-attachment-delete"
+                    [attr.aria-label]="
+                      'attachments.deleteLabel' | transloco: { name: attachment.name }
+                    "
+                    [disabled]="list.deleting() !== null"
+                    (click)="list.remove(attachment)"
+                  >
+                    {{ 'attachments.delete' | transloco }}
+                  </button>
+                }
+              </span>
+            </tui-file>
+          }
+          @if (list.uploading(); as file) {
+            <tui-file
+              size="m"
+              state="loading"
+              data-testid="kn-attachments-uploading"
+              [file]="file"
+              [showDelete]="false"
+              [attr.aria-label]="'attachments.uploading' | transloco: { name: file.name }"
+            />
+          }
+        </tui-files>
+      } @else {
+        <p class="message" data-testid="kn-attachments-empty">
+          {{ (writable() ? 'attachments.emptyWriter' : 'attachments.emptyReader') | transloco }}
+        </p>
+      }
+    }
+  }
+</section>

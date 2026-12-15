@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The parts are laid out by the board's `.lane` flex row.
+:host {
+  display: contents;
+}
+
+// The story name stays in view while the swimlanes scroll horizontally on narrow screens.
+// Opaque and above the overview, which scrolls under it (the key ran over Effort at 768 px).
+.story-open {
+  position: sticky;
+  // Stuck at the scroller's edge, its padding covering the gutter (the overview showed through it).
+  inset-inline-start: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-inline-start: -0.75rem;
+  padding: 0 0 0 0.75rem;
+  font: inherit;
+  font-weight: bold;
+  color: inherit;
+  text-align: start;
+  background: var(--kn-lane-bg, var(--tui-background-base));
+  border: 0;
+  cursor: pointer;
+
+  // The name gives way (ellipsis and hint) down to 10rem, then the overview wraps under it.
+  flex: 1 1 0;
+  min-inline-size: 10rem;
+  // On a very wide screen the figures follow the name instead of sitting at the far end of the
+  // lane, and still line up from lane to lane since every name takes this width.
+  max-inline-size: 56rem;
+
+  &:focus-visible {
+    outline: 2px solid var(--tui-border-focus);
+    outline-offset: 2px;
+  }
+
+  // The lane is wider than the scroller on a phone or tablet, or beside the details panel: the
+  // name is capped to what stays in view beside the menu (2.625rem), so it ends in an ellipsis and
+  // its hint can show it.
+  :host-context(.kn-scrolls-sideways) & {
+    min-inline-size: 0;
+    max-inline-size: calc(100cqi - 2.625rem);
+  }
+}
+
+// Keys share the project prefix and differ only by their number: shorter numbers are padded to
+// the longest one of the board (`--kn-lane-key-digits`), so every story name starts at the same place.
+.uid {
+  flex: none;
+  padding: 0 calc(0.25rem + max(0, var(--kn-lane-key-digits, 0) - var(--kn-key-digits)) * 1ch) 0
+    0.25rem;
+  color: var(--kn-note-fold-text);
+  font: var(--tui-typography-body-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: var(--kn-state-SUGGESTED);
+}
+
+.story-name {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The tags follow the name and give way long before it (shrink weight), down to "+n" alone, so
+// the name is cut only once the tags are folded.
+kn-note-tags {
+  // Its natural width, not its content: with tags left out the content shrinks and the row would
+  // never get them back when the lane widens.
+  flex: 0 1000 var(--kn-note-tags-natural, auto);
+  min-inline-size: 1.75rem;
+  font-weight: normal;
+}
+
+.lane-meta,
+.lane-actions,
+.counters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  font: var(--tui-typography-body-s);
+}
+
+.lane-meta {
+  // The lane keeps to the visible width there (project-board.scss): the name and the menu share
+  // the first line, the figures take the next one.
+  :host-context(.kn-scrolls-sideways) & {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+.counters {
+  gap: 0;
+}
+
+// Legacy icon badges: the icon is always there, dimmed without items, the count only above zero.
+// Secondary, not tertiary: the dimmed counter is still a button and keeps a 3:1 contrast.
+.counter.empty {
+  color: var(--tui-text-secondary);
+}
+
+// On narrow screens the lane is wider than the board's scroller: the actions stay in view at its
+// end like the name does at its start.
+.lane-actions {
+  position: sticky;
+  inset-inline-end: 0;
+  z-index: 1;
+  margin-inline: auto -0.75rem;
+  padding-inline: 0.375rem 0.75rem;
+  background: var(--kn-lane-bg, var(--tui-background-base));
+}
+
+// While the board scrolls sideways, Mark as done stays in the menu: the button left no room for the
+// story name (phone) and covered the effort, state and remaining time (768px, details panel open).
+:host-context(.kn-scrolls-sideways) .shortcut {
+  display: none;
+}
+
+.test-state {
+  font-size: 1rem;
+
+  margin-inline-start: 0.25rem;
+  color: var(--tui-text-secondary);
+
+  // Text tokens: the status ones are too pale for an icon on white (under 3:1).
+  &[data-state='FAILED'] {
+    color: var(--tui-text-negative);
+  }
+
+  &[data-state='SUCCESS'] {
+    color: var(--tui-text-positive);
+  }
+}
+
+.progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  inline-size: 7rem;
+
+  progress {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  // Beside the details panel at 1280 px the full bar pushed the state and the remaining time
+  // onto a third line: the bar gives way first.
+  :host-context(.kn-scrolls-sideways) & {
+    flex: 1 1 4rem;
+    inline-size: auto;
+    max-inline-size: 7rem;
+  }
+}

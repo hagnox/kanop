@@ -1,0 +1,138 @@
+@let group = form();
+<form
+  tuiForm="m"
+  novalidate
+  class="fields"
+  [id]="tid('form')"
+  [attr.data-testid]="tid('form')"
+  [formGroup]="group"
+  (ngSubmit)="submitForm.emit()"
+>
+  <div class="field">
+    <tui-textfield [invalid]="!!nameError()">
+      <label tuiLabel
+        >{{ 'backlog.fields.name' | transloco
+        }}<span class="kn-required" aria-hidden="true"> *</span></label
+      >
+      <input
+        tuiInput
+        autocomplete="off"
+        formControlName="name"
+        required
+        [attr.data-testid]="tid('name-input')"
+        [tuiAutoFocus]="autoFocus() && editable()"
+        [readOnly]="!editable()"
+        (input)="nameEdited.emit()"
+      />
+    </tui-textfield>
+    <tui-error [error]="nameError()" [attr.data-testid]="tid('name-error')" />
+  </div>
+
+  <tui-textfield tuiChevron [stringify]="typeLabel" [tuiTextfieldCleaner]="false">
+    <label tuiLabel>{{ 'backlog.fields.type' | transloco }}</label>
+    <input
+      tuiSelect
+      formControlName="type"
+      [attr.data-testid]="tid('type-select')"
+      [readOnly]="!editable()"
+    />
+    <tui-data-list-wrapper *tuiDropdown [items]="types" />
+  </tui-textfield>
+
+  @if (editable() || feature()?.description) {
+    <div class="field wide">
+      <tui-textfield>
+        <label tuiLabel>{{ 'backlog.fields.description' | transloco }}</label>
+        <textarea
+          tuiTextarea
+          formControlName="description"
+          [readOnly]="!editable()"
+          [minRows]="editable() ? 2 : 1"
+          [maxRows]="8"
+          [attr.data-testid]="tid('description-input')"
+        ></textarea>
+      </tui-textfield>
+      <tui-error [error]="descriptionError()" />
+    </div>
+  }
+
+  @if (project.isScrum() && (editable() || feature()?.releaseId != null)) {
+    <tui-textfield tuiChevron [stringify]="releaseLabel">
+      <label tuiLabel>{{ 'planning.fields.release' | transloco }}</label>
+      <input
+        tuiSelect
+        formControlName="releaseId"
+        [attr.data-testid]="tid('release-select')"
+        [readOnly]="!editable()"
+      />
+      <tui-data-list-wrapper *tuiDropdown [items]="releaseIds()" />
+    </tui-textfield>
+  }
+
+  <tui-textfield>
+    <label tuiLabel>{{ 'backlog.fields.businessValue' | transloco }}</label>
+    <input
+      tuiInputNumber
+      formControlName="businessValue"
+      [readOnly]="!editable()"
+      [min]="0"
+      [attr.data-testid]="tid('value-input')"
+    />
+  </tui-textfield>
+
+  @if (editable() || (feature()?.tags?.length ?? 0) > 0) {
+    <kn-tag-field
+      class="wide"
+      [testId]="tid('tags-input')"
+      [control]="group.controls.tags"
+      [projectId]="projectId()"
+      [readOnly]="!editable()"
+    />
+  }
+
+  @if (editable()) {
+    <kn-color-picker
+      class="wide"
+      [testId]="tid('color')"
+      [control]="group.controls.color"
+      [label]="'backlog.fields.color' | transloco"
+      [error]="colorError()"
+    />
+  } @else {
+    <tui-textfield [tuiTextfieldCleaner]="false">
+      <label tuiLabel>{{ 'backlog.fields.color' | transloco }}</label>
+      <input
+        tuiInput
+        [attr.data-testid]="tid('color-value')"
+        [readOnly]="true"
+        [value]="colorName()"
+      />
+      <span
+        class="kn-color-chip"
+        role="img"
+        [attr.data-testid]="tid('color-swatch')"
+        [attr.aria-label]="
+          colorName() || ('common.customColor' | transloco: { value: group.controls.color.value })
+        "
+        [style.background]="group.controls.color.value"
+      ></span>
+    </tui-textfield>
+  }
+
+  @if (editable() || feature()?.notes) {
+    <div class="field wide">
+      <tui-textfield>
+        <label tuiLabel>{{ 'backlog.fields.notes' | transloco }}</label>
+        <textarea
+          tuiTextarea
+          formControlName="notes"
+          [readOnly]="!editable()"
+          [minRows]="editable() ? 2 : 1"
+          [maxRows]="8"
+          [attr.data-testid]="tid('notes-input')"
+        ></textarea>
+      </tui-textfield>
+      <tui-error [error]="notesError()" />
+    </div>
+  }
+</form>

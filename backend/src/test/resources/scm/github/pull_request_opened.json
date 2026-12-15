@@ -1,0 +1,37 @@
+{
+  "action": "opened",
+  "number": 7,
+  "pull_request": {
+    "url": "https://api.github.com/repos/octo-org/backend/pulls/7",
+    "id": 2190001234,
+    "html_url": "https://github.com/octo-org/backend/pull/7",
+    "number": 7,
+    "state": "open",
+    "locked": false,
+    "title": "Login form",
+    "user": {"login": "tm-gh", "id": 1234567, "type": "User"},
+    "body": "Implements the login form.",
+    "created_at": "2026-11-10T10:00:00Z",
+    "updated_at": "2026-11-10T10:00:00Z",
+    "closed_at": null,
+    "merged_at": null,
+    "draft": false,
+    "head": {"label": "octo-org:feature/KAN-1-login", "ref": "feature/KAN-1-login", "sha": "0718293a4b5c6d7e8f901234567890abcdefe5f6"},
+    "base": {"label": "octo-org:main", "ref": "main", "sha": "6113728f27ae82c7b1a177c8d03f9e96e0adf246"},
+    "merged": false,
+    "mergeable": null,
+    "commits": 4,
+    "additions": 120,
+    "deletions": 3,
+    "changed_files": 4
+  },
+  "repository": {
+    "id": 835123456,
+    "name": "backend",
+    "full_name": "octo-org/backend",
+    "private": true,
+    "html_url": "https://github.com/octo-org/backend",
+    "default_branch": "main"
+  },
+  "sender": {"login": "tm-gh", "id": 1234567, "type": "User"}
+}

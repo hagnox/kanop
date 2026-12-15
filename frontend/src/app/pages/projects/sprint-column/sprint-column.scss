@@ -1,0 +1,137 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: block;
+  // The planning board shows 1 to 6 equal columns (`--kn-visible-sprints`), paged by the page,
+  // as wide as their notes when the page sets `--kn-sprint-column-width`.
+  flex: 0 0
+    var(
+      --kn-sprint-column-width,
+      calc((100% - (var(--kn-visible-sprints, 3) - 1) * 1rem) / var(--kn-visible-sprints, 3))
+    );
+  min-inline-size: 0;
+  container-type: inline-size;
+}
+
+// Legacy sprint column: bordered, radius 6px, header on one line, notes below.
+.sprint {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  block-size: 100%;
+  box-sizing: border-box;
+  padding: 0.4375rem;
+  border: 1px solid var(--tui-border-normal);
+  // The notes' scroll bar sits in the column's right padding.
+  --kn-scroll-gutter: 0.4375rem;
+  border-radius: 0.375rem;
+
+  // Only the notes give way when the column is short (they scroll); the one-line goal would clip.
+  > :not(kn-plan-story-list) {
+    flex: none;
+  }
+}
+
+// Same two lines in every column (title, state and shortcut; then the dates), so headers side by
+// side stay aligned whatever the column width or the shortcut.
+.head {
+  display: grid;
+  grid-template-areas:
+    'title state actions'
+    'dates dates dates';
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  min-block-size: 3.75rem;
+}
+
+.state {
+  grid-area: state;
+  justify-self: start;
+  min-inline-size: 0;
+}
+
+// Narrow columns (several sprints beside the details drawer): the state gets its own row instead of
+// running under the shortcut button.
+@container (max-width: 20rem) {
+  .head {
+    grid-template-areas:
+      'title actions'
+      'state state'
+      'dates dates';
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.dates {
+  grid-area: dates;
+  justify-self: start;
+}
+
+.actions {
+  display: flex;
+  grid-area: actions;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.title {
+  grid-area: title;
+  min-inline-size: 0;
+  margin: 0;
+  font: var(--tui-typography-heading-h6);
+}
+
+.goal {
+  margin: 0;
+  overflow: hidden;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.goal {
+  color: var(--tui-text-primary);
+}
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font: var(--tui-typography-body-s);
+}
+
+.planned {
+  flex: 1 0 100%;
+}
+
+.capacity {
+  display: flex;
+  flex: 1 0 100%;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.row-menu {
+  min-inline-size: 12rem;
+}
+
+.title-link {
+  display: flex;
+  max-inline-size: 100%;
+  font: inherit;
+  color: inherit;
+  // "Sprint" and its number never part on two lines beside the shortcut, and only the word is
+  // cut: the number is what tells the columns apart. The full title is in the word's hint.
+  white-space: pre;
+}
+
+.title-word {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.title-number {
+  flex: none;
+}

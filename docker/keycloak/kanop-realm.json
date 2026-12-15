@@ -1,0 +1,118 @@
+{
+  "realm": "kanop",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "users": [
+    {
+      "username": "sso.alice",
+      "email": "sso.alice@kanop.test",
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Sso",
+      "enabled": true,
+      "credentials": [
+        { "type": "password", "value": "${KANOP_KC_USER_PASSWORD}", "temporary": false }
+      ]
+    },
+    {
+      "username": "sso.bob",
+      "email": "sso.bob@kanop.test",
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Sso",
+      "enabled": true,
+      "credentials": [
+        { "type": "password", "value": "${KANOP_KC_USER_PASSWORD}", "temporary": false }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "kanop",
+      "name": "Kanop (OIDC)",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${KANOP_OIDC_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:8080/login/oauth2/code/keycloak"],
+      "webOrigins": [],
+      "defaultClientScopes": ["web-origins", "profile", "email", "roles"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "http://localhost:8080/saml2/service-provider-metadata/keycloak-saml",
+      "name": "Kanop (SAML)",
+      "protocol": "saml",
+      "enabled": true,
+      "frontchannelLogout": false,
+      "redirectUris": ["http://localhost:8080/login/saml2/sso/keycloak-saml"],
+      "attributes": {
+        "saml_assertion_consumer_url_post": "http://localhost:8080/login/saml2/sso/keycloak-saml",
+        "saml.assertion.signature": "true",
+        "saml.server.signature": "true",
+        "saml.client.signature": "false",
+        "saml.signature.algorithm": "RSA_SHA256",
+        "saml.force.post.binding": "true",
+        "saml.authnstatement": "true",
+        "saml_name_id_format": "persistent",
+        "saml_force_name_id_format": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "username",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-property-mapper",
+          "config": {
+            "user.attribute": "username",
+            "attribute.name": "username",
+            "attribute.nameformat": "Basic",
+            "friendly.name": "username"
+          }
+        },
+        {
+          "name": "email",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-property-mapper",
+          "config": {
+            "user.attribute": "email",
+            "attribute.name": "email",
+            "attribute.nameformat": "Basic",
+            "friendly.name": "email"
+          }
+        },
+        {
+          "name": "firstName",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-property-mapper",
+          "config": {
+            "user.attribute": "firstName",
+            "attribute.name": "firstName",
+            "attribute.nameformat": "Basic",
+            "friendly.name": "firstName"
+          }
+        },
+        {
+          "name": "lastName",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-property-mapper",
+          "config": {
+            "user.attribute": "lastName",
+            "attribute.name": "lastName",
+            "attribute.nameformat": "Basic",
+            "friendly.name": "lastName"
+          }
+        }
+      ]
+    }
+  ]
+}

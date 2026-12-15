@@ -1,0 +1,300 @@
+<section class="page" data-testid="kn-admin-users-page">
+  <kn-page-header [heading]="heading | transloco" [crumbs]="crumbs">
+    <button
+      knPageActions
+      tuiButton
+      iconStart="@tui.user-round-plus"
+      size="s"
+      type="button"
+      data-testid="kn-admin-users-create-button"
+      (click)="create()"
+    >
+      {{ 'admin.users.create' | transloco }}
+    </button>
+  </kn-page-header>
+
+  <div class="filters" role="search" [attr.aria-label]="'admin.filters' | transloco">
+    <div class="search">
+      <tui-textfield iconStart="@tui.search" tuiTextfieldSize="m">
+        <label tuiLabel>{{ 'admin.users.search' | transloco }}</label>
+        <input
+          tuiInput
+          enterkeyhint="search"
+          autocomplete="off"
+          data-testid="kn-admin-users-search-input"
+          [ngModel]="search()"
+          (ngModelChange)="search.set($event ?? '')"
+        />
+      </tui-textfield>
+      <p class="hint" aria-live="polite" data-testid="kn-admin-users-search-hint">
+        @if (searchTooShort()) {
+          {{ 'admin.users.searchTooShort' | transloco }}
+        }
+      </p>
+    </div>
+    <kn-filter-select
+      label="admin.users.columns.state"
+      optionKeyPrefix="admin.users.state."
+      testId="kn-admin-users-state-filter"
+      [options]="states"
+      [(value)]="state"
+    />
+  </div>
+
+  @if (users.loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-admin-users-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  } @else if (users.failureCode(); as code) {
+    <tui-block-status size="m" role="alert" data-testid="kn-admin-users-error">
+      <h4>{{ 'common.loadFailed' | transloco }}</h4>
+      {{ 'errors.' + code | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-admin-users-retry-button"
+        (click)="users.load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (users.items().length) {
+    <div class="scroll">
+      <table
+        tuiTable
+        size="s"
+        class="kn-stacked-table table"
+        data-testid="kn-admin-users-table"
+        [columns]="columns"
+      >
+        <thead>
+          <tr>
+            @for (column of columns; track column) {
+              <th tuiTh>
+                @if (column === 'actions') {
+                  <span class="kn-visually-hidden">{{
+                    'admin.users.columns.actions' | transloco
+                  }}</span>
+                } @else {
+                  {{ 'admin.users.columns.' + column | transloco }}
+                }
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody tuiTbody [data]="users.items()">
+          @for (user of users.items(); track user.id) {
+            <tr [attr.data-testid]="'kn-admin-users-row-' + user.username">
+              <td tuiTd class="fill">
+                <span class="cell">
+                  <kn-user-avatar size="xs" [user]="user" />
+                  <span
+                    class="text username"
+                    tuiHintOverflow
+                    data-testid="kn-admin-users-username"
+                    >{{ user.username }}</span
+                  >
+                  @if (user.admin) {
+                    <span
+                      tuiBadge
+                      appearance="info"
+                      size="s"
+                      iconStart="@tui.shield"
+                      role="img"
+                      data-testid="kn-admin-users-admin-badge"
+                      [attr.aria-label]="'admin.users.admin' | transloco"
+                      [tuiHint]="'admin.users.admin' | transloco"
+                    ></span>
+                  }
+                </span>
+              </td>
+              <td tuiTd class="fill" [attr.data-label]="'admin.users.columns.name' | transloco">
+                <span class="text" tuiHintOverflow data-testid="kn-admin-users-name">{{
+                  displayName(user)
+                }}</span>
+              </td>
+              <td tuiTd class="fill" [attr.data-label]="'admin.users.columns.email' | transloco">
+                <span class="text secondary" tuiHintOverflow data-testid="kn-admin-users-email">{{
+                  user.email
+                }}</span>
+              </td>
+              <td tuiTd [attr.data-label]="'admin.users.columns.state' | transloco">
+                <span class="cell state">
+                  <span
+                    tuiBadge
+                    size="s"
+                    data-testid="kn-admin-users-state"
+                    [appearance]="user.enabled ? 'positive' : 'neutral'"
+                    [iconStart]="user.enabled ? '@tui.circle-check' : '@tui.ban'"
+                    [attr.data-enabled]="user.enabled"
+                    >{{
+                      'admin.users.state.' + (user.enabled ? 'ENABLED' : 'DISABLED') | transloco
+                    }}</span
+                  >
+                  @if (user.registrationPending) {
+                    <span
+                      tuiBadge
+                      appearance="warning"
+                      size="s"
+                      iconStart="@tui.mail"
+                      data-testid="kn-admin-users-pending"
+                      [tuiHint]="'admin.users.pendingHint' | transloco"
+                      >{{ 'admin.users.state.PENDING' | transloco }}</span
+                    >
+                  }
+                  @if (!user.passwordSet) {
+                    <span
+                      tuiBadge
+                      appearance="warning"
+                      size="s"
+                      iconStart="@tui.key-round"
+                      data-testid="kn-admin-users-no-password"
+                      >{{ 'admin.users.noPassword' | transloco }}</span
+                    >
+                  }
+                </span>
+              </td>
+              <td
+                tuiTd
+                class="date"
+                data-testid="kn-admin-users-last-login"
+                [attr.data-label]="'admin.users.columns.lastLogin' | transloco"
+              >
+                @if (user.lastLoginAt) {
+                  <time
+                    [attr.datetime]="user.lastLoginAt"
+                    [tuiHint]="user.lastLoginAt | dateTime"
+                    >{{ user.lastLoginAt | dateTime: 'short' }}</time
+                  >
+                  <span class="kn-visually-hidden">{{ user.lastLoginAt | dateTime }}</span>
+                } @else {
+                  <span class="secondary">{{ 'admin.users.never' | transloco }}</span>
+                }
+              </td>
+              <td tuiTd>
+                <span class="actions">
+                  <button
+                    tuiIconButton
+                    appearance="action"
+                    size="xs"
+                    type="button"
+                    iconStart="@tui.pencil"
+                    [attr.aria-label]="
+                      'admin.users.actions.edit' | transloco: { username: user.username }
+                    "
+                    [tuiHint]="'common.edit' | transloco"
+                    [attr.data-testid]="'kn-admin-users-edit-button-' + user.username"
+                    (click)="edit(user)"
+                  ></button>
+                  <button
+                    tuiIconButton
+                    appearance="action"
+                    size="xs"
+                    type="button"
+                    iconStart="@tui.ellipsis"
+                    tuiDropdownRole="menu"
+                    tuiDropdownAlign="end"
+                    [loading]="busy() === user.id"
+                    [attr.aria-label]="
+                      'admin.users.actions.more' | transloco: { username: user.username }
+                    "
+                    [attr.data-testid]="'kn-admin-users-menu-button-' + user.username"
+                    [tuiDropdown]="menu"
+                    [tuiDropdownOpen]="openMenu() === user.id"
+                    (tuiDropdownOpenChange)="setMenu(user.id, $event)"
+                  >
+                    <ng-template #menu>
+                      <tui-data-list>
+                        <button
+                          tuiOption
+                          type="button"
+                          iconStart="@tui.key-round"
+                          [attr.data-testid]="'kn-admin-users-password-button-' + user.username"
+                          (click)="setMenu(user.id, false); setPassword(user)"
+                        >
+                          {{ 'admin.users.password.action' | transloco }}
+                        </button>
+                        @if (user.registrationPending) {
+                          <button
+                            tuiOption
+                            type="button"
+                            iconStart="@tui.mail-check"
+                            [attr.data-testid]="'kn-admin-users-activate-button-' + user.username"
+                            (click)="setMenu(user.id, false); activate(user)"
+                          >
+                            {{ 'admin.users.activate.action' | transloco }}
+                          </button>
+                        }
+                        @if (canToggleAdmin(user)) {
+                          <button
+                            tuiOption
+                            type="button"
+                            [iconStart]="user.admin ? '@tui.shield-off' : '@tui.shield-plus'"
+                            [attr.data-testid]="
+                              'kn-admin-users-' +
+                              (user.admin ? 'revoke' : 'grant') +
+                              '-admin-button-' +
+                              user.username
+                            "
+                            (click)="setMenu(user.id, false); toggleAdmin(user)"
+                          >
+                            {{
+                              (user.admin
+                                ? 'admin.users.revokeAdmin.action'
+                                : 'admin.users.grantAdmin.action'
+                              ) | transloco
+                            }}
+                          </button>
+                        }
+                        @if (canToggle(user)) {
+                          <button
+                            tuiOption
+                            type="button"
+                            [iconStart]="user.enabled ? '@tui.ban' : '@tui.circle-check'"
+                            [attr.data-testid]="
+                              'kn-admin-users-' +
+                              (user.enabled ? 'disable' : 'enable') +
+                              '-button-' +
+                              user.username
+                            "
+                            (click)="setMenu(user.id, false); toggle(user)"
+                          >
+                            {{
+                              (user.enabled
+                                ? 'admin.users.disable.action'
+                                : 'admin.users.enable.action'
+                              ) | transloco
+                            }}
+                          </button>
+                        }
+                      </tui-data-list>
+                    </ng-template>
+                  </button>
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (users.pages() > 1) {
+      <div class="footer">
+        <tui-pagination
+          data-testid="kn-admin-users-pagination"
+          [index]="users.page()"
+          [length]="users.pages()"
+          (indexChange)="users.load($event)"
+        />
+      </div>
+    }
+  } @else {
+    <tui-block-status size="m" data-testid="kn-admin-users-empty">
+      <h4>{{ (filtered() ? 'admin.users.noMatch' : 'admin.users.none') | transloco }}</h4>
+    </tui-block-status>
+  }
+</section>

@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.archived {
+  text-decoration: line-through;
+}
+
+// Taiga tints the remove icon of a chip; on a coloured chip it must follow the readable text colour.
+tui-input-chip ::ng-deep [tuiIconButton] {
+  color: inherit;
+}
+
+.catalog-help {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  color: var(--tui-text-primary);
+  white-space: normal;
+}

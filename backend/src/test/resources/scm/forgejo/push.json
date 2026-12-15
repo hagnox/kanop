@@ -1,0 +1,40 @@
+{
+  "ref": "refs/heads/feature/KAN-1-login",
+  "before": "0000000000000000000000000000000000000000",
+  "after": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+  "compare_url": "https://forge.example.test/kanop-test/backend/compare/6113728f27ae82c7b1a177c8d03f9e96e0adf246...a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+  "commits": [
+    {
+      "id": "c3d4e5f60718293a4b5c6d7e8f901234567890ab",
+      "message": "Fix a typo, see KAN-1\n",
+      "url": "https://forge.example.test/kanop-test/backend/commit/c3d4e5f60718293a4b5c6d7e8f901234567890ab",
+      "author": {"name": "Tom Laptop", "email": "tm@example.org", "username": ""},
+      "committer": {"name": "Tom Laptop", "email": "tm@example.org", "username": ""},
+      "verification": null,
+      "timestamp": "2026-11-20T05:06:13Z",
+      "added": [], "removed": [], "modified": ["src/login.ts"]
+    },
+    {
+      "id": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+      "message": "KAN-1 Add the login form\n\nRefs KAN-T1\n",
+      "url": "https://forge.example.test/kanop-test/backend/commit/a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+      "author": {"name": "Tom Member", "email": "tm@example.org", "username": "tm-fj"},
+      "committer": {"name": "Tom Member", "email": "tm@example.org", "username": "tm-fj"},
+      "verification": null,
+      "timestamp": "2026-11-20T05:07:13Z",
+      "added": ["src/login.ts"], "removed": [], "modified": []
+    }
+  ],
+  "total_commits": 2,
+  "head_commit": {
+    "id": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+    "message": "KAN-1 Add the login form\n\nRefs KAN-T1\n",
+    "url": "https://forge.example.test/kanop-test/backend/commit/a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+    "author": {"name": "Tom Member", "email": "tm@example.org", "username": "tm-fj"},
+    "committer": {"name": "Tom Member", "email": "tm@example.org", "username": "tm-fj"},
+    "timestamp": "2026-11-20T05:07:13Z"
+  },
+  "repository": {"id": 1, "owner": {"id": 3, "login": "kanop-test"}, "name": "backend", "full_name": "kanop-test/backend", "private": true, "html_url": "https://forge.example.test/kanop-test/backend", "clone_url": "https://forge.example.test/kanop-test/backend.git", "default_branch": "main"},
+  "pusher": {"id": 7, "login": "tm-fj", "full_name": "Tom Member", "email": "tm-fj@noreply.forge.example.test", "username": "tm-fj"},
+  "sender": {"id": 7, "login": "tm-fj", "login_name": "", "full_name": "Tom Member", "email": "tm-fj@noreply.forge.example.test", "username": "tm-fj"}
+}

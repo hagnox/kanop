@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.count {
+  min-inline-size: 1ch;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}
+
+.readonly {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--tui-text-secondary);
+
+  tui-icon {
+    font-size: 1rem;
+  }
+}

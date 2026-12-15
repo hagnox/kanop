@@ -1,0 +1,24 @@
+@for (group of groups(); track $index) {
+  <tui-opt-group [attr.aria-label]="group.label || null">
+    @if (group.label) {
+      <span class="group-label" aria-hidden="true" [tuiHintOverflow]="group.label">{{
+        group.label
+      }}</span>
+    }
+    @for (id of group.ids; track id) {
+      @if (byId().get(id); as sprint) {
+        <button
+          tuiOption
+          type="button"
+          [value]="id"
+          [attr.data-testid]="testIdPrefix() + id"
+          [attr.aria-current]="id === current() ? 'true' : null"
+          [iconEnd]="id === current() ? '@tui.check' : ''"
+          (click)="picked.emit(sprint)"
+        >
+          <kn-sprint-option [sprint]="sprint" [label]="label()(sprint)" />
+        </button>
+      }
+    }
+  </tui-opt-group>
+}

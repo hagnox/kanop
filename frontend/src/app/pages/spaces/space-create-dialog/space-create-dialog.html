@@ -1,0 +1,50 @@
+<form
+  tuiForm="m"
+  novalidate
+  data-testid="kn-space-create-form"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+  <tui-textfield [invalid]="!!keyError()">
+    <label tuiLabel>{{ 'spaces.create.key' | transloco }}<span aria-hidden="true"> *</span></label>
+    <input
+      tuiAutoFocus
+      tuiInput
+      autocomplete="off"
+      formControlName="key"
+      required
+      maxlength="10"
+      data-testid="kn-space-create-key-input"
+      aria-describedby="kn-space-create-key-hint"
+      (input)="uppercaseKey()"
+    />
+  </tui-textfield>
+  <tui-error [error]="keyError()" data-testid="kn-space-create-key-error" />
+  <p class="hint" id="kn-space-create-key-hint">{{ 'spaces.create.keyHint' | transloco }}</p>
+
+  <tui-textfield [invalid]="!!nameError()">
+    <label tuiLabel>{{ 'spaces.create.name' | transloco }}<span aria-hidden="true"> *</span></label>
+    <input tuiInput formControlName="name" required data-testid="kn-space-create-name-input" />
+  </tui-textfield>
+  <tui-error [error]="nameError()" data-testid="kn-space-create-name-error" />
+
+  <footer>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-space-create-cancel-button"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      type="submit"
+      data-testid="kn-space-create-submit-button"
+      [loading]="loading()"
+    >
+      {{ 'spaces.create.submit' | transloco }}
+    </button>
+  </footer>
+</form>

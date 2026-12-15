@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.link {
+  margin-inline-start: 0.25rem;
+  // Taiga gives links in a notification the text's colour: bold keeps the link apart from the
+  // message without a link colour, which lacked contrast on the dark success background.
+  font-weight: 600;
+}

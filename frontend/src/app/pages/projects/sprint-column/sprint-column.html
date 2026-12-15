@@ -1,0 +1,383 @@
+<section
+  class="sprint"
+  [attr.data-testid]="'kn-sprint-' + sprint().id"
+  [attr.aria-label]="'planning.sprints.title' | transloco: { index: sprint().index }"
+>
+  <header class="head">
+    <h3 class="title">
+      <button
+        tuiLink
+        type="button"
+        class="title-link"
+        [attr.data-testid]="'kn-sprint-' + sprint().id + '-title'"
+        (click)="details.emit(sprint())"
+      >
+        <span
+          class="title-word"
+          [tuiHintOverflow]="'planning.sprints.title' | transloco: { index: sprint().index }"
+          >{{ 'planning.sprints.word' | transloco }}{{ ' ' }}</span
+        ><span class="title-number">{{ sprint().index }}</span>
+      </button>
+    </h3>
+    <span
+      class="kn-state-dot state"
+      [style.--kn-dot]="'var(--kn-state-' + sprint().state + ')'"
+      [attr.data-testid]="'kn-sprint-' + sprint().id + '-state'"
+      >{{ 'planning.state.' + sprint().state | transloco }}</span
+    >
+    <span class="kn-date-chips dates" [attr.data-testid]="'kn-sprint-' + sprint().id + '-dates'">{{
+      range()
+    }}</span>
+    <span class="actions">
+      @switch (shortcut()) {
+        @case ('close') {
+          <button
+            tuiButton
+            size="s"
+            type="button"
+            iconStart="@tui.flag"
+            [attr.data-testid]="'kn-sprint-' + sprint().id + '-close'"
+            (click)="close.emit(sprint())"
+          >
+            {{ 'planning.sprints.close' | transloco }}
+          </button>
+        }
+        @case ('activate') {
+          <button
+            tuiButton
+            size="s"
+            type="button"
+            iconStart="@tui.play"
+            [attr.data-testid]="'kn-sprint-' + sprint().id + '-activate'"
+            (click)="activate.emit(sprint())"
+          >
+            {{ 'planning.sprints.activate' | transloco }}
+          </button>
+        }
+        @case ('planStories') {
+          <button
+            tuiButton
+            size="s"
+            type="button"
+            iconStart="@tui.list-plus"
+            [attr.data-testid]="'kn-sprint-' + sprint().id + '-plan'"
+            (click)="planStories.emit(sprint())"
+          >
+            {{ 'planning.sprints.plan' | transloco }}
+          </button>
+        }
+        @case ('reopen') {
+          <button
+            tuiButton
+            size="s"
+            type="button"
+            iconStart="@tui.rotate-ccw"
+            [attr.data-testid]="'kn-sprint-' + sprint().id + '-reopen'"
+            (click)="reopen.emit(sprint())"
+          >
+            {{ 'planning.sprints.reopen' | transloco }}
+          </button>
+        }
+        @case ('taskBoard') {
+          <a
+            tuiButton
+            size="s"
+            iconStart="@tui.layout-dashboard"
+            [attr.data-testid]="'kn-sprint-' + sprint().id + '-task-board-button'"
+            [routerLink]="boardLink()"
+            [queryParams]="boardQuery()"
+          >
+            {{ 'planning.sprints.taskBoard' | transloco }}
+          </a>
+        }
+      }
+      <button
+        tuiIconButton
+        size="xs"
+        appearance="flat"
+        type="button"
+        class="menu"
+        iconStart="@tui.ellipsis"
+        [attr.aria-label]="'planning.sprints.menu' | transloco: { index: sprint().index }"
+        [attr.data-testid]="'kn-sprint-' + sprint().id + '-menu'"
+        [tuiDropdown]="menu"
+        tuiDropdownRole="menu"
+        tuiDropdownAlign="end"
+        [tuiDropdownOpen]="menuOpen()"
+        (tuiDropdownOpenChange)="menuOpen.set($event)"
+      >
+        {{ 'planning.sprints.menu' | transloco: { index: sprint().index } }}
+        <ng-template #menu>
+          <tui-data-list class="row-menu">
+            @if (canPlanStories()) {
+              <button
+                tuiOption
+                type="button"
+                iconStart="@tui.list-plus"
+                [attr.data-testid]="'kn-sprint-' + sprint().id + '-plan-stories'"
+                (click)="planStories.emit(sprint()); menuOpen.set(false)"
+              >
+                {{ 'planning.sprints.planStories' | transloco }}
+              </button>
+            }
+            @if (actions().activate) {
+              <button
+                tuiOption
+                type="button"
+                iconStart="@tui.play"
+                [attr.data-testid]="'kn-sprint-' + sprint().id + '-menu-activate'"
+                (click)="activate.emit(sprint()); menuOpen.set(false)"
+              >
+                {{ 'planning.sprints.activate' | transloco }}
+              </button>
+            }
+            @if (actions().reopen) {
+              <button
+                tuiOption
+                type="button"
+                iconStart="@tui.rotate-ccw"
+                [attr.data-testid]="'kn-sprint-' + sprint().id + '-menu-reopen'"
+                (click)="reopen.emit(sprint()); menuOpen.set(false)"
+              >
+                {{ 'planning.sprints.reopen' | transloco }}
+              </button>
+            }
+            @if (actions().close) {
+              <button
+                tuiOption
+                type="button"
+                iconStart="@tui.flag"
+                [attr.data-testid]="'kn-sprint-' + sprint().id + '-menu-close'"
+                (click)="close.emit(sprint()); menuOpen.set(false)"
+              >
+                {{ 'planning.sprints.close' | transloco }}
+              </button>
+            }
+            <a
+              tuiOption
+              iconStart="@tui.layout-dashboard"
+              [attr.data-testid]="'kn-sprint-' + sprint().id + '-task-board'"
+              [routerLink]="boardLink()"
+              [queryParams]="boardQuery()"
+              (click)="menuOpen.set(false)"
+            >
+              {{ 'planning.sprints.taskBoard' | transloco }}
+            </a>
+            @if (actions().autoPlan) {
+              <button
+                tuiOption
+                type="button"
+                iconStart="@tui.wand-sparkles"
+                [attr.data-testid]="'kn-sprint-' + sprint().id + '-menu-autoplan'"
+                (click)="autoPlan.emit(sprint()); menuOpen.set(false)"
+              >
+                {{ 'planning.sprints.autoPlan' | transloco }}
+              </button>
+            }
+            @if (actions().unplanAll) {
+              <button
+                tuiOption
+                type="button"
+                iconStart="@tui.list-x"
+                [attr.data-testid]="'kn-sprint-' + sprint().id + '-menu-unplan-all'"
+                (click)="unplanAll.emit(sprint()); menuOpen.set(false)"
+              >
+                {{ 'planning.sprints.unplanAll' | transloco }}
+              </button>
+            }
+            @if (hasBurndown()) {
+              <button
+                tuiOption
+                type="button"
+                iconStart="@tui.chart-line"
+                [attr.data-testid]="'kn-report-sprint-' + sprint().id + '-burndown'"
+                (click)="burndown.emit(sprint()); menuOpen.set(false)"
+              >
+                {{ 'reports.burndown' | transloco }}
+              </button>
+            }
+            <a
+              tuiOption
+              iconStart="@tui.printer"
+              [attr.data-testid]="'kn-sprint-' + sprint().id + '-menu-print'"
+              [routerLink]="printLink()"
+              (click)="menuOpen.set(false)"
+            >
+              {{ 'print.action' | transloco }}
+            </a>
+            <button
+              tuiOption
+              type="button"
+              iconStart="@tui.file-text"
+              [attr.data-testid]="'kn-sprint-' + sprint().id + '-menu-notes'"
+              (click)="generateNotes.emit(sprint()); menuOpen.set(false)"
+            >
+              {{ 'notes.generate' | transloco }}
+            </button>
+            <button
+              tuiOption
+              type="button"
+              iconStart="@tui.info"
+              [attr.data-testid]="'kn-sprint-' + sprint().id + '-menu-details'"
+              (click)="details.emit(sprint()); menuOpen.set(false)"
+            >
+              {{ 'planning.sprints.details' | transloco }}
+            </button>
+            @if (actions().edit) {
+              <button
+                tuiOption
+                type="button"
+                iconStart="@tui.pencil"
+                [attr.data-testid]="'kn-sprint-' + sprint().id + '-edit'"
+                (click)="edit.emit(sprint()); menuOpen.set(false)"
+              >
+                {{ 'common.edit' | transloco }}
+              </button>
+            }
+            @if (actions().delete) {
+              <button
+                tuiOption
+                type="button"
+                class="kn-destructive"
+                iconStart="@tui.trash"
+                [attr.data-testid]="'kn-sprint-' + sprint().id + '-delete'"
+                (click)="remove.emit(sprint()); menuOpen.set(false)"
+              >
+                {{ 'common.delete' | transloco }}
+              </button>
+            }
+          </tui-data-list>
+        </ng-template>
+      </button>
+    </span>
+  </header>
+
+  @if (sprint().goal) {
+    <p
+      class="goal"
+      [tuiHintOverflow]="sprint().goal ?? ''"
+      [attr.data-testid]="'kn-sprint-' + sprint().id + '-goal'"
+    >
+      {{ sprint().goal }}
+    </p>
+  }
+
+  <div class="metrics">
+    @if (showCapacity()) {
+      <label class="capacity">
+        <span [attr.data-testid]="'kn-sprint-' + sprint().id + '-capacity'">
+          {{
+            'planning.sprints.capacity'
+              | pluralKey: sprint().capacity
+              | transloco
+                : {
+                    planned: (sprint().plannedEffort ?? 0 | localizedNumber),
+                    capacity: (sprint().capacity | localizedNumber),
+                  }
+          }}
+        </span>
+        <progress
+          tuiProgressBar
+          size="s"
+          max="100"
+          [value]="progress()"
+          [attr.aria-label]="
+            'planning.sprints.progressLabel' | transloco: { index: sprint().index }
+          "
+          [attr.aria-valuetext]="
+            'planning.sprints.progressText'
+              | transloco
+                : {
+                    planned: (sprint().plannedEffort ?? 0 | localizedNumber),
+                    capacity: (sprint().capacity | localizedNumber),
+                  }
+          "
+          [attr.data-testid]="'kn-sprint-' + sprint().id + '-progress'"
+        ></progress>
+      </label>
+    } @else {
+      <span class="planned" [attr.data-testid]="'kn-sprint-' + sprint().id + '-capacity'">
+        {{
+          'planning.sprints.planned'
+            | pluralKey: sprint().plannedEffort
+            | transloco: { planned: (sprint().plannedEffort ?? 0 | localizedNumber) }
+        }}
+      </span>
+    }
+    <span [attr.data-testid]="'kn-sprint-' + sprint().id + '-stories'">
+      {{
+        'planning.sprints.stories'
+          | pluralKey: sprint().storyCount
+          | transloco: { done: sprint().doneStoryCount, total: sprint().storyCount }
+      }}
+    </span>
+    @if (sprint().state === 'DONE') {
+      <span [attr.data-testid]="'kn-sprint-' + sprint().id + '-velocity'">
+        {{
+          'planning.sprints.velocity'
+            | pluralKey: sprint().velocity
+            | transloco: { value: (sprint().velocity ?? 0 | localizedNumber) }
+        }}
+      </span>
+    }
+    @if (sprint().state === 'IN_PROGRESS') {
+      <span [attr.data-testid]="'kn-sprint-' + sprint().id + '-remaining'">
+        @if (sprint().initialRemainingTime; as initial) {
+          {{
+            'planning.sprints.remaining'
+              | transloco
+                : {
+                    time: (sprint().remainingTime ?? 0 | localizedNumber),
+                    initial: (initial | localizedNumber),
+                  }
+          }}
+        } @else {
+          {{
+            'planning.sprints.remainingOnly'
+              | transloco: { time: (sprint().remainingTime ?? 0 | localizedNumber) }
+          }}
+        }
+      </span>
+      @if (countdown(); as timing) {
+        @if (timing.key === 'planning.sprints.overdue') {
+          <span
+            tuiBadge
+            size="s"
+            appearance="warning"
+            iconStart="@tui.triangle-alert"
+            [attr.data-testid]="'kn-sprint-' + sprint().id + '-days-left'"
+            >{{ timing.key | pluralKey: timing.days | transloco: { days: timing.days } }}</span
+          >
+        } @else {
+          <span [attr.data-testid]="'kn-sprint-' + sprint().id + '-days-left'">
+            {{ timing.key | pluralKey: timing.days | transloco: { days: timing.days } }}
+          </span>
+        }
+      }
+    }
+  </div>
+
+  <kn-plan-story-list
+    [stories]="stories()"
+    [pkey]="pkey()"
+    [sprint]="sprint()"
+    [targets]="targets()"
+    [releases]="releases()"
+    [mode]="mode()"
+    [canPlan]="canPlan()"
+    [deferred]="deferred()"
+    [selectedId]="selectedId()"
+    [votingIds]="votingIds()"
+    [features]="features()"
+    [testId]="'kn-sprint-' + sprint().id + '-stories-list'"
+    labelKey="planning.sprints.storiesLabel"
+    [emptyKey]="emptyKey()"
+    (open)="open.emit($event)"
+    (dropped)="dropped.emit($event)"
+    (plan)="plan.emit($event)"
+    (unplan)="unplan.emit($event)"
+    (done)="done.emit($event)"
+    (undone)="undone.emit($event)"
+    (shift)="shift.emit($event)"
+  />
+</section>

@@ -1,0 +1,196 @@
+<section class="panel" aria-labelledby="kn-doc-attachments-title" data-testid="kn-doc-attachments">
+  <header tuiHeader="h6" class="header">
+    <hgroup tuiTitle>
+      <h4 id="kn-doc-attachments-title" class="title" tabindex="-1">
+        {{ 'docs.attachments.title' | transloco }}
+      </h4>
+      @if (list.state() === 'ready' && list.items().length > 0) {
+        <p tuiSubtitle data-testid="kn-doc-attachments-count">
+          {{
+            list.items().length === 1
+              ? ('docs.attachments.countOne' | transloco)
+              : ('docs.attachments.countOther' | transloco: { count: list.items().length })
+          }}
+        </p>
+      }
+    </hgroup>
+  </header>
+
+  @switch (list.state()) {
+    @case ('loading') {
+      <div class="kn-skeleton-list" role="status" data-testid="kn-doc-attachments-loading">
+        <span class="kn-visually-hidden">{{ 'docs.attachments.loading' | transloco }}</span>
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+      </div>
+    }
+    @case ('failed') {
+      <p class="message" role="alert" data-testid="kn-doc-attachments-error">
+        {{ 'docs.attachments.loadFailed' | transloco }}
+        <button
+          tuiButton
+          appearance="secondary"
+          size="s"
+          type="button"
+          data-testid="kn-doc-attachments-retry-button"
+          (click)="retry()"
+        >
+          {{ 'common.retry' | transloco }}
+        </button>
+      </p>
+    }
+    @case ('ready') {
+      @if (list.items().length > 0 || list.uploading()) {
+        <tui-files class="files" data-testid="kn-doc-attachments-list">
+          @for (attachment of list.items(); track attachment.id) {
+            <tui-file
+              size="l"
+              class="file"
+              [attr.data-testid]="'kn-doc-attachment-' + attachment.id"
+              [file]="fileOf(attachment)"
+              [showDelete]="false"
+              [leftContent]="thumbnail"
+            >
+              <!-- Taiga's own thumbnail has a fixed English alt; the name is written next to it. -->
+              <ng-template #thumbnail>
+                <img class="thumbnail" alt="" [src]="openUrl(attachment)" />
+              </ng-template>
+              <span class="meta">
+                @if (attachment.kind === 'DRAWIO') {
+                  {{ 'docs.attachments.diagram' | transloco }} ·
+                }
+                <time
+                  tabindex="0"
+                  tuiHintDescribe
+                  [attr.datetime]="attachment.updatedAt"
+                  [tuiHint]="attachment.updatedAt | dateTime"
+                  >{{
+                    (editor(attachment) ? 'docs.attachments.updatedBy' : 'docs.attachments.updated')
+                      | transloco
+                        : {
+                            date: (attachment.updatedAt | dateTime: 'relative'),
+                            name: editor(attachment),
+                          }
+                  }}</time
+                >
+              </span>
+              <span class="actions">
+                @if (editing() && writable()) {
+                  <button
+                    tuiButton
+                    appearance="secondary"
+                    size="xs"
+                    type="button"
+                    iconStart="@tui.image-plus"
+                    data-testid="kn-doc-attachment-insert-button"
+                    [attr.aria-label]="
+                      'docs.attachments.insertLabel' | transloco: { name: attachment.name }
+                    "
+                    (mousedown.prevent)="(0)"
+                    (click)="insert(attachment)"
+                  >
+                    {{ 'docs.attachments.insert' | transloco }}
+                  </button>
+                }
+                @if (writable() && canDraw() && attachment.kind === 'DRAWIO') {
+                  <button
+                    #editButton
+                    tuiButton
+                    appearance="secondary"
+                    size="xs"
+                    type="button"
+                    iconStart="@tui.pen-tool"
+                    data-testid="kn-doc-attachment-edit-button"
+                    [attr.aria-label]="
+                      'docs.attachments.editLabel' | transloco: { name: attachment.name }
+                    "
+                    (click)="editDiagram(attachment, editButton)"
+                  >
+                    {{ 'docs.attachments.edit' | transloco }}
+                  </button>
+                }
+                <a
+                  tuiButton
+                  appearance="flat"
+                  size="xs"
+                  iconStart="@tui.external-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="kn-doc-attachment-open-link"
+                  [attr.aria-label]="
+                    'docs.attachments.openLabel' | transloco: { name: attachment.name }
+                  "
+                  [href]="openUrl(attachment)"
+                >
+                  {{ 'docs.attachments.open' | transloco }}
+                </a>
+                @if (writable()) {
+                  <button
+                    tuiButton
+                    appearance="flat-destructive"
+                    size="xs"
+                    type="button"
+                    iconStart="@tui.trash"
+                    data-testid="kn-doc-attachment-delete-button"
+                    [attr.aria-label]="
+                      'docs.attachments.deleteLabel' | transloco: { name: attachment.name }
+                    "
+                    [disabled]="list.deleting() !== null"
+                    (click)="list.remove(attachment)"
+                  >
+                    {{ 'docs.attachments.delete' | transloco }}
+                  </button>
+                }
+              </span>
+            </tui-file>
+          }
+          @if (list.uploading(); as file) {
+            <tui-file
+              size="l"
+              state="loading"
+              data-testid="kn-doc-attachments-uploading"
+              [file]="file"
+              [showDelete]="false"
+              [attr.aria-label]="'docs.attachments.uploading' | transloco: { name: file.name }"
+            />
+          }
+        </tui-files>
+      } @else {
+        <p class="message" data-testid="kn-doc-attachments-empty">
+          {{
+            (writable() ? 'docs.attachments.emptyWriter' : 'docs.attachments.emptyReader')
+              | transloco
+          }}
+        </p>
+      }
+
+      @if (writable()) {
+        <div class="kn-field-width">
+          <label tuiInputFiles>
+            <input
+              tuiInputFiles
+              data-testid="kn-doc-attachments-input"
+              [attr.aria-describedby]="
+                list.error()
+                  ? 'kn-doc-attachments-upload-error kn-doc-attachments-hint'
+                  : 'kn-doc-attachments-hint'
+              "
+              [attr.aria-invalid]="list.error() ? true : null"
+              [accept]="accept"
+              [formControl]="list.control"
+              [maxFileSize]="maxFileSize"
+            />
+          </label>
+          <tui-error
+            id="kn-doc-attachments-upload-error"
+            role="alert"
+            data-testid="kn-doc-attachments-upload-error"
+            [error]="list.error()"
+          />
+          <p id="kn-doc-attachments-hint" class="hint">
+            {{ 'docs.attachments.hint' | transloco }}
+          </p>
+        </div>
+      }
+    }
+  }
+</section>

@@ -1,0 +1,185 @@
+<section class="my-tasks" data-testid="kn-my-tasks-page">
+  <kn-page-header [heading]="'myTasks.title' | transloco" />
+
+  <tui-tabs [activeItemIndex]="tab()" (activeItemIndexChange)="selectTab($event)">
+    <button tuiTab type="button" data-testid="kn-my-tasks-open-tab">
+      {{ 'myTasks.tabs.open' | transloco }}
+    </button>
+    <button tuiTab type="button" data-testid="kn-my-tasks-daily-tab">
+      {{ 'myTasks.tabs.daily' | transloco }}
+    </button>
+  </tui-tabs>
+
+  @if (tab() === 0) {
+    @if (loading()) {
+      <div class="kn-skeleton-list" role="status" data-testid="kn-my-tasks-loading">
+        <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+        @for (item of placeholders; track item) {
+          <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+        }
+      </div>
+    } @else if (failed()) {
+      <tui-block-status size="m" role="alert" data-testid="kn-my-tasks-error">
+        <h4>{{ 'common.loadFailed' | transloco }}</h4>
+        {{ 'errors.UNKNOWN' | transloco }}
+        <button
+          tuiButton
+          appearance="secondary"
+          size="s"
+          type="button"
+          data-testid="kn-my-tasks-retry-button"
+          (click)="load()"
+        >
+          {{ 'common.retry' | transloco }}
+        </button>
+      </tui-block-status>
+    } @else if (groups().length === 0) {
+      <p class="muted" data-testid="kn-my-tasks-empty">{{ 'myTasks.empty' | transloco }}</p>
+    } @else {
+      @for (group of groups(); track group.projectId) {
+        <section class="group" [attr.data-testid]="'kn-my-tasks-project-' + group.projectKey">
+          <h2 class="project">
+            <a
+              [routerLink]="['/projects', group.projectKey]"
+              [attr.aria-label]="'myTasks.openBoard' | transloco: { name: group.projectName }"
+            >
+              <span class="pkey">{{ group.projectKey }}</span> {{ group.projectName }}
+            </a>
+            @if (group.archived) {
+              <span tuiBadge size="s" appearance="neutral">{{
+                'myTasks.archived' | transloco
+              }}</span>
+            }
+          </h2>
+          <ng-container
+            [ngTemplateOutlet]="taskList"
+            [ngTemplateOutletContext]="{ tasks: group.tasks, project: group, showState: true }"
+          />
+        </section>
+      }
+    }
+  } @else {
+    @if (dailyFailed()) {
+      <tui-block-status size="m" role="alert" data-testid="kn-my-tasks-daily-error">
+        <h4>{{ 'common.loadFailed' | transloco }}</h4>
+        {{ 'errors.UNKNOWN' | transloco }}
+        <button
+          tuiButton
+          appearance="secondary"
+          size="s"
+          type="button"
+          data-testid="kn-my-tasks-daily-retry-button"
+          (click)="retryDaily()"
+        >
+          {{ 'common.retry' | transloco }}
+        </button>
+      </tui-block-status>
+    } @else if (scrumProjects().length === 0 && !dailyLoading()) {
+      <p class="muted" data-testid="kn-my-tasks-daily-no-project">
+        {{ 'myTasks.daily.noProject' | transloco }}
+      </p>
+    } @else {
+      <div class="filters">
+        <tui-textfield
+          tuiChevron
+          tuiDropdownLimitWidth="min"
+          tuiTextfieldSize="m"
+          class="project-select"
+          [tuiTextfieldCleaner]="false"
+          [stringify]="stringifyProject"
+        >
+          <label tuiLabel>{{ 'myTasks.daily.project' | transloco }}</label>
+          <input
+            tuiSelect
+            data-testid="kn-my-tasks-daily-project"
+            [ngModel]="project()"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="project.set($event)"
+          />
+          <tui-data-list-wrapper *tuiDropdown [items]="scrumProjects()" />
+        </tui-textfield>
+        <tui-textfield
+          tuiChevron
+          tuiDropdownLimitWidth="min"
+          tuiTextfieldSize="m"
+          class="days-select"
+          [tuiTextfieldCleaner]="false"
+          [stringify]="stringifyDays()"
+        >
+          <label tuiLabel>{{ 'myTasks.daily.days' | transloco }}</label>
+          <input
+            tuiSelect
+            data-testid="kn-my-tasks-daily-days"
+            [ngModel]="days()"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="days.set($event)"
+          />
+          <tui-data-list-wrapper *tuiDropdown [items]="dayChoices" />
+        </tui-textfield>
+      </div>
+
+      @if (dailyLoading() && !daily()) {
+        <div class="kn-skeleton-list" role="status" data-testid="kn-my-tasks-daily-loading">
+          <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+          @for (item of placeholders; track item) {
+            <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+          }
+        </div>
+      } @else if (daily(); as daily) {
+        @if (daily.sprintId === null) {
+          <p class="muted" data-testid="kn-my-tasks-daily-no-sprint">
+            {{ 'myTasks.daily.noSprint' | transloco: { name: project()?.name ?? '' } }}
+          </p>
+        } @else {
+          <div class="sections" [attr.aria-busy]="dailyLoading()">
+            @for (section of sections; track section) {
+              <section class="group" [attr.data-testid]="'kn-my-tasks-daily-' + section">
+                <h2 class="section-title">
+                  {{ 'myTasks.daily.' + section | transloco }}
+                  <span class="count">{{ sectionTasks(daily, section).length }}</span>
+                </h2>
+                @if (sectionTasks(daily, section).length === 0) {
+                  <p class="muted">{{ 'myTasks.daily.none' | transloco }}</p>
+                } @else {
+                  <ng-container
+                    [ngTemplateOutlet]="taskList"
+                    [ngTemplateOutletContext]="{
+                      tasks: sectionTasks(daily, section),
+                      project: dailyProject(),
+                    }"
+                  />
+                }
+              </section>
+            }
+          </div>
+        }
+      }
+    }
+  }
+</section>
+
+<ng-template #taskList let-tasks="tasks" let-project="project" let-showState="showState">
+  <ul class="tasks" [class.with-state]="showState">
+    @for (task of tasks; track task.id) {
+      <li class="task" [attr.data-testid]="'kn-my-tasks-task-' + task.id">
+        <span class="uid">#{{ task.uid }}</span>
+        <a
+          class="name"
+          tuiHintOverflow
+          [routerLink]="link(project, task).commands"
+          [queryParams]="link(project, task).queryParams"
+          [attr.data-testid]="'kn-my-tasks-task-' + task.id + '-open'"
+          >{{ task.name }}</a
+        >
+        @if (showState) {
+          <kn-task-state class="state" [task]="task" [testId]="'kn-my-tasks-task-' + task.id" />
+        }
+        <span class="remaining">
+          @if (task.estimation !== null && task.state !== 'DONE') {
+            {{ 'myTasks.remaining' | transloco: { value: (task.estimation | localizedNumber) } }}
+          }
+        </span>
+      </li>
+    }
+  </ul>
+</ng-template>

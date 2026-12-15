@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Panel of the top bar menus (projects, teams): a title line over a data list.
+// The wrapper carries the app theme for the list (knAppTheme); the button keeps the header's.
+.anchor {
+  display: inline-flex;
+  min-inline-size: 0;
+}
+
+// A plain block: with display:flex the text sits in an anonymous item and the ellipsis never renders.
+.name {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  inline-size: min(22rem, calc(100vw - 2rem));
+  padding: 0.25rem;
+  box-sizing: border-box;
+}
+
+.header {
+  margin: 0;
+  padding: 0.5rem 0.5rem 0.25rem;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-ui-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.state {
+  margin: 0;
+  padding: 1rem 0.5rem;
+  color: var(--tui-text-secondary);
+}

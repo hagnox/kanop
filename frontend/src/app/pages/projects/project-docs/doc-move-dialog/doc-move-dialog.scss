@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.option .label {
+  margin-inline-start: calc(var(--kn-doc-depth, 0) * 1rem);
+}
+
+// Without the containment a long title sets the dropdown's content width, past the field (sideways scroll).
+.label {
+  flex: 1;
+  min-inline-size: 0;
+  contain: inline-size;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

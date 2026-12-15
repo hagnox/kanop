@@ -1,0 +1,10 @@
+{
+  "name": "idm-report-only",
+  "triggers": [
+    "schedule:0 0 5 1 1 *"
+  ],
+  "dryRun": true,
+  "script": {
+    "file": "idm-sync.mjs"
+  }
+}

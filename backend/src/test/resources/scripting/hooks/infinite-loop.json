@@ -1,0 +1,9 @@
+{
+  "name": "infinite-loop",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": { "projectKeys": ["BOXLOOP"] },
+  "retry": { "max": 0 },
+  "script": { "source": "export default function () { let i = 0; while (true) { i++; } }" }
+}

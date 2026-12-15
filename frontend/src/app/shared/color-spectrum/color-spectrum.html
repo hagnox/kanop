@@ -1,0 +1,46 @@
+<div
+  class="area"
+  role="slider"
+  tabindex="0"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  [attr.aria-valuenow]="empty() ? null : saturation()"
+  [attr.aria-roledescription]="'common.colorAreaRole' | transloco"
+  [attr.aria-label]="'common.colorArea' | transloco"
+  [attr.aria-valuetext]="
+    empty()
+      ? ('common.noColorChosen' | transloco)
+      : ('common.colorAreaValue' | transloco: { saturation: saturation(), brightness: brightness() })
+  "
+  [attr.data-testid]="testId() + '-area'"
+  [style.background-color]="hueColor()"
+  (pointerdown)="pointerDown($event)"
+  (pointermove)="pointerMove($event)"
+  (keydown)="keyDown($event)"
+>
+  <span
+    class="thumb"
+    [class.thumb_hidden]="empty()"
+    aria-hidden="true"
+    [style.left.%]="saturation()"
+    [style.top.%]="100 - brightness()"
+    [style.background]="color()"
+  ></span>
+</div>
+<input
+  tuiSlider
+  type="range"
+  class="hue"
+  min="0"
+  max="359"
+  step="1"
+  [value]="hue()"
+  [style.color]="hueColor()"
+  [attr.aria-label]="'common.colorHue' | transloco"
+  [attr.aria-valuetext]="
+    empty() ? ('common.noColorChosen' | transloco) : ('common.colorHueValue' | transloco: { value: hue() })
+  "
+  [attr.data-testid]="testId() + '-hue'"
+  (input)="setHue($event)"
+  (keydown)="hueKeyDown($event)"
+/>

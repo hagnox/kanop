@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/breakpoints';
+
+.teams {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: var(--kn-page-padding);
+}
+
+// In the 64rem settings layout the editor gets what the list leaves: the list stays at 14rem at most.
+.split {
+  display: grid;
+  grid-template-columns: minmax(12rem, 14rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--tui-background-neutral-1-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--kn-accent-text);
+    outline-offset: -2px;
+  }
+
+  &.active {
+    background: var(--kn-accent);
+    color: var(--kn-accent-on);
+
+    [tuiSubtitle] {
+      color: inherit;
+    }
+  }
+}
+
+.item-title {
+  min-inline-size: 0;
+}
+
+// Two lines: long names that start alike ("Platform reliability ... team for payments" and "... for
+// mobile") stay apart; the full name is in the hint when it is still cut.
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  font-weight: 600;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.note {
+  margin: 0;
+  color: var(--tui-text-secondary);
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-inline-size: 0;
+}
+
+@media #{breakpoints.$phone} {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: block;
+}
+
+.releases {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.release {
+  display: flex;
+  flex: 0 0 16rem;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--tui-background-base);
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--tui-radius-m);
+
+  &.selected {
+    background: var(--tui-background-neutral-1);
+    border-color: var(--tui-border-focus);
+  }
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  progress {
+    grid-column: 1 / -1;
+  }
+}
+
+.name {
+  overflow: hidden;
+  font: var(--tui-typography-heading-h6);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dates,
+.count {
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}
+
+.transitions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.row-menu {
+  min-inline-size: 12rem;
+}

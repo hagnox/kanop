@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.intro,
+.none,
+.hint {
+  margin: 0;
+  color: var(--tui-text-secondary);
+}
+
+.none {
+  color: var(--tui-text-warning);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.path {
+  font-family: ui-monospace, monospace;
+}
+
+// As wide as a group/project path, never wider than the window; longer paths are cut with a hint.
+.repository-options {
+  min-inline-size: min(24rem, calc(100vw - 2rem));
+}
+
+.remove {
+  margin-inline-end: auto;
+}

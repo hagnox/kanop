@@ -1,0 +1,71 @@
+@if (unchanged()) {
+  <tui-block-status size="m" data-testid="kn-doc-diff-unchanged">
+    <h4>{{ 'docs.history.unchangedTitle' | transloco }}</h4>
+    {{ 'docs.history.unchanged' | transloco: { from: diff().from, to: diff().to } }}
+  </tui-block-status>
+} @else {
+  @if (bodyChanged()) {
+    <p class="summary" data-testid="kn-doc-diff-summary">
+      {{
+        'docs.history.summary'
+          | transloco
+            : { added: counts().added, removed: counts().removed, from: diff().from, to: diff().to }
+      }}
+    </p>
+  }
+  @if (diff().titleChanged) {
+    <section class="block" data-testid="kn-doc-diff-title">
+      <h4 class="caption">{{ 'docs.history.titleChanged' | transloco }}</h4>
+      <div class="line line_removed">
+        <span class="sign" aria-hidden="true">-</span>
+        <span class="kn-visually-hidden">{{ 'docs.history.removed' | transloco }}</span>
+        <span class="text">{{ fromTitle() }}</span>
+      </div>
+      <div class="line line_added">
+        <span class="sign" aria-hidden="true">+</span>
+        <span class="kn-visually-hidden">{{ 'docs.history.added' | transloco }}</span>
+        <span class="text">{{ toTitle() }}</span>
+      </div>
+    </section>
+  }
+  @if (bodyChanged()) {
+    <section class="block" data-testid="kn-doc-diff-body">
+      <h4 class="caption">{{ 'docs.history.bodyChanges' | transloco }}</h4>
+      <ol class="lines">
+        @for (line of diff().lines; track $index) {
+          @if (line.kind === 'SKIPPED') {
+            <li class="fold" data-testid="kn-doc-diff-fold">
+              {{ 'docs.history.folded' | transloco: { count: line.count ?? 0 } }}
+            </li>
+          } @else if (line.kind === 'OMITTED') {
+            <li class="fold" data-testid="kn-doc-diff-omitted">
+              {{ 'docs.history.omitted' | transloco: { count: line.count ?? 0 } }}
+            </li>
+          } @else {
+            <li
+              class="line"
+              [class.line_added]="line.kind === 'ADDED'"
+              [class.line_removed]="line.kind === 'REMOVED'"
+              [attr.data-testid]="'kn-doc-diff-line-' + line.kind.toLowerCase()"
+            >
+              <span class="number" aria-hidden="true">{{ line.oldNumber ?? '' }}</span>
+              <span class="number" aria-hidden="true">{{ line.newNumber ?? '' }}</span>
+              <span class="sign" aria-hidden="true">{{ signs[line.kind] }}</span>
+              @if (line.kind !== 'SAME') {
+                <span class="kn-visually-hidden">{{
+                  (line.kind === 'ADDED' ? 'docs.history.added' : 'docs.history.removed')
+                    | transloco
+                }}</span>
+              }
+              <span class="text">{{ line.text }}</span>
+            </li>
+          }
+        }
+      </ol>
+    </section>
+  } @else {
+    <p class="summary" data-testid="kn-doc-diff-same-body">
+      {{ 'docs.history.sameBody' | transloco }}
+    </p>
+  }
+}

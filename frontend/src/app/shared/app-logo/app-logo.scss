@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.image {
+  display: block;
+  block-size: var(--kn-icon-l);
+  max-inline-size: 10rem;
+  object-fit: contain;
+}
+
+.mark {
+  flex: none;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
+
+:host([data-size='l']) {
+  .image {
+    block-size: 3rem;
+    max-inline-size: 100%;
+  }
+
+  .mark {
+    inline-size: 3rem;
+    block-size: 3rem;
+  }
+}
+
+.stem {
+  fill: var(--kn-mark-stem);
+}
+
+.accent {
+  fill: var(--kn-mark-accent);
+}

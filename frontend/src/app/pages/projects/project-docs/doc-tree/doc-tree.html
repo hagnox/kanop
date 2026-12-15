@@ -1,0 +1,94 @@
+<nav
+  class="tree"
+  cdkDropList
+  cdkDropListSortingDisabled
+  knDropList
+  data-testid="kn-doc-tree"
+  [cdkDropListDisabled]="!canWrite()"
+  [attr.aria-label]="'docs.tree.label' | transloco"
+  (knDropped)="onDropped($event)"
+>
+  <div [knDocTreeController]="expanded()" (toggled)="onToggled($event)">
+    @for (root of tree(); track root.page.id) {
+      <tui-tree [value]="root" [childrenHandler]="children" [content]="row" [trackBy]="byId" />
+    }
+  </div>
+
+  <ng-template #row let-node>
+    @let page = node.page;
+    @let selected = page.id === selectedId();
+    <div
+      class="row"
+      cdkDrag
+      data-doc-row
+      [attr.data-page-id]="page.id"
+      [attr.data-testid]="'kn-doc-tree-row-' + page.uid"
+      [cdkDragData]="page"
+      [cdkDragDisabled]="!canWrite()"
+      [class.row_rootLeaf]="isRootLeaf(node)"
+      [class.row_selected]="selected"
+      [class.row_before]="isTarget(page.id, 'before')"
+      [class.row_inside]="isTarget(page.id, 'inside')"
+      [class.row_after]="isTarget(page.id, 'after')"
+      (cdkDragStarted)="onStarted(page)"
+      (cdkDragMoved)="onMoved($event)"
+      (cdkDragEnded)="onEnded()"
+    >
+      <a
+        class="link"
+        draggable="false"
+        [id]="'kn-doc-tree-link-' + page.id"
+        [routerLink]="pageLink(page.id)"
+        [attr.aria-current]="selected ? 'page' : null"
+        [attr.data-testid]="'kn-doc-tree-link-' + page.uid"
+        (click)="opened.emit(page)"
+        (focus)="title.refresh()"
+      >
+        <tui-icon class="icon" icon="@tui.file-text" />
+        <span
+          #title="knClampHint"
+          class="title"
+          knClampHint
+          [tuiHintDescribe]="'kn-doc-tree-link-' + page.id"
+          [attr.data-testid]="'kn-doc-tree-title-' + page.uid"
+          >{{ page.title }}</span
+        >
+      </a>
+      @if (canWrite()) {
+        <button
+          tuiIconButton
+          size="xs"
+          appearance="flat"
+          type="button"
+          class="menu"
+          iconStart="@tui.ellipsis"
+          tuiDropdownRole="menu"
+          tuiDropdownAlign="end"
+          [attr.aria-label]="'docs.tree.actions' | transloco: { title: page.title }"
+          [attr.data-testid]="'kn-doc-tree-menu-' + page.uid"
+          [tuiDropdown]="actions"
+          [tuiDropdownOpen]="openMenu() === page.id"
+          (tuiDropdownOpenChange)="setMenu(page.id, $event)"
+        >
+          {{ 'docs.tree.actions' | transloco: { title: page.title } }}
+          <ng-template #actions>
+            <tui-data-list>
+              @for (item of menu; track item.action) {
+                <button
+                  tuiOption
+                  type="button"
+                  [iconStart]="item.icon"
+                  [class.kn-destructive]="item.action === 'delete'"
+                  [attr.data-testid]="'kn-doc-tree-' + item.action + '-' + page.uid"
+                  (click)="run(item.action, page)"
+                >
+                  {{ item.labelKey | transloco }}
+                </button>
+              }
+            </tui-data-list>
+          </ng-template>
+        </button>
+      }
+    </div>
+  </ng-template>
+</nav>

@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: inline-flex;
+  flex: none;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+}
+
+// The hairline of the card band keeps white, yellow, black and navy visible in both themes.
+.mark {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 1px solid var(--kn-card-band-line);
+  border-radius: 0.125rem;
+}

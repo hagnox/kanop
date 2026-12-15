@@ -1,0 +1,91 @@
+@let item = story();
+<span class="top">
+  <tui-icon
+    class="type"
+    role="img"
+    [icon]="typeIcon()"
+    [attr.aria-label]="'backlog.type.' + item.type | transloco"
+    [attr.data-testid]="tid('type')"
+  />
+  <span class="key">
+    <span class="uid" tuiHintOverflow [attr.data-testid]="key() ? tid('key') : null">{{
+      key() ?? item.uid
+    }}</span>
+  </span>
+  @if (item.effort !== null) {
+    <span
+      class="effort"
+      [tuiHint]="'storyNote.effort' | transloco: { value: (item.effort | localizedNumber) }"
+      [attr.data-testid]="tid('effort')"
+      ><span class="kn-visually-hidden">{{ 'storyNote.effortLabel' | transloco }} </span
+      ><span tuiBadge size="s" appearance="neutral" class="effort-value">{{
+        item.effort | localizedNumber
+      }}</span></span
+    >
+  } @else {
+    <span class="kn-visually-hidden" [attr.data-testid]="tid('effort')">-</span>
+  }
+</span>
+<span class="name kn-card-name" knClampHint [attr.data-testid]="tid('name')">{{ item.name }}</span>
+@if (feature() || item.tags.length > 0) {
+  <span class="chips">
+    @if (feature(); as feature) {
+      <kn-feature-chip
+        [name]="feature.name"
+        [color]="feature.color"
+        [attr.data-testid]="tid('feature')"
+      />
+    }
+    @if (item.tags.length > 0) {
+      <kn-note-tags [tags]="item.tags" />
+    }
+  </span>
+}
+<span class="bottom">
+  <span class="counters">
+    @if (voting()) {
+      <span
+        class="counter"
+        [attr.data-testid]="tid('poker')"
+        [tuiHint]="'storyNote.poker' | transloco"
+      >
+        <tui-icon icon="@tui.vote" /><span class="kn-visually-hidden">{{
+          'storyNote.poker' | transloco
+        }}</span>
+      </span>
+    }
+    @if (item.acceptanceTestCount > 0) {
+      <span
+        class="counter"
+        [attr.data-testid]="tid('test')"
+        [attr.data-state]="item.testState"
+        [tuiHint]="'backlog.testState.' + item.testState | transloco"
+      >
+        <tui-icon icon="@tui.square-check" />{{ item.acceptanceTestCount }}
+      </span>
+    }
+    @if (item.taskCount > 0) {
+      <span class="counter" [attr.data-testid]="tid('tasks')">
+        <tui-icon icon="@tui.list" />{{ item.taskCount }}
+      </span>
+    }
+    @if (item.attachmentCount > 0) {
+      <span class="counter" [attr.data-testid]="tid('attachments')">
+        <tui-icon icon="@tui.paperclip" /><span aria-hidden="true">{{ item.attachmentCount }}</span
+        ><span class="kn-visually-hidden">{{
+          'details.counts.files'
+            | pluralKey: item.attachmentCount
+            | transloco: { count: item.attachmentCount }
+        }}</span>
+      </span>
+    }
+  </span>
+  <span
+    class="state kn-state-dot"
+    [style.--kn-dot]="'var(--kn-state-' + item.state + ')'"
+    [attr.data-testid]="tid('state')"
+    ><span class="state-label" tuiHintOverflow>{{
+      'backlog.state.' + item.state | transloco
+    }}</span></span
+  >
+</span>

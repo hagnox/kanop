@@ -1,0 +1,53 @@
+<section class="reveal" aria-labelledby="kn-token-reveal-title" data-testid="kn-token-reveal">
+  <h2 id="kn-token-reveal-title">
+    {{ 'tokens.reveal.title' | transloco: { name: token().name } }}
+  </h2>
+
+  <output tuiNotification appearance="warning" size="s" data-testid="kn-token-reveal-warning">
+    {{ 'tokens.reveal.warning' | transloco }}
+  </output>
+
+  <div class="block">
+    <h3>{{ 'tokens.reveal.token' | transloco }}</h3>
+    <div class="code">
+      <code data-testid="kn-token-reveal-value">{{ token().token }}</code>
+      <button
+        appearance="secondary"
+        size="s"
+        data-testid="kn-token-reveal-copy-token-button"
+        [tuiButtonCopy]="token().token"
+      >
+        {{ 'tokens.reveal.copyToken' | transloco }}
+      </button>
+    </div>
+  </div>
+
+  @if (mcpShown()) {
+    <div class="block">
+      <h3>{{ 'tokens.reveal.config' | transloco }}</h3>
+      <p class="hint">{{ 'tokens.reveal.configHint' | transloco }}</p>
+      <div class="code">
+        <pre data-testid="kn-token-reveal-config"><code>{{ config() }}</code></pre>
+        <button
+          appearance="secondary"
+          size="s"
+          data-testid="kn-token-reveal-copy-config-button"
+          [tuiButtonCopy]="config()"
+        >
+          {{ 'tokens.reveal.copyConfig' | transloco }}
+        </button>
+      </div>
+    </div>
+  }
+
+  <footer>
+    <button
+      tuiButton
+      type="button"
+      data-testid="kn-token-reveal-dismiss-button"
+      (click)="dismissed.emit()"
+    >
+      {{ 'tokens.reveal.dismiss' | transloco }}
+    </button>
+  </footer>
+</section>

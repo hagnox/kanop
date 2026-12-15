@@ -1,0 +1,84 @@
+<section class="managed" data-testid="kn-managed-projects-page">
+  <kn-page-header
+    testId="kn-managed-projects-title"
+    [heading]="heading | transloco"
+    [subtitle]="'settings.projects.intro' | transloco"
+    [count]="loading() || failureCode() ? null : projects().length"
+    [crumbs]="crumbs"
+  />
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-managed-projects-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  } @else if (failureCode(); as code) {
+    <tui-block-status size="m" role="alert" data-testid="kn-managed-projects-error">
+      <h4>{{ 'settings.projects.loadFailed' | transloco }}</h4>
+      {{ 'errors.' + code | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-managed-projects-retry-button"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (projects().length) {
+    <ul class="list" data-testid="kn-managed-projects-list">
+      @for (project of projects(); track project.id) {
+        <li
+          appearance="outline-grayscale"
+          tuiCardLarge="compact"
+          class="row"
+          [attr.data-testid]="'kn-managed-projects-row-' + project.id"
+        >
+          <header tuiHeader="h6" class="head">
+            <h2 tuiTitle>
+              <a
+                tuiLink
+                class="name"
+                tuiHintOverflow
+                data-testid="kn-managed-projects-name"
+                [routerLink]="['/projects', project.pkey]"
+                >{{ project.name }}</a
+              >
+              <span tuiSubtitle class="meta">
+                <span data-testid="kn-managed-projects-pkey">{{ project.pkey }}</span>
+                @for (role of project.myRoles; track role) {
+                  <span tuiBadge appearance="info" size="s">{{ 'roles.' + role | transloco }}</span>
+                }
+                @if (project.archived) {
+                  <span tuiBadge appearance="warning" size="s" iconStart="@tui.archive">{{
+                    'projects.badge.archived' | transloco
+                  }}</span>
+                }
+              </span>
+            </h2>
+          </header>
+          <a
+            tuiButton
+            appearance="secondary"
+            size="s"
+            iconStart="@tui.settings"
+            [routerLink]="['/projects', project.pkey, 'settings']"
+            [attr.aria-label]="'settings.projects.openFor' | transloco: { name: project.name }"
+            [attr.data-testid]="'kn-managed-projects-settings-link-' + project.id"
+            >{{ 'settings.projects.open' | transloco }}</a
+          >
+        </li>
+      }
+    </ul>
+  } @else {
+    <div appearance="outline-grayscale" tuiCardLarge="compact">
+      <tui-block-status size="m" data-testid="kn-managed-projects-empty">
+        <h4>{{ 'settings.projects.empty' | transloco }}</h4>
+      </tui-block-status>
+    </div>
+  }
+</section>

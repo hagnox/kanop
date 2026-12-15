@@ -1,0 +1,49 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-only
+import type { SiteTab } from './site-nav';
+
+interface Props {
+	nav: { label: string; tabs: SiteTab[] };
+	class?: string;
+}
+
+const { nav, class: className } = Astro.props;
+---
+
+<nav class:list={['kn-tabs', className]} aria-label={nav.label}>
+	{
+		nav.tabs.map((tab) => (
+			<a href={tab.href} aria-current={tab.current ? 'true' : undefined}>
+				{tab.label}
+			</a>
+		))
+	}
+</nav>
+
+<style>
+	.kn-tabs {
+		gap: 0.25rem;
+		align-items: center;
+	}
+
+	a {
+		padding: 0.3125rem 0.75rem;
+		border-radius: 999px;
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-sm);
+		font-weight: 500;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	a:hover {
+		color: var(--sl-color-white);
+		background: var(--sl-color-gray-6);
+	}
+
+	a[aria-current='true'] {
+		background: var(--sl-color-accent-low);
+		color: var(--kn-accent-soft-text);
+		font-weight: 600;
+	}
+</style>

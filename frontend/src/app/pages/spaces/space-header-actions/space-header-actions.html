@@ -1,0 +1,49 @@
+<button
+  tuiButton
+  size="s"
+  appearance="secondary"
+  type="button"
+  iconStart="@tui.users"
+  data-testid="kn-space-members-button"
+  (click)="openMembers()"
+>
+  {{ 'spaces.members.open' | transloco }}
+</button>
+@if (context.canManage()) {
+  <button
+    tuiIconButton
+    size="s"
+    appearance="flat-grayscale"
+    type="button"
+    iconStart="@tui.ellipsis"
+    tuiDropdownRole="menu"
+    data-testid="kn-space-menu-button"
+    [tuiDropdown]="menu"
+    [(tuiDropdownOpen)]="menuOpen"
+  >
+    {{ 'spaces.menu' | transloco }}
+  </button>
+  <ng-template #menu>
+    <tui-data-list class="menu" data-testid="kn-space-menu">
+      <button
+        tuiOption
+        type="button"
+        iconStart="@tui.pencil"
+        data-testid="kn-space-rename-button"
+        (click)="rename()"
+      >
+        {{ 'spaces.rename.open' | transloco }}
+      </button>
+      <button
+        tuiOption
+        type="button"
+        class="kn-destructive"
+        iconStart="@tui.trash"
+        data-testid="kn-space-delete-button"
+        (click)="delete()"
+      >
+        {{ 'spaces.delete.open' | transloco }}
+      </button>
+    </tui-data-list>
+  </ng-template>
+}

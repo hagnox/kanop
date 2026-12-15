@@ -1,0 +1,203 @@
+<section class="tests" data-testid="kn-acceptance-tests">
+  <header class="head">
+    <h3>{{ 'backlog.tests.title' | transloco }}</h3>
+    @if (canEditList() && editing() === null) {
+      <button
+        tuiButton
+        size="s"
+        appearance="secondary"
+        type="button"
+        iconStart="@tui.plus"
+        data-testid="kn-acceptance-tests-add-button"
+        (click)="startCreate()"
+      >
+        {{ 'backlog.tests.add' | transloco }}
+      </button>
+    }
+  </header>
+
+  @if (editing() !== null) {
+    <form
+      class="form"
+      novalidate
+      data-testid="kn-acceptance-tests-form"
+      [formGroup]="form"
+      (ngSubmit)="save()"
+    >
+      <tui-textfield>
+        <label tuiLabel
+          >{{ 'backlog.tests.name' | transloco }}<span aria-hidden="true"> *</span></label
+        >
+        <input
+          tuiInput
+          formControlName="name"
+          required
+          data-testid="kn-acceptance-tests-name-input"
+        />
+      </tui-textfield>
+      <tui-error [error]="nameError()" data-testid="kn-acceptance-tests-name-error" />
+      <tui-textfield>
+        <label tuiLabel>{{ 'backlog.tests.description' | transloco }}</label>
+        <textarea
+          tuiTextarea
+          formControlName="description"
+          data-testid="kn-acceptance-tests-description-input"
+        ></textarea>
+      </tui-textfield>
+      <tui-error [error]="descriptionError()" />
+      <footer class="actions">
+        <button
+          tuiButton
+          size="s"
+          appearance="secondary"
+          type="button"
+          data-testid="kn-acceptance-tests-cancel-button"
+          (click)="cancelEdit()"
+        >
+          {{ 'common.cancel' | transloco }}
+        </button>
+        <button
+          tuiButton
+          appearance="primary"
+          size="s"
+          type="submit"
+          data-testid="kn-acceptance-tests-save-button"
+          [disabled]="busy()"
+        >
+          {{ 'common.save' | transloco }}
+        </button>
+      </footer>
+    </form>
+  }
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-acceptance-tests-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(50)"></div>
+      }
+    </div>
+  } @else if (failed()) {
+    <tui-block-status size="m" role="alert" data-testid="kn-acceptance-tests-error">
+      <h4>{{ 'common.loadFailed' | transloco }}</h4>
+      {{ 'errors.UNKNOWN' | transloco }}
+      <button
+        tuiButton
+        size="s"
+        appearance="secondary"
+        type="button"
+        data-testid="kn-acceptance-tests-retry-button"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (tests().length === 0 && editing() === null) {
+    <p class="empty" role="status" data-testid="kn-acceptance-tests-empty">
+      {{ 'backlog.tests.emptyTitle' | transloco }}.
+      {{ (canEditList() ? 'backlog.tests.emptyEditable' : 'backlog.tests.empty') | transloco }}
+    </p>
+  } @else if (tests().length > 0) {
+    <ol class="list" data-testid="kn-acceptance-tests-list">
+      @for (test of tests(); track test.id; let i = $index) {
+        <li class="item" [attr.data-testid]="'kn-acceptance-test-row-' + test.uid">
+          <tui-icon
+            role="img"
+            [icon]="icon(test.state)"
+            [tuiHint]="'backlog.testState.' + test.state | transloco"
+            [attr.aria-label]="'backlog.testState.' + test.state | transloco"
+            [attr.data-testid]="'kn-acceptance-test-icon-' + test.uid"
+          />
+          <span class="text">
+            <span class="name" data-testid="kn-acceptance-test-name">{{ test.name }}</span>
+            @if (test.description) {
+              <span class="muted">{{ test.description }}</span>
+            }
+          </span>
+          @if (canManage()) {
+            <tui-textfield
+              tuiChevron
+              tuiTextfieldSize="s"
+              class="state"
+              [tuiTextfieldCleaner]="false"
+              [stringify]="stateLabel"
+            >
+              <input
+                tuiSelect
+                [attr.aria-label]="'backlog.tests.state' | transloco"
+                [attr.data-testid]="'kn-acceptance-test-state-' + test.uid"
+                [ngModel]="test.state"
+                [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="setState(test, $event)"
+              />
+              <tui-data-list-wrapper *tuiDropdown [items]="stateOptions()" />
+            </tui-textfield>
+          } @else {
+            <span
+              tuiBadge
+              size="s"
+              data-testid="kn-acceptance-test-state-badge"
+              [appearance]="appearance(test.state)"
+              >{{ 'backlog.testState.' + test.state | transloco }}</span
+            >
+          }
+          @if (canEditList()) {
+            <span class="buttons">
+              <button
+                tuiIconButton
+                size="xs"
+                appearance="flat"
+                type="button"
+                iconStart="@tui.chevron-up"
+                [disabled]="neighbour(i, -1) === null"
+                [attr.aria-label]="'backlog.row.moveUp' | transloco"
+                [attr.data-testid]="'kn-acceptance-test-up-' + test.uid"
+                (click)="move(i, i - 1)"
+              >
+                {{ 'backlog.row.moveUp' | transloco }}
+              </button>
+              <button
+                tuiIconButton
+                size="xs"
+                appearance="flat"
+                type="button"
+                iconStart="@tui.chevron-down"
+                [disabled]="neighbour(i, 1) === null"
+                [attr.aria-label]="'backlog.row.moveDown' | transloco"
+                [attr.data-testid]="'kn-acceptance-test-down-' + test.uid"
+                (click)="move(i, i + 1)"
+              >
+                {{ 'backlog.row.moveDown' | transloco }}
+              </button>
+              <button
+                tuiIconButton
+                size="xs"
+                appearance="flat"
+                type="button"
+                iconStart="@tui.pencil"
+                [attr.aria-label]="'common.edit' | transloco"
+                [attr.data-testid]="'kn-acceptance-test-edit-' + test.uid"
+                (click)="startEdit(test)"
+              >
+                {{ 'common.edit' | transloco }}
+              </button>
+              <button
+                tuiIconButton
+                size="xs"
+                appearance="action-destructive"
+                type="button"
+                iconStart="@tui.trash"
+                [attr.aria-label]="'common.delete' | transloco"
+                [attr.data-testid]="'kn-acceptance-test-delete-' + test.uid"
+                (click)="remove(test)"
+              >
+                {{ 'common.delete' | transloco }}
+              </button>
+            </span>
+          }
+        </li>
+      }
+    </ol>
+  }
+  <p class="kn-visually-hidden" aria-live="polite">{{ announcement() }}</p>
+</section>

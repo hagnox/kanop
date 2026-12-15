@@ -1,0 +1,96 @@
+@if (stories().length === 0) {
+  <tui-block-status
+    size="m"
+    role="status"
+    [attr.data-testid]="'kn-story-list-' + bucket() + '-empty'"
+  >
+    <h4>{{ 'backlog.emptyTitle.' + bucket() | transloco }}</h4>
+    {{ 'backlog.empty.' + bucket() | transloco }}
+    @if (canCreate()) {
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-story-list-empty-create-button"
+        (click)="create.emit()"
+      >
+        {{
+          (firstStory() ? 'backlog.empty.createStory' : 'backlog.empty.createAnotherStory')
+            | transloco
+        }}
+      </button>
+    }
+  </tui-block-status>
+} @else {
+  <ul
+    cdkDropList
+    knDropList
+    cdkDropListOrientation="mixed"
+    class="kn-note-grid"
+    role="list"
+    [class]="'kn-note-grid-' + mode()"
+    [attr.data-testid]="'kn-story-list-' + bucket()"
+    [cdkDropListDisabled]="!canReorder()"
+    (knDropped)="drop($event)"
+  >
+    @for (story of stories(); track story.id; let i = $index) {
+      <li
+        cdkDrag
+        class="kn-note-item"
+        [attr.data-testid]="'kn-story-row-' + story.uid"
+        [cdkDragDisabled]="!canReorder()"
+      >
+        <button
+          type="button"
+          class="kn-note-open"
+          [attr.aria-label]="label(story) + ' ' + story.name"
+          [attr.data-testid]="'kn-story-row-' + story.uid + '-open'"
+          (click)="onNoteClick($event, story)"
+        >
+          <kn-story-note
+            [story]="story"
+            [key]="label(story)"
+            [feature]="featureOf()(story.featureId)"
+            [selected]="selectedId() === story.id || selectedIds().includes(story.id)"
+            [voting]="votingIds().has(story.id)"
+            [attr.data-testid]="canReorder() ? 'kn-story-row-' + story.uid + '-handle' : null"
+          />
+        </button>
+        @if (canReorder()) {
+          <span class="kn-note-controls move">
+            <button
+              tuiIconButton
+              size="xs"
+              appearance="floating"
+              type="button"
+              [iconStart]="moveIcons().before"
+              [disabled]="neighbour(i, -1) === null"
+              [attr.aria-label]="'backlog.row.moveUp' | transloco"
+              [attr.data-testid]="'kn-story-row-' + story.uid + '-up'"
+              (click)="moveBy(i, -1)"
+            >
+              {{ 'backlog.row.moveUp' | transloco }}
+            </button>
+            <button
+              tuiIconButton
+              size="xs"
+              appearance="floating"
+              type="button"
+              [iconStart]="moveIcons().after"
+              [disabled]="neighbour(i, 1) === null"
+              [attr.aria-label]="'backlog.row.moveDown' | transloco"
+              [attr.data-testid]="'kn-story-row-' + story.uid + '-down'"
+              (click)="moveBy(i, 1)"
+            >
+              {{ 'backlog.row.moveDown' | transloco }}
+            </button>
+          </span>
+        }
+      </li>
+    }
+  </ul>
+}
+<p class="kn-visually-hidden" aria-live="polite" data-testid="kn-story-list-announcer">
+  {{ announcement() }}
+</p>

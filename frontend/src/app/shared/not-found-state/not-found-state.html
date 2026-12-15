@@ -1,0 +1,12 @@
+<tui-block-status size="m" role="alert">
+  <h4>{{ titleKey() | transloco }}</h4>
+  <span [attr.data-testid]="messageTestId()">{{ messageKey() | transloco }}</span>
+  <a
+    appearance="primary"
+    size="m"
+    tuiButton
+    [routerLink]="backLink()"
+    [attr.data-testid]="backLinkTestId()"
+    >{{ backLabelKey() | transloco }}</a
+  >
+</tui-block-status>

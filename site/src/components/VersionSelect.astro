@@ -1,0 +1,83 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-only
+import Select from '@astrojs/starlight/components/Select.astro';
+
+const lang = Astro.locals.starlightRoute.locale === 'fr' ? 'fr' : 'en';
+// Short labels: the header has little room left at 1280 px, in French above all.
+const labels = {
+	en: { select: 'Documentation version', next: 'Next' },
+	fr: { select: 'Version de la documentation', next: 'Prochaine' },
+}[lang];
+---
+
+<kn-version-select hidden data-next={labels.next}>
+	<Select icon="open-book" label={labels.select} options={[]} width="6em" />
+</kn-version-select>
+
+<script>
+	interface SiteVersion {
+		id: string;
+		path: string;
+	}
+
+	/*
+	 * The list is read from the root of the site at run time, not built into the page, so a page of an old version
+	 * also offers the versions released after it. The list exists only on the deployed site: without it (npm run dev,
+	 * a single build) the select stays hidden.
+	 */
+	class KanopVersionSelect extends HTMLElement {
+		async connectedCallback() {
+			const select = this.querySelector('select');
+			if (!select) return;
+			const response = await fetch('/versions.json').catch(() => undefined);
+			if (!response?.ok) return;
+			const versions: SiteVersion[] = (await response.json()).versions ?? [];
+			if (versions.length < 2) return;
+
+			const path = location.pathname;
+			// The root version matches every path, so the longest matching path is the version of this page.
+			const current = versions
+				.filter((version) => path.startsWith(version.path))
+				.sort((a, b) => b.path.length - a.path.length)[0];
+			if (!current) return;
+			const pagePath = path.slice(current.path.length);
+
+			select.replaceChildren(
+				...versions.map((version) => {
+					const option = new Option(this.label(version), version.path + pagePath);
+					option.selected = option.defaultSelected = version === current;
+					return option;
+				}),
+			);
+			select.addEventListener('change', async () => {
+				location.href = await this.existingPage(select.value, versions);
+			});
+			// A page restored from the back/forward cache still shows the version picked before leaving it.
+			window.addEventListener('pageshow', (event) => {
+				if (event.persisted) select.value = current.path + pagePath;
+			});
+			this.hidden = false;
+		}
+
+		private label(version: SiteVersion) {
+			return version.id === 'next' ? (this.dataset.next ?? version.id) : version.id;
+		}
+
+		/** The same page in the chosen version, or that version's home page in the same language when it has no such page. */
+		private async existingPage(target: string, versions: SiteVersion[]) {
+			const response = await fetch(target, { method: 'HEAD' }).catch(() => undefined);
+			if (response?.ok) return target + location.hash;
+			const version = versions.find((candidate) => target.startsWith(candidate.path) && candidate.path !== '/') ??
+				versions.find((candidate) => candidate.path === '/');
+			return `${version?.path ?? '/'}${document.documentElement.lang === 'fr' ? 'fr' : 'en'}/`;
+		}
+	}
+	customElements.define('kn-version-select', KanopVersionSelect);
+</script>
+
+<style>
+	/* Its own width, with the caret next to the value, also where the parent stretches it (sidebar). */
+	kn-version-select:not([hidden]) {
+		display: inline-flex;
+	}
+</style>

@@ -1,0 +1,14 @@
+{
+  "name": "locations",
+  "path": "locations",
+  "methods": [
+    "GET"
+  ],
+  "auth": {
+    "type": "kanop"
+  },
+  "runAs": "caller",
+  "script": {
+    "source": "export default function (input) { return { status: 200, headers: { Location: input.query.to }, body: {} }; }"
+  }
+}

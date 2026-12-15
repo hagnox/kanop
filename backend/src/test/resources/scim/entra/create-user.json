@@ -1,0 +1,50 @@
+{
+  "schemas": [
+    "urn:ietf:params:scim:schemas:core:2.0:User",
+    "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User"
+  ],
+  "externalId": "AdeleV",
+  "userName": "AdeleV",
+  "active": true,
+  "displayName": "Adele Vance",
+  "emails": [
+    {
+      "primary": true,
+      "type": "work",
+      "value": "AdeleV@contoso.example"
+    }
+  ],
+  "meta": {
+    "resourceType": "User"
+  },
+  "name": {
+    "formatted": "Adele Vance",
+    "familyName": "Vance",
+    "givenName": "Adele"
+  },
+  "title": "Retail Manager",
+  "preferredLanguage": "en-US",
+  "addresses": [
+    {
+      "type": "work",
+      "formatted": "Bellevue",
+      "locality": "Bellevue",
+      "country": "US",
+      "primary": false
+    }
+  ],
+  "phoneNumbers": [
+    {
+      "type": "work",
+      "value": "+1 425 555 0109"
+    }
+  ],
+  "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User": {
+    "employeeNumber": "100042",
+    "department": "Retail",
+    "manager": {
+      "value": "MiriamG"
+    }
+  },
+  "roles": []
+}

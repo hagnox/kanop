@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.entries {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding-block-end: 0.5rem;
+  font: var(--tui-typography-body-s);
+  border-block-end: 1px solid var(--tui-border-normal);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.muted {
+  margin: 0;
+  color: var(--tui-text-secondary);
+}
+
+.change {
+  display: block;
+  overflow-wrap: anywhere;
+
+  del {
+    color: var(--tui-text-secondary);
+  }
+
+  ins {
+    text-decoration: none;
+  }
+}

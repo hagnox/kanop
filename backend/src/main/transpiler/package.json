@@ -1,0 +1,13 @@
+{
+  "name": "kanop-script-transpiler",
+  "version": "0.0.1",
+  "private": true,
+  "description": "TypeScript type stripping for Kanop scripts, bundled to run inside GraalJS",
+  "scripts": {
+    "bundle": "esbuild entry.js --bundle --format=iife --global-name=KanopTranspiler --platform=neutral --main-fields=module,main --target=es2022 --minify --legal-comments=eof"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "sucrase": "3.35.1"
+  }
+}

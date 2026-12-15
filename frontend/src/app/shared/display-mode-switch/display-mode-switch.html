@@ -1,0 +1,18 @@
+<div class="modes" role="group" [attr.aria-label]="'displayMode.label' | transloco">
+  @for (item of modes(); track item) {
+    <button
+      #modeButton
+      tuiIconButton
+      size="s"
+      type="button"
+      [appearance]="mode() === item ? 'secondary' : 'flat-grayscale'"
+      [iconStart]="icons[item]"
+      [attr.aria-pressed]="mode() === item"
+      [attr.aria-label]="'displayMode.' + item | transloco"
+      [attr.data-testid]="testId() + '-' + item"
+      tuiHintDirection="start"
+      [tuiHint]="'displayMode.' + item | transloco"
+      (click)="pick(item)"
+    ></button>
+  }
+</div>

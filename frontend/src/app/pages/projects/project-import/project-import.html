@@ -1,0 +1,254 @@
+<section class="import kn-page" data-testid="kn-project-import-page">
+  <kn-page-header
+    testId="kn-project-import-title"
+    [heading]="'projects.import.title' | transloco"
+  />
+
+  <tui-stepper class="steps" data-testid="kn-project-import-steps" [activeItemIndex]="step()">
+    <button
+      tuiStep
+      type="button"
+      [stepState]="step() > 0 ? 'pass' : 'normal'"
+      [disabled]="step() !== 0"
+    >
+      {{ 'projects.import.stepFile' | transloco }}
+    </button>
+    <button tuiStep type="button" [disabled]="step() !== 1">
+      {{ 'projects.import.stepPreview' | transloco }}
+    </button>
+  </tui-stepper>
+
+  @if (preview(); as preview) {
+    <div class="preview kn-page-narrow">
+      <p class="source" data-testid="kn-project-import-source">
+        {{
+          'projects.import.source.' + preview.source
+            | transloco: { version: preview.sourceVersion ?? '' }
+        }}
+      </p>
+
+      @if (blocked()) {
+        <div
+          tuiNotification
+          appearance="negative"
+          role="alert"
+          data-testid="kn-project-import-errors"
+        >
+          <h2 class="notice-title">{{ 'projects.import.errorsTitle' | transloco }}</h2>
+          <ul class="list">
+            @for (error of errors(); track $index) {
+              <li>{{ error }}</li>
+            }
+          </ul>
+        </div>
+        <footer class="actions">
+          <button
+            tuiButton
+            size="m"
+            appearance="secondary"
+            type="button"
+            data-testid="kn-project-import-cancel-button"
+            (click)="cancel()"
+          >
+            {{ 'common.cancel' | transloco }}
+          </button>
+          <button
+            tuiButton
+            size="m"
+            type="button"
+            data-testid="kn-project-import-restart-button"
+            (click)="restart()"
+          >
+            {{ 'projects.import.otherFile' | transloco }}
+          </button>
+        </footer>
+      } @else {
+        <dl class="counts" data-testid="kn-project-import-counts">
+          @for (count of counts(); track count.key) {
+            <div class="count" [attr.data-testid]="'kn-project-import-count-' + count.key">
+              <dt>{{ 'projects.import.counts.' + count.key | transloco }}</dt>
+              <dd>{{ count.value }}</dd>
+            </div>
+          }
+        </dl>
+
+        @if (warnings().length) {
+          <div tuiNotification appearance="warning" data-testid="kn-project-import-warnings">
+            <h2 class="notice-title">{{ 'projects.import.warningsTitle' | transloco }}</h2>
+            <ul class="list">
+              @for (warning of warnings(); track $index) {
+                <li>{{ warning }}</li>
+              }
+            </ul>
+          </div>
+        }
+
+        <form
+          tuiForm="m"
+          novalidate
+          data-testid="kn-project-import-form"
+          [formGroup]="form"
+          (ngSubmit)="create()"
+        >
+          <tui-textfield class="kn-field-width" [invalid]="!!pkeyError()">
+            <label tuiLabel
+              >{{ 'projects.create.pkey' | transloco }}<span aria-hidden="true"> *</span></label
+            >
+            <input
+              tuiInput
+              autocomplete="off"
+              formControlName="pkey"
+              required
+              maxlength="10"
+              data-testid="kn-project-import-pkey-input"
+              (input)="uppercaseKey()"
+            />
+          </tui-textfield>
+          <tui-error [error]="pkeyError()" data-testid="kn-project-import-pkey-error" />
+          @if (replacedKey(); as key) {
+            <div
+              tuiNotification
+              appearance="warning"
+              size="s"
+              class="kn-field-width"
+              data-testid="kn-project-import-key-changed"
+            >
+              {{ 'projects.import.keyChanged' | transloco: { key } }}
+            </div>
+          }
+
+          <tui-textfield class="kn-field-width" [invalid]="!!nameError()">
+            <label tuiLabel
+              >{{ 'projects.create.name' | transloco }}<span aria-hidden="true"> *</span></label
+            >
+            <input
+              tuiInput
+              formControlName="name"
+              required
+              data-testid="kn-project-import-name-input"
+            />
+          </tui-textfield>
+          <tui-error [error]="nameError()" data-testid="kn-project-import-name-error" />
+
+          <tui-textfield
+            class="kn-field-width"
+            tuiChevron
+            [stringify]="teamLabel()"
+            [tuiTextfieldCleaner]="false"
+          >
+            <label tuiLabel>{{ 'projects.create.team' | transloco }}</label>
+            <input tuiSelect formControlName="team" data-testid="kn-project-import-team-select" />
+            <tui-data-list-wrapper *tuiDropdown [items]="teamChoices()" />
+          </tui-textfield>
+          <output
+            tuiNotification
+            appearance="info"
+            size="s"
+            data-testid="kn-project-import-team-description"
+          >
+            @if (selectedTeam(); as team) {
+              {{ 'projects.import.existingTeamHint' | transloco: { team: team.name } }}
+            } @else {
+              {{
+                'projects.import.newTeamHint'
+                  | transloco: { team: preview.project?.teamName || form.controls.name.value }
+              }}
+            }
+          </output>
+
+          @if (preview.users.length) {
+            <h2 class="section-title">{{ 'projects.import.peopleTitle' | transloco }}</h2>
+            <p class="hint">{{ 'projects.import.peopleHint' | transloco }}</p>
+            <kn-import-people [users]="preview.users" [(choice)]="people" />
+          }
+
+          <footer class="actions">
+            <button
+              tuiButton
+              size="m"
+              appearance="secondary"
+              type="button"
+              data-testid="kn-project-import-cancel-button"
+              [disabled]="creating()"
+              (click)="cancel()"
+            >
+              {{ 'common.cancel' | transloco }}
+            </button>
+            <button
+              tuiButton
+              size="m"
+              appearance="flat"
+              type="button"
+              data-testid="kn-project-import-restart-button"
+              [disabled]="creating()"
+              (click)="restart()"
+            >
+              {{ 'projects.import.otherFile' | transloco }}
+            </button>
+            <button
+              tuiButton
+              size="m"
+              type="submit"
+              data-testid="kn-project-import-submit-button"
+              [loading]="creating()"
+            >
+              {{ 'projects.import.submit' | transloco }}
+            </button>
+          </footer>
+        </form>
+      }
+    </div>
+  } @else {
+    <div class="file kn-page-narrow">
+      <p class="hint">{{ 'projects.import.fileHint' | transloco }}</p>
+      @if (uploading()) {
+        <tui-files data-testid="kn-project-import-uploading">
+          <tui-file state="loading" [file]="file.value ?? { name: '' }" />
+        </tui-files>
+      } @else {
+        <label tuiInputFiles>
+          <input
+            tuiInputFiles
+            accept=".zip,.xml,application/zip,application/xml,text/xml"
+            data-testid="kn-project-import-file-input"
+            [formControl]="file"
+            [maxFileSize]="maxBytes"
+            (reject)="rejected($event)"
+          />
+        </label>
+      }
+      @if (uploadError(); as refusal) {
+        <div
+          tuiNotification
+          appearance="negative"
+          role="alert"
+          data-testid="kn-project-import-upload-error"
+        >
+          <p class="refusal">
+            @if (refusal.file) {
+              <strong class="file-name">{{ refusal.file }}</strong>
+            }
+            {{ refusal.message }}
+          </p>
+          @if (refusal.detail) {
+            <p class="refusal-detail" data-testid="kn-project-import-upload-detail">
+              {{ refusal.detail }}
+            </p>
+          }
+        </div>
+      }
+      <footer class="actions">
+        <button
+          tuiButton
+          size="m"
+          appearance="secondary"
+          type="button"
+          data-testid="kn-project-import-cancel-button"
+          (click)="cancel()"
+        >
+          {{ 'common.cancel' | transloco }}
+        </button>
+      </footer>
+    </div>
+  }
+</section>

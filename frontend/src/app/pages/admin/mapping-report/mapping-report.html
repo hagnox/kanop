@@ -1,0 +1,78 @@
+@if (report().guard; as guard) {
+  <output
+    tuiNotification
+    size="s"
+    data-testid="kn-mapping-report-guard"
+    [appearance]="guard.blocked ? 'negative' : 'positive'"
+    [attr.data-blocked]="guard.blocked"
+  >
+    {{
+      (guard.blocked ? 'admin.scripting.guardBlocked' : 'admin.scripting.guardOk')
+        | transloco: guardParams()
+    }}
+  </output>
+}
+
+@if (counts().length) {
+  <div class="counts" data-testid="kn-mapping-report-counts">
+    @for (item of counts(); track item.action) {
+      <span
+        tuiBadge
+        size="m"
+        [appearance]="appearance(item.action)"
+        [attr.data-testid]="'kn-mapping-report-count-' + item.action"
+        >{{ 'admin.scripting.action.' + item.action | transloco }}: {{ item.count }}</span
+      >
+    }
+  </div>
+  <div class="scroll">
+    <table tuiTable class="table" data-testid="kn-mapping-report-table" [columns]="columns">
+      <thead>
+        <tr>
+          @for (column of columns; track column) {
+            <th tuiTh>{{ 'admin.scripting.columns.' + column | transloco }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody tuiTbody [data]="report().entries">
+        @for (entry of report().entries; track $index) {
+          <tr data-testid="kn-mapping-report-row">
+            <td tuiTd>
+              <span
+                tuiBadge
+                size="s"
+                data-testid="kn-mapping-report-action"
+                [appearance]="appearance(entry.action)"
+                [attr.data-action]="entry.action"
+                >{{ 'admin.scripting.action.' + entry.action | transloco }}</span
+              >
+            </td>
+            <td tuiTd class="mono">{{ entry.projectKey }}</td>
+            <td tuiTd>{{ entry.user?.username }}</td>
+            <td tuiTd>
+              <span class="roles">
+                @for (role of entry.previousRoles ?? []; track role) {
+                  <span tuiBadge size="s" appearance="neutral">{{
+                    'roles.' + role | transloco
+                  }}</span>
+                }
+              </span>
+            </td>
+            <td tuiTd>
+              <span class="roles">
+                @for (role of entry.roles ?? []; track role) {
+                  <span tuiBadge size="s" appearance="info">{{ 'roles.' + role | transloco }}</span>
+                }
+              </span>
+            </td>
+            <td tuiTd class="secondary">{{ entry.reason }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <p class="secondary" data-testid="kn-mapping-report-empty">
+    {{ 'admin.scripting.noChanges' | transloco }}
+  </p>
+}

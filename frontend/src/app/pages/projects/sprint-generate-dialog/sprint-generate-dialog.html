@@ -1,0 +1,44 @@
+<form
+  tuiForm="m"
+  novalidate
+  data-testid="kn-sprint-generate-form"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+  <p data-testid="kn-sprint-generate-hint">{{ 'planning.sprints.generateHint' | transloco }}</p>
+  <tui-textfield>
+    <label tuiLabel
+      >{{ 'planning.fields.durationDays' | transloco }}<span aria-hidden="true"> *</span></label
+    >
+    <input
+      tuiAutoFocus
+      tuiInputNumber
+      formControlName="durationDays"
+      required
+      data-testid="kn-sprint-generate-duration-input"
+      [min]="1"
+      [max]="60"
+    />
+  </tui-textfield>
+  <tui-error [error]="durationError()" data-testid="kn-sprint-generate-duration-error" />
+
+  <footer>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-sprint-generate-cancel-button"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      type="submit"
+      data-testid="kn-sprint-generate-submit-button"
+      [loading]="loading()"
+    >
+      {{ 'planning.sprints.generate' | transloco }}
+    </button>
+  </footer>
+</form>

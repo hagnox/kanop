@@ -1,0 +1,188 @@
+<div class="controls">
+  <div
+    tuiFade
+    class="legend"
+    role="group"
+    [attr.aria-label]="caption()"
+    [attr.data-testid]="testid() + '-legend'"
+  >
+    @for (entry of legend(); track entry.item.id) {
+      @let item = entry.item;
+      <button
+        tuiButton
+        size="s"
+        type="button"
+        appearance="outline-grayscale"
+        class="legend-item"
+        [class.off]="isHidden(item.id)"
+        [iconStart]="compact() ? '' : isHidden(item.id) ? '@tui.eye-off' : '@tui.eye'"
+        [attr.aria-pressed]="!isHidden(item.id)"
+        [attr.data-testid]="testid() + '-legend-' + item.id"
+        (click)="toggle(item.id)"
+      >
+        <span
+          class="dot"
+          [class.dashed]="item.dashed"
+          [class.square]="kind() === 'bar'"
+          [style.color]="color(entry.position)"
+        ></span>
+        <span class="label" tuiHintOverflow>{{ item.label }}</span>
+      </button>
+    }
+  </div>
+
+  <button
+    tuiButton
+    appearance="flat"
+    size="s"
+    type="button"
+    class="data-toggle"
+    [tuiHint]="
+      compact() ? ((showData() ? 'reports.hideData' : 'reports.showData') | transloco) : null
+    "
+    [iconStart]="showData() ? '@tui.chevron-up' : '@tui.table'"
+    [attr.aria-expanded]="showData()"
+    [attr.aria-controls]="tableId"
+    [attr.data-testid]="testid() + '-toggle'"
+    (click)="showData.set(!showData())"
+  >
+    <span class="data-label" [class.kn-visually-hidden]="compact()">{{
+      (showData() ? 'reports.hideData' : 'reports.showData') | transloco
+    }}</span>
+  </button>
+</div>
+
+<figure
+  class="figure"
+  role="img"
+  [style.--kn-chart-categories]="categories().length"
+  [attr.aria-label]="summary()"
+  [attr.data-testid]="testid() + '-chart'"
+>
+  <tui-axes
+    class="axes"
+    [style]="palette()"
+    [axisXLabels]="xLabels()"
+    [axisYLabels]="yLabels()"
+    [axisYName]="axisName()"
+    [centeredXLabels]="kind() === 'bar'"
+    [horizontalLines]="horizontalLines()"
+    [verticalLines]="verticalLines()"
+    [verticalLinesHandler]="verticalLinesHandler()"
+  >
+    @if (kind() === 'line') {
+      @for (line of lines(); track line.id) {
+        <tui-line-chart
+          class="line"
+          [class.dashed]="line.dashed"
+          [style.color]="line.color"
+          [dots]="true"
+          [x]="0"
+          [y]="0"
+          [width]="width()"
+          [height]="max()"
+          [value]="line.points"
+          [attr.data-testid]="testid() + '-series-' + line.id"
+          [attr.data-points]="line.points.length"
+        />
+      }
+    } @else {
+      <tui-bar-chart
+        class="bars"
+        [size]="null"
+        [collapsed]="stacked()"
+        [max]="max()"
+        [value]="bars()"
+        [attr.data-testid]="testid() + '-bars'"
+      />
+    }
+    @for (column of columns(); track column.index) {
+      <div
+        class="column"
+        [id]="column.id"
+        [style.inset-inline-start.%]="column.start"
+        [style.inline-size.%]="column.size"
+        [tuiHint]="hint"
+        [tuiHintContext]="{ $implicit: column.index }"
+        [tuiHintDirection]="column.direction"
+        [tuiHintHost]="anchor"
+        [tuiHintDescribe]="kind() === 'line' ? column.id : null"
+        [attr.tabindex]="kind() === 'line' ? 0 : null"
+        [attr.aria-label]="kind() === 'line' ? column.label : null"
+        [attr.data-testid]="testid() + '-column-' + column.index"
+        (mouseenter)="pointAt($any($event.currentTarget))"
+      >
+        <span
+          #anchor
+          class="anchor"
+          [style.inset-inline-start.%]="column.anchorStart"
+          [style.inline-size.%]="column.anchorSize"
+          [class.point]="column.anchorTop !== null"
+          [style.inset-block-start.%]="column.anchorTop"
+        ></span>
+      </div>
+    }
+  </tui-axes>
+</figure>
+
+<ng-template #hint let-index>
+  <div class="hint kn-report-hint" [attr.data-testid]="testid() + '-hint'">
+    <strong class="hint-title">{{ hintTitle(index) }}</strong>
+    @for (line of hintLines(index); track line.id) {
+      <span class="hint-line">
+        <span class="swatch">
+          <span
+            class="dot"
+            [class.dashed]="line.dashed"
+            [class.square]="kind() === 'bar'"
+            [style.color]="resolvedColor(line.color)"
+          ></span>
+        </span>
+        {{ line.label }}: {{ line.text }}
+      </span>
+    }
+  </div>
+</ng-template>
+
+@if (showData()) {
+  <div class="table-wrap" tabindex="0" role="region" [attr.aria-label]="caption()">
+    <table
+      tuiTable
+      size="s"
+      class="table"
+      [id]="tableId"
+      [columns]="tableColumns()"
+      [attr.data-testid]="testid() + '-table'"
+    >
+      <caption class="kn-visually-hidden">
+        {{
+          caption()
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <th tuiTh scope="col">{{ categoryName() }}</th>
+          @for (item of series(); track item.id) {
+            <th tuiTh scope="col" class="number">{{ item.label }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody tuiTbody [data]="rows()">
+        @for (row of rows(); track row.index) {
+          <tr [attr.data-testid]="testid() + '-row-' + row.index">
+            <th tuiTd scope="row">{{ row.category }}</th>
+            @for (cell of row.cells; track cell.id) {
+              <td
+                tuiTd
+                class="number"
+                [attr.data-testid]="testid() + '-cell-' + row.index + '-' + cell.id"
+              >
+                {{ cell.text }}
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Surface of a sticky note (story, feature, task): the user colour can be near black or white, so
+// a ring in the contrast-aware text colour keeps the edge readable in light and dark themes, and
+// the note lifts slightly on hover. Notes are not selectable text: pressing or dragging one (also a
+// read-only one that cannot be dragged) must not select across the board.
+@mixin note-surface($ring: true) {
+  border-radius: var(--kn-note-radius);
+  @if $ring {
+    @include note-ring;
+  }
+  -webkit-user-select: none;
+  user-select: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      transform 0.15s ease,
+      filter 0.15s ease;
+  }
+}
+
+$note-ring-color: color-mix(in srgb, var(--kn-note-fg) 35%, transparent);
+
+@mixin note-ring {
+  box-shadow: inset 0 0 0 1px $note-ring-color;
+}
+
+// Legacy note fill: the item's colour (`--kn-note-bg`) with a light gradient, the same in both
+// themes. Feature notes and the cards of a task or story with its own colour share it.
+@mixin note-fill {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--kn-note-bg) 92%, white),
+    var(--kn-note-bg)
+  );
+}
+
+@mixin note-lifted {
+  transform: translateY(-0.125rem);
+}
+
+// Legacy selected note: its own colour lit up, the other notes unchanged. Task notes only: story
+// and feature notes use `note-folded-glow`, whose ring follows their folded corner.
+@mixin note-glow {
+  filter: brightness(1.08) saturate(1.2)
+    drop-shadow(0 0 0.5rem color-mix(in srgb, var(--kn-note-bg) 80%, transparent));
+}
+
+// Selected story or feature note: the task note's glow, plus an accent ring drawn as stacked
+// drop-shadows (a page-coloured gap, then the accent) because an outline would be a rectangle
+// across the folded corner. Filters follow the note's painted shape, so the ring and the halo
+// take the fold too; this only works because the fold is clipped on the note's backdrop layer
+// (`.kn-note::before` in styles.scss), not on the note itself.
+@mixin note-folded-glow {
+  $gap: var(--tui-background-base);
+  $ring: var(--tui-background-accent-1);
+  $width: 0.125rem;
+  filter: brightness(1.08) saturate(1.2) drop-shadow($width 0 0 $gap) drop-shadow(-$width 0 0 $gap)
+    drop-shadow(0 $width 0 $gap) drop-shadow(0 (-$width) 0 $gap) drop-shadow($width 0 0 $ring)
+    drop-shadow(-$width 0 0 $ring) drop-shadow(0 $width 0 $ring) drop-shadow(0 (-$width) 0 $ring)
+    drop-shadow(0 0 0.5rem color-mix(in srgb, var(--kn-note-bg) 80%, transparent));
+}

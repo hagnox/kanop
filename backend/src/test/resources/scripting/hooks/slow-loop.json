@@ -1,0 +1,10 @@
+{
+  "name": "slow-loop",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": { "projectKeys": ["BOXSLOW"] },
+  "retry": { "max": 0 },
+  "limits": { "statements": 9000000000000000000, "timeoutMs": 300 },
+  "script": { "source": "export default function () { let i = 0; while (true) { i++; } }" }
+}

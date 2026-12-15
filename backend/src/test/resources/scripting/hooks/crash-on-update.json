@@ -1,0 +1,10 @@
+{
+  "name": "crash-on-update",
+  "on": "story.updated",
+  "mode": "sync",
+  "runAs": "hookbot",
+  "filter": { "projectKeys": ["SCR"] },
+  "script": {
+    "source": "export default function (input, kanop) { if (input.story.name.includes('crash')) { throw new Error('boom'); } kanop.stories.get(input.projectKey, input.story.id); return null; }"
+  }
+}

@@ -1,0 +1,29 @@
+<kn-doc-section-frame
+  testId="kn-doc-section"
+  saveIcon="@tui.save"
+  [titleId]="titleId"
+  [saving]="draft().saving()"
+  [saveLabel]="'common.save' | transloco"
+  (save)="save.emit()"
+  (cancel)="cancel.emit()"
+>
+  <span knFrameTitle>
+    @if (draft().target.intro) {
+      {{ 'docs.inline.editingIntro' | transloco }}
+    } @else {
+      {{ 'docs.inline.editingSection' | transloco: { section: draft().edit().heading } }}
+    }
+  </span>
+  <kn-doc-page-editor
+    [page]="page()"
+    [sectionMode]="true"
+    [title]="page().title"
+    [body]="draft().body()"
+    [references]="references()"
+    [attachmentUrl]="attachmentUrl()"
+    [(attachments)]="attachments"
+    (bodyChange)="draft().body.set($event)"
+    (picked)="picked.emit($event)"
+    (save)="save.emit()"
+  />
+</kn-doc-section-frame>

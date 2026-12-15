@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/report-panel';
+
+/* Taller windows give the charts more room, within what the dialog can show. */
+$panel-height: clamp(21rem, 100dvh - 22rem, 32rem);
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.panel {
+  @include report-panel.panel($panel-height);
+}
+
+.subtitle {
+  margin: -0.5rem 0 0;
+  overflow: hidden;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-m);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Same height as the tabs, legend and chart, so the dialog does not jump once loaded. */
+.skeleton {
+  block-size: calc($panel-height + 3rem);
+  border-radius: var(--tui-radius-m);
+}
+
+.status-icon {
+  inline-size: 3rem;
+  block-size: 3rem;
+  color: var(--tui-text-tertiary);
+}

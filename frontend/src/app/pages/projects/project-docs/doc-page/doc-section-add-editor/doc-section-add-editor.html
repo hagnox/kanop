@@ -1,0 +1,82 @@
+<kn-doc-section-frame
+  testId="kn-doc-section-add"
+  [titleId]="uid + '-title'"
+  [saving]="draft().saving()"
+  [saveLabel]="'docs.addSection.save' | transloco"
+  (save)="submit()"
+  (cancel)="cancel.emit()"
+>
+  <span knFrameTitle>{{ label() }}</span>
+  <div class="fields">
+    <div class="heading-field">
+      <tui-textfield>
+        <label tuiLabel
+          >{{ 'docs.addSection.heading' | transloco
+          }}<span class="kn-required" aria-hidden="true"> *</span></label
+        >
+        <input
+          #headingInput
+          tuiAutoFocus
+          tuiInput
+          autocomplete="off"
+          required
+          data-testid="kn-doc-section-add-heading"
+          [attr.maxlength]="headingMax"
+          [attr.aria-invalid]="headingError() ? true : null"
+          [attr.aria-describedby]="headingError() ? uid + '-heading-error' : null"
+          [formControl]="headingControl"
+          (keydown.enter)="$event.preventDefault(); submit()"
+        />
+      </tui-textfield>
+      <tui-error
+        [id]="uid + '-heading-error'"
+        data-testid="kn-doc-section-add-heading-error"
+        [error]="headingError()"
+      />
+    </div>
+    <div class="level-field">
+      <span class="level-label" [id]="uid + '-level-label'">
+        {{ 'docs.addSection.level' | transloco }}
+      </span>
+      <tui-segmented
+        size="s"
+        data-testid="kn-doc-section-add-level"
+        [attr.aria-labelledby]="uid + '-level-label'"
+        [activeItemIndex]="draft().level() - 1"
+        (activeItemIndexChange)="draft().level.set($event + 1)"
+      >
+        @for (item of levels; track item) {
+          <button
+            type="button"
+            [attr.aria-pressed]="item === draft().level()"
+            [attr.aria-label]="'docs.addSection.levelName' | transloco: { level: item }"
+            [attr.data-testid]="'kn-doc-section-add-level-' + item"
+          >
+            H{{ item }}
+          </button>
+        }
+      </tui-segmented>
+    </div>
+  </div>
+
+  <kn-doc-page-editor
+    [page]="page()"
+    [sectionMode]="true"
+    [autofocus]="false"
+    [title]="page().title"
+    [body]="draft().text()"
+    [previewLead]="lead()"
+    [references]="references()"
+    [attachmentUrl]="attachmentUrl()"
+    [(attachments)]="attachments"
+    (bodyChange)="draft().text.set($event)"
+    (picked)="picked.emit($event)"
+    (save)="submit()"
+  />
+
+  @if (draft().failed()) {
+    <div tuiNotification appearance="negative" size="m" data-testid="kn-doc-section-add-failure">
+      {{ 'docs.addSection.failed' | transloco }}
+    </div>
+  }
+</kn-doc-section-frame>

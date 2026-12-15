@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.task {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  font: var(--tui-typography-body-m);
+  font-weight: 600;
+}
+
+.from,
+.note {
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}
+
+.note {
+  margin: 0;
+}
+
+input {
+  text-overflow: ellipsis;
+}
+
+[tuiOption] {
+  max-inline-size: 100%;
+}
+
+// The list sizes to its content: a zero width keeps a long name from widening it past the field.
+.option {
+  flex: 1 1 0;
+  inline-size: 0;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

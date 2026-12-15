@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.template {
+  max-inline-size: var(--kn-field-width, 28rem);
+}
+
+.preview {
+  min-inline-size: 0;
+}
+
+// The generated text as it will be saved: monospace, its own scroll, never wider than the dialog.
+.text {
+  box-sizing: border-box;
+  margin: 0;
+  max-block-size: 50vh;
+  overflow: auto;
+  padding: 0.75rem;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8125rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--tui-background-neutral-1);
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--tui-radius-m);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hint {
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}
+
+.spacer {
+  flex: 1;
+}
+
+// Taiga's own dialog header style (size l), written by the component so the name stays text.
+.head {
+  margin-block-end: 1.5rem;
+  padding-inline-end: 2.5rem;
+}
+
+.title {
+  margin: 0;
+  font: var(--tui-typography-heading-h4);
+  overflow-wrap: anywhere;
+}
+
+.template input {
+  text-overflow: ellipsis;
+}
+
+// Taiga's own dialog header style (size l), written by the component so the name stays text.
+.head {
+  margin-block-end: 1.5rem;
+  padding-inline-end: 2.5rem;
+}
+
+.title {
+  margin: 0;
+  font: var(--tui-typography-heading-h4);
+  overflow-wrap: anywhere;
+}
+
+.template input {
+  text-overflow: ellipsis;
+}

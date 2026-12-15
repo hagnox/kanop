@@ -1,0 +1,33 @@
+@if (progress.isLoading()) {
+  <div class="kn-skeleton-list" role="status" data-testid="kn-portfolio-progress-loading">
+    <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+    <div class="chart-skeleton" [tuiSkeleton]="true"></div>
+  </div>
+} @else if (progress.hasValue()) {
+  @if (series().length > 0) {
+    <p class="subtitle">{{ 'portfolios.progress.subtitle' | transloco }}</p>
+    <kn-report-chart
+      testid="kn-portfolio-progress"
+      [categories]="categories()"
+      [shortCategories]="shortCategories()"
+      [series]="series()"
+      [caption]="'portfolios.progress.caption' | transloco"
+      [axisName]="'reports.axis.points' | transloco"
+      [categoryName]="'portfolios.progress.date' | transloco"
+    />
+  } @else {
+    <tui-block-status size="m" role="status" data-testid="kn-portfolio-progress-empty">
+      <tui-icon tuiSlot="top" icon="@tui.chart-line" />
+      {{ 'portfolios.progress.empty' | transloco }}
+    </tui-block-status>
+  }
+  @if (withoutSprints()) {
+    <p class="muted" data-testid="kn-portfolio-progress-without">
+      {{ 'portfolios.progress.withoutSprints' | transloco: { projects: withoutSprints() } }}
+    </p>
+  }
+} @else if (progress.error()) {
+  <output tuiNotification appearance="negative" size="s" data-testid="kn-portfolio-progress-error">
+    {{ 'portfolios.progress.failed' | transloco }}
+  </output>
+}

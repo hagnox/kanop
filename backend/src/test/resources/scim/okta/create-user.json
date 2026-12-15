@@ -1,0 +1,23 @@
+{
+  "schemas": [
+    "urn:ietf:params:scim:schemas:core:2.0:User"
+  ],
+  "userName": "jane.doe",
+  "name": {
+    "givenName": "Jane",
+    "familyName": "Doe"
+  },
+  "emails": [
+    {
+      "primary": true,
+      "value": "jane.doe@okta.example",
+      "type": "work"
+    }
+  ],
+  "displayName": "Jane Doe",
+  "locale": "en-US",
+  "externalId": "00u1ab2cd3EfGh4iJ5k6",
+  "groups": [],
+  "password": "a-one-time-sync-password",
+  "active": true
+}

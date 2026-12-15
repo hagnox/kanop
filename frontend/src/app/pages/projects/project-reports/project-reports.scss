@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/report-panel';
+
+.reports {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.range {
+  inline-size: 100%;
+  max-inline-size: 20rem;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.figure {
+  min-inline-size: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--tui-radius-m);
+  background: var(--tui-background-base);
+
+  dt {
+    color: var(--tui-text-secondary);
+    font: var(--tui-typography-body-s);
+  }
+
+  dd {
+    margin: 0.25rem 0 0;
+    font: var(--tui-typography-heading-h6);
+    overflow-wrap: anywhere;
+  }
+}
+
+.subtitle {
+  margin: 0.5rem 0 0;
+  font: var(--tui-typography-heading-h6);
+}
+
+/* About the height of the figures, tabs and chart, so the page does not jump once loaded. */
+.skeleton {
+  block-size: 28rem;
+  border-radius: var(--tui-radius-m);
+}
+
+.status-icon {
+  inline-size: 3rem;
+  block-size: 3rem;
+  color: var(--tui-text-tertiary);
+}

@@ -1,0 +1,25 @@
+{
+  "schemas": [
+    "urn:ietf:params:scim:schemas:core:2.0:User"
+  ],
+  "id": "{user:jane.doe}",
+  "userName": "jane.doe",
+  "name": {
+    "givenName": "Jane",
+    "familyName": "Smith"
+  },
+  "emails": [
+    {
+      "primary": true,
+      "value": "jane.smith@okta.example",
+      "type": "work"
+    }
+  ],
+  "displayName": "Jane Smith",
+  "locale": "en-US",
+  "groups": [],
+  "active": true,
+  "meta": {
+    "resourceType": "User"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "broken-endpoint",
+  "path": "broken",
+  "methods": [
+    "GET"
+  ],
+  "auth": {
+    "type": "kanop"
+  },
+  "runAs": "caller",
+  "script": {
+    "source": "export default function () { throw new Error('database password is hunter2'); }"
+  }
+}

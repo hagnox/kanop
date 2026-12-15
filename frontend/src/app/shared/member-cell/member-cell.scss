@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Badges wrap under the name when the cell is narrow; avatar and name never part (the name
+// shrinks and ellipsizes instead).
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  min-inline-size: 0;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+
+  kn-user-avatar {
+    flex: none;
+  }
+}
+
+// The cap keeps a long name from widening auto-layout tables; a fixed-layout table, where the column
+// already bounds the name, lifts it with --kn-member-name-max: none.
+.name {
+  min-inline-size: 0;
+  max-inline-size: var(--kn-member-name-max, 24rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Taiga's hint keeps line breaks (pre-line): the template's own would show.
+.hint {
+  white-space: normal;
+}
+
+// In the full-name hint (20rem wide, breaking at hyphens) a login that fits on a line moves to the
+// next one whole instead of breaking at its own hyphen.
+.login {
+  display: inline-block;
+  max-inline-size: 100%;
+}
+
+.managed {
+  max-inline-size: 100%;
+}

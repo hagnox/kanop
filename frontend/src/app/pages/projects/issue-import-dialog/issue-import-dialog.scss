@@ -1,0 +1,122 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+
+  .repository {
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+  }
+
+  .label {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+  }
+}
+
+.issues {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--tui-radius-m);
+}
+
+.issue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.5rem 0.75rem;
+  min-inline-size: 0;
+
+  & + & {
+    border-block-start: 1px solid var(--tui-border-normal);
+  }
+
+  &.imported .title {
+    color: var(--tui-text-secondary);
+  }
+}
+
+.choice {
+  display: flex;
+  flex: 1 1 18rem;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  cursor: pointer;
+}
+
+.number {
+  flex: none;
+  color: var(--tui-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  min-inline-size: 0;
+
+  .tag {
+    max-inline-size: 8rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  color: var(--tui-text-secondary);
+}
+
+.import-error {
+  margin: 0;
+  color: var(--tui-text-negative);
+}
+
+footer {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+  background: var(--tui-background-elevation-1);
+  border-block-start: 1px solid var(--tui-border-normal);
+
+  .count {
+    margin-inline-end: auto;
+    color: var(--tui-text-secondary);
+  }
+}

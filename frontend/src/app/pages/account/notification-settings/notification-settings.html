@@ -1,0 +1,49 @@
+<section class="notifications" data-testid="kn-notification-settings-page">
+  <kn-page-header [heading]="heading | transloco" [crumbs]="crumbs" />
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-notification-settings-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+    </div>
+  } @else if (failed()) {
+    <tui-block-status size="m" role="alert" data-testid="kn-notification-settings-error">
+      <h4>{{ 'preferences.loadError' | transloco }}</h4>
+      {{ failureMessage() }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-notification-settings-retry-button"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (preferences(); as preferences) {
+    <div appearance="outline-grayscale" tuiCardLarge="compact" class="setting">
+      <label tuiLabel class="switch">
+        <input
+          tuiSwitch
+          type="checkbox"
+          aria-describedby="kn-notification-settings-email-hint"
+          data-testid="kn-notification-settings-email-switch"
+          [attr.aria-busy]="saving()"
+          [ngModel]="preferences.emailNotifications"
+          (ngModelChange)="setEmailNotifications($event)"
+        />
+        {{ 'preferences.emailNotifications' | transloco }}
+      </label>
+      <p id="kn-notification-settings-email-hint" class="hint">
+        {{ 'preferences.emailHint' | transloco }}
+      </p>
+    </div>
+    <p class="note" data-testid="kn-notification-settings-language-note">
+      {{
+        'preferences.languageNote'
+          | transloco: { language: ('preferences.languages.' + lang() | transloco) }
+      }}
+    </p>
+  }
+</section>

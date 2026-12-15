@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/card-grid';
+
+.portfolios {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: var(--kn-page-padding);
+}
+
+.grid {
+  @include card-grid.grid;
+}
+
+.card {
+  @include card-grid.card;
+}
+
+.key {
+  font-weight: bold;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badges {
+  @include card-grid.badges;
+}

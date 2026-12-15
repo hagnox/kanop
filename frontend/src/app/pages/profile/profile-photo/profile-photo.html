@@ -1,0 +1,78 @@
+<section
+  appearance="outline-grayscale"
+  tuiCardLarge="compact"
+  class="card"
+  aria-labelledby="kn-profile-photo-title"
+  data-testid="kn-profile-photo"
+>
+  <header tuiHeader="h6">
+    <h2 id="kn-profile-photo-title" tuiTitle>{{ 'profile.photo.title' | transloco }}</h2>
+  </header>
+
+  <div class="layout kn-field-width">
+    <kn-user-avatar
+      size="xl"
+      data-testid="kn-profile-photo-preview"
+      [src]="preview()"
+      [user]="user()"
+    />
+
+    <div class="side">
+      <label tuiInputFiles>
+        <input
+          tuiInputFiles
+          data-testid="kn-profile-photo-input"
+          [accept]="accept"
+          [attr.aria-describedby]="'kn-profile-photo-hint'"
+          [formControl]="control"
+          [maxFileSize]="maxFileSize"
+        />
+      </label>
+      <tui-error data-testid="kn-profile-photo-error" [error]="error()" />
+      <p id="kn-profile-photo-hint" class="hint">
+        {{ (pending() ? 'profile.photo.previewHint' : 'profile.photo.hint') | transloco }}
+      </p>
+
+      @if (pending()) {
+        <div class="actions">
+          <button
+            tuiButton
+            size="m"
+            type="button"
+            data-testid="kn-profile-photo-save-button"
+            [loading]="saving()"
+            (click)="save()"
+          >
+            {{ 'profile.photo.save' | transloco }}
+          </button>
+          <button
+            tuiButton
+            appearance="secondary"
+            size="m"
+            type="button"
+            data-testid="kn-profile-photo-cancel-button"
+            [disabled]="saving()"
+            (click)="cancel()"
+          >
+            {{ 'profile.photo.cancel' | transloco }}
+          </button>
+        </div>
+      } @else if (user()?.photoUrl) {
+        <div class="actions">
+          <button
+            tuiButton
+            appearance="secondary-destructive"
+            size="m"
+            type="button"
+            iconStart="@tui.trash"
+            data-testid="kn-profile-photo-remove-button"
+            [loading]="removing()"
+            (click)="remove()"
+          >
+            {{ 'profile.photo.remove' | transloco }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+</section>

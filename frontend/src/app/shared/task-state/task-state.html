@@ -1,0 +1,13 @@
+@if (task().blocked) {
+  <tui-icon
+    icon="@tui.lock"
+    class="blocked"
+    role="img"
+    [tuiHint]="'board.task.blocked' | transloco"
+    [attr.aria-label]="'board.task.blocked' | transloco"
+    [attr.data-testid]="testId() + '-blocked'"
+  />
+}
+<span tuiBadge size="s" [appearance]="appearance()" [iconStart]="icon()">{{
+  'board.state.' + task().state | transloco
+}}</span>

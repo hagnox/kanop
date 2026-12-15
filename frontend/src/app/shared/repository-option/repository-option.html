@@ -1,0 +1,5 @@
+<tui-icon class="icon" aria-hidden="true" [icon]="icon()" />
+<span class="path" tuiHintOverflow tuiHintDirection="end">{{ path() }}</span>
+@if (type(); as type) {
+  <span class="kn-visually-hidden">({{ 'scm.type.' + type | transloco }})</span>
+}

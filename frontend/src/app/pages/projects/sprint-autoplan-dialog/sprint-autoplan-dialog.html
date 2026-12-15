@@ -1,0 +1,50 @@
+<form
+  tuiForm="m"
+  novalidate
+  data-testid="kn-sprint-autoplan-form"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+  <p data-testid="kn-sprint-autoplan-hint">{{ hint | transloco }}</p>
+  <tui-textfield>
+    <label tuiLabel
+      >{{ 'planning.autoPlan.velocity' | transloco }}<span aria-hidden="true"> *</span></label
+    >
+    <input
+      tuiAutoFocus
+      tuiInputNumber
+      formControlName="plannedVelocity"
+      required
+      data-testid="kn-sprint-autoplan-velocity-input"
+      [min]="0"
+      [max]="max"
+    />
+  </tui-textfield>
+  <tui-error [error]="velocityError()" data-testid="kn-sprint-autoplan-velocity-error" />
+  <p class="source" data-testid="kn-sprint-autoplan-velocity-source">
+    {{
+      (hasPreviousVelocity ? 'planning.autoPlan.prefilled' : 'planning.autoPlan.noVelocity')
+        | transloco: { sprint: velocitySprint, velocity: previousVelocity() }
+    }}
+  </p>
+
+  <footer>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-sprint-autoplan-cancel-button"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      type="submit"
+      data-testid="kn-sprint-autoplan-submit-button"
+      [loading]="loading()"
+    >
+      {{ 'planning.autoPlan.submit' | transloco }}
+    </button>
+  </footer>
+</form>

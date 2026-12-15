@@ -1,0 +1,158 @@
+<section
+  tuiCardLarge="compact"
+  appearance="outline-grayscale"
+  class="card"
+  aria-labelledby="kn-actors-title"
+  data-testid="kn-actors"
+>
+  <header tuiHeader="h6" class="head">
+    <h2 tuiTitle id="kn-actors-title">{{ 'actors.listTitle' | transloco }}</h2>
+    @if (editable() && editing() === null) {
+      <button
+        tuiButton
+        size="s"
+        appearance="secondary"
+        type="button"
+        iconStart="@tui.plus"
+        data-testid="kn-actors-new"
+        (click)="open({ kind: 'new' })"
+      >
+        {{ 'actors.new' | transloco }}
+      </button>
+    }
+  </header>
+
+  <ng-template #editor>
+    <form
+      class="form"
+      novalidate
+      data-testid="kn-actor-form"
+      [formGroup]="form"
+      (ngSubmit)="save()"
+      (keydown.escape)="cancel()"
+    >
+      <div class="cell">
+        <tui-textfield [invalid]="!!nameError()">
+          <label tuiLabel>{{ 'actors.name' | transloco }}<span aria-hidden="true"> *</span></label>
+          <input
+            tuiInput
+            autocomplete="off"
+            required
+            data-testid="kn-actor-form-name-input"
+            formControlName="name"
+            [maxlength]="maxName"
+            (input)="clearNameTaken()"
+          />
+        </tui-textfield>
+        <tui-error [error]="nameError()" data-testid="kn-actor-form-name-error" />
+      </div>
+      <div class="actions">
+        <button
+          tuiButton
+          size="m"
+          appearance="secondary"
+          type="button"
+          data-testid="kn-actor-form-cancel"
+          (click)="cancel()"
+        >
+          {{ 'common.cancel' | transloco }}
+        </button>
+        <button
+          tuiButton
+          size="m"
+          type="submit"
+          data-testid="kn-actor-form-save"
+          [loading]="saving()"
+        >
+          {{ 'common.save' | transloco }}
+        </button>
+      </div>
+    </form>
+  </ng-template>
+
+  @if (editing()?.kind === 'new') {
+    <ng-container [ngTemplateOutlet]="editor" />
+  }
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-actors-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+    </div>
+  } @else if (failed()) {
+    <p class="kn-section-hint" role="alert" data-testid="kn-actors-error">
+      {{ 'common.loadFailed' | transloco }}
+      <button
+        tuiButton
+        size="xs"
+        appearance="flat"
+        type="button"
+        data-testid="kn-actors-retry"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </p>
+  } @else if (actors().length === 0 && editing()?.kind !== 'new') {
+    <p class="kn-section-hint" data-testid="kn-actors-empty">
+      {{ (editable() ? 'actors.emptyEditable' : 'actors.empty') | transloco }}
+    </p>
+  } @else {
+    <ul class="actors" data-testid="kn-actors-list">
+      @for (actor of actors(); track actor.id) {
+        <li class="actor" [attr.data-testid]="'kn-actor-' + actor.id">
+          @if (isEdited(actor)) {
+            <ng-container [ngTemplateOutlet]="editor" />
+          } @else {
+            <div class="summary">
+              <span class="name" [attr.data-testid]="'kn-actor-' + actor.id + '-name'">{{
+                actor.name
+              }}</span>
+              @if (actor.storyCount > 0 && actorStories(actor); as link) {
+                <a
+                  tuiLink
+                  class="count"
+                  [routerLink]="link.commands"
+                  [queryParams]="link.queryParams"
+                  [attr.aria-label]="
+                    'actors.storiesLink'
+                      | transloco: { name: actor.name, stories: storyCount(actor) }
+                  "
+                  [attr.data-testid]="'kn-actor-' + actor.id + '-count'"
+                  >{{ storyCount(actor) }}</a
+                >
+              } @else {
+                <span class="count" [attr.data-testid]="'kn-actor-' + actor.id + '-count'">{{
+                  storyCount(actor)
+                }}</span>
+              }
+              <span class="spacer"></span>
+              @if (editable()) {
+                <button
+                  tuiIconButton
+                  size="xs"
+                  appearance="flat"
+                  type="button"
+                  iconStart="@tui.pencil"
+                  [attr.aria-label]="'actors.edit' | transloco: { name: actor.name }"
+                  [attr.data-testid]="'kn-actor-' + actor.id + '-edit'"
+                  (click)="open({ kind: 'edit', actor })"
+                ></button>
+                <button
+                  tuiIconButton
+                  size="xs"
+                  appearance="action-destructive"
+                  type="button"
+                  iconStart="@tui.trash"
+                  [attr.aria-label]="'actors.delete' | transloco: { name: actor.name }"
+                  [attr.data-testid]="'kn-actor-' + actor.id + '-delete'"
+                  (click)="remove(actor)"
+                ></button>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

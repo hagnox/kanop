@@ -1,0 +1,22 @@
+# Self-hosted draw.io editor for the diagrams of project pages, for installations without internet access or
+# that keep diagrams off third-party services. Start it, then run Kanop with
+# KANOP_DOCS_DRAWIO_URL=http://localhost:8085 (or the https address of a proxy in front of it). The draw.io
+# page of the documentation shows this file to copy: keep both in step. From the folder that holds it:
+#   docker compose -f compose.drawio.yml up -d
+# The editor must be on another origin than Kanop (another host name or port).
+name: kanop-drawio
+
+services:
+  drawio:
+    # draw.io 32.7.4 (Apache-2.0), multi-platform index pinned on 2026-11-23: change the tag and the digest together.
+    image: jgraph/drawio:32.7.4@sha256:921c8c2e76778765e37632086c45de50176ff5f17c5b123ff6c1f8dbf96b4da5
+    environment:
+      DRAWIO_BASE_URL: ${KANOP_DRAWIO_PUBLIC_URL:-http://localhost:8085}
+    ports:
+      - "127.0.0.1:8085:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12

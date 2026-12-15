@@ -1,0 +1,39 @@
+@let item = feature();
+<span class="kn-note-corner" aria-hidden="true">{{ item.uid }}</span>
+<span class="top">
+  <span data-testid="kn-feature-row-type">{{
+    'backlog.featureType.' + item.type | transloco
+  }}</span>
+  @if (item.businessValue !== null) {
+    <span data-testid="kn-feature-row-value">{{
+      'featureNote.value' | transloco: { value: item.businessValue }
+    }}</span>
+  }
+</span>
+<span class="name kn-note-name" knClampHint data-testid="kn-feature-row-name">{{ item.name }}</span>
+@if (item.tags.length > 0) {
+  <kn-note-tags [tags]="item.tags" />
+}
+<span class="stories" tuiHintOverflow data-testid="kn-feature-row-effort">{{
+  'featureNote.stories'
+    | transloco: { count: item.storyCount, effort: (item.totalEffort ?? 0 | localizedNumber) }
+}}</span>
+<span class="bottom kn-note-bottom">
+  <span
+    class="count"
+    data-testid="kn-feature-row-count"
+    [tuiHint]="
+      'backlog.features.countHint'
+        | transloco: { done: item.doneStoryCount, total: item.storyCount }
+    "
+    [attr.aria-label]="
+      'backlog.features.countHint'
+        | transloco: { done: item.doneStoryCount, total: item.storyCount }
+    "
+    >{{ item.doneStoryCount }}/{{ item.storyCount }}</span
+  >
+  <span class="state" data-testid="kn-feature-row-state">{{
+    'backlog.featureState.' + item.state | transloco
+  }}</span>
+  <span class="bar" aria-hidden="true" [style.inline-size.%]="progress()"></span>
+</span>

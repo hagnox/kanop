@@ -1,0 +1,80 @@
+<header class="kn-drawio-bar" data-testid="kn-drawio-bar">
+  <h2
+    class="kn-drawio-title"
+    [id]="context.id"
+    [title]="'docs.drawio.dialogTitle' | transloco: { name: name() }"
+  >
+    {{ 'docs.drawio.dialogTitle' | transloco: { name: name() } }}
+  </h2>
+  <span class="kn-drawio-status" role="status" data-testid="kn-drawio-status">
+    @if (saving()) {
+      {{ 'docs.drawio.saving' | transloco }}
+    }
+  </span>
+  <button
+    #closeButton
+    tuiButton
+    appearance="secondary"
+    size="s"
+    type="button"
+    data-testid="kn-drawio-close"
+    (click)="close()"
+  >
+    {{ 'docs.drawio.close' | transloco }}
+  </button>
+</header>
+
+@if (error(); as message) {
+  <div tuiNotification appearance="negative" size="s" role="alert" data-testid="kn-drawio-error">
+    {{ message }}
+  </div>
+}
+@if (unreachable()) {
+  <div
+    tuiNotification
+    appearance="warning"
+    size="s"
+    role="alert"
+    data-testid="kn-drawio-unreachable"
+  >
+    {{ 'docs.drawio.unreachable' | transloco }}
+  </div>
+}
+
+@switch (phase()) {
+  @case ('reading') {
+    <tui-loader
+      class="kn-drawio-loader"
+      size="l"
+      data-testid="kn-drawio-reading"
+      [textContent]="'docs.drawio.reading' | transloco"
+    />
+  }
+  @case ('unreadable') {
+    <div tuiNotification appearance="negative" role="alert" data-testid="kn-drawio-unreadable">
+      {{ 'docs.drawio.unreadable' | transloco }}
+    </div>
+  }
+  @default {
+    <iframe
+      #frame
+      tuiAutoFocus
+      class="kn-drawio-frame"
+      data-testid="kn-drawio-frame"
+      referrerpolicy="no-referrer"
+      sandbox="allow-scripts allow-same-origin allow-popups allow-forms allow-downloads allow-modals"
+      allow="clipboard-read; clipboard-write"
+      [title]="'docs.drawio.frameTitle' | transloco"
+      [src]="src"
+    ></iframe>
+    <!-- Tab out of the frame would reach the page body before the dialog's focus trap: this
+         anchor takes it and moves on to the bar, as a focus trap's own anchors do. -->
+    <span
+      class="kn-drawio-focus-end"
+      tabindex="0"
+      aria-hidden="true"
+      data-testid="kn-drawio-focus-end"
+      (focus)="closeButton.focus()"
+    ></span>
+  }
+}

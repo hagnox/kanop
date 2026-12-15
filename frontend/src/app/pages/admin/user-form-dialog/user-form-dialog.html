@@ -1,0 +1,101 @@
+<form tuiForm="m" novalidate data-testid="kn-user-form" [formGroup]="form" (ngSubmit)="submit()">
+  <tui-textfield>
+    <label tuiLabel
+      >{{ 'admin.users.form.username' | transloco
+      }}<span class="kn-required" aria-hidden="true"> *</span></label
+    >
+    <input
+      tuiAutoFocus
+      tuiInput
+      autocomplete="off"
+      formControlName="username"
+      required
+      data-testid="kn-user-form-username-input"
+    />
+  </tui-textfield>
+  <tui-error [error]="errors().username" data-testid="kn-user-form-username-error" />
+
+  <div class="kn-form-row">
+    <div class="kn-form-field">
+      <tui-textfield>
+        <label tuiLabel
+          >{{ 'admin.users.form.firstName' | transloco
+          }}<span class="kn-required" aria-hidden="true"> *</span></label
+        >
+        <input
+          tuiInput
+          autocomplete="off"
+          formControlName="firstName"
+          required
+          data-testid="kn-user-form-first-name-input"
+        />
+      </tui-textfield>
+      <tui-error [error]="errors().firstName" />
+    </div>
+    <div class="kn-form-field">
+      <tui-textfield>
+        <label tuiLabel
+          >{{ 'admin.users.form.lastName' | transloco
+          }}<span class="kn-required" aria-hidden="true"> *</span></label
+        >
+        <input
+          tuiInput
+          autocomplete="off"
+          formControlName="lastName"
+          required
+          data-testid="kn-user-form-last-name-input"
+        />
+      </tui-textfield>
+      <tui-error [error]="errors().lastName" />
+    </div>
+  </div>
+
+  <tui-textfield>
+    <label tuiLabel
+      >{{ 'admin.users.form.email' | transloco
+      }}<span class="kn-required" aria-hidden="true"> *</span></label
+    >
+    <input
+      tuiInput
+      type="email"
+      autocomplete="off"
+      formControlName="email"
+      required
+      data-testid="kn-user-form-email-input"
+    />
+  </tui-textfield>
+  <tui-error [error]="errors().email" data-testid="kn-user-form-email-error" />
+
+  @if (!editing) {
+    <tui-textfield>
+      <label tuiLabel>{{ 'admin.users.form.password' | transloco }}</label>
+      <input
+        tuiInput
+        type="password"
+        autocomplete="new-password"
+        formControlName="password"
+        data-testid="kn-user-form-password-input"
+      />
+      <tui-icon tuiPassword />
+    </tui-textfield>
+    <tui-error [error]="errors().password" />
+    <p tuiNotification appearance="info" size="s" data-testid="kn-user-form-password-note">
+      {{ 'admin.users.form.passwordNote' | transloco }}
+    </p>
+  }
+
+  <footer>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-user-form-cancel-button"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button tuiButton type="submit" data-testid="kn-user-form-submit-button" [loading]="loading()">
+      {{ (editing ? 'common.save' : 'admin.users.form.submitCreate') | transloco }}
+    </button>
+  </footer>
+</form>

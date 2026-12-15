@@ -1,0 +1,5 @@
+# Shell scripts run on Linux CI and in Git Bash: keep LF whatever core.autocrlf says.
+*.sh text eol=lf
+*.cmd text eol=crlf
+packaging/** text eol=lf
+docker/*.yml text eol=lf

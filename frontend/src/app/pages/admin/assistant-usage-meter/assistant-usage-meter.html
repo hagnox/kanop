@@ -1,0 +1,25 @@
+<div class="meter" data-testid="kn-assistant-usage-meter" [attr.data-level]="level()">
+  <p class="label" data-testid="kn-assistant-usage-label">
+    @if (cap() === null) {
+      {{ 'admin.assistant.usage.usedNoCap' | transloco: params() }}
+    } @else {
+      {{ 'admin.assistant.usage.used' | transloco: params() }}
+    }
+  </p>
+  @if (cap(); as cap) {
+    <progress
+      tuiProgressBar
+      size="m"
+      class="bar"
+      data-testid="kn-assistant-usage-bar"
+      [class.warning]="level() === 'warning'"
+      [class.negative]="level() === 'negative'"
+      [max]="cap"
+      [value]="usage().used"
+      [attr.aria-label]="'admin.assistant.usage.used' | transloco: params()"
+    ></progress>
+  }
+  <p class="hint" data-testid="kn-assistant-usage-resets">
+    {{ 'admin.assistant.usage.resets' | transloco: params() }}
+  </p>
+</div>

@@ -1,0 +1,10 @@
+@if (projectId() !== null || spaceId() !== null) {
+  <kn-comment-thread
+    data-testid="kn-doc-page-comments"
+    [projectId]="projectId()"
+    [spaceId]="spaceId()"
+    [target]="target()"
+    [writable]="writable()"
+    [headingLevel]="4"
+  />
+}

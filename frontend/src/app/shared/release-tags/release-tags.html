@@ -1,0 +1,58 @@
+@if (loading()) {
+  <div class="kn-skeleton-row" role="status" data-testid="kn-release-tags-loading">
+    <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+    <span [tuiSkeleton]="'x'.repeat(20)"></span>
+  </div>
+} @else if (failed()) {
+  <p class="muted" role="alert" data-testid="kn-release-tags-error">
+    {{ 'common.loadFailed' | transloco }}
+    <button
+      tuiButton
+      size="xs"
+      appearance="flat"
+      type="button"
+      data-testid="kn-release-tags-retry"
+      (click)="load()"
+    >
+      {{ 'common.retry' | transloco }}
+    </button>
+  </p>
+} @else if (tags().length === 0) {
+  <p class="muted" data-testid="kn-release-tags-empty">{{ 'releaseTags.empty' | transloco }}</p>
+} @else {
+  <ul class="tags" data-testid="kn-release-tags-list">
+    @for (tag of tags(); track tag.id) {
+      <li class="tag" [attr.data-testid]="'kn-release-tag-' + tag.id">
+        <tui-icon
+          class="forge"
+          role="img"
+          [icon]="icon[tag.forge]"
+          [tuiHint]="'scm.type.' + tag.forge | transloco"
+          [attr.aria-label]="'scm.type.' + tag.forge | transloco"
+        />
+        @if (url(tag.url); as href) {
+          <a
+            tuiLink
+            class="name"
+            target="_blank"
+            rel="noopener noreferrer"
+            [href]="href"
+            [attr.aria-label]="'releaseTags.open' | transloco: { name: tag.name }"
+            [attr.data-testid]="'kn-release-tag-' + tag.id + '-name'"
+            >{{ tag.name }}</a
+          >
+        } @else {
+          <span class="name" [attr.data-testid]="'kn-release-tag-' + tag.id + '-name'">{{
+            tag.name
+          }}</span>
+        }
+        @if (tag.sha) {
+          <code class="sha">{{ shortSha(tag.sha) }}</code>
+        }
+        <span class="repository" [attr.data-testid]="'kn-release-tag-' + tag.id + '-repository'">{{
+          tag.repositoryPath
+        }}</span>
+      </li>
+    }
+  </ul>
+}

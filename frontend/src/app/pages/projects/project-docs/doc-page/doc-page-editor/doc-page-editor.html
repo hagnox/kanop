@@ -1,0 +1,164 @@
+<div class="editor" data-testid="kn-doc-editor">
+  @if (!sectionMode()) {
+    <div class="title-field">
+      <tui-textfield>
+        <label tuiLabel
+          >{{ 'docs.tree.titleLabel' | transloco
+          }}<span class="kn-required" aria-hidden="true"> *</span></label
+        >
+        <input
+          #titleInput
+          tuiInput
+          autocomplete="off"
+          required
+          data-testid="kn-doc-editor-title"
+          [attr.maxlength]="titleMax"
+          [formControl]="titleControl"
+        />
+      </tui-textfield>
+      <tui-error [error]="titleError()" data-testid="kn-doc-editor-title-error" />
+    </div>
+  }
+
+  <div #top class="top" [class.top_sticky]="!sectionMode()">
+    <div
+      class="toolbar"
+      role="toolbar"
+      data-testid="kn-doc-editor-toolbar"
+      [attr.aria-label]="'docs.editor.toolbar' | transloco"
+    >
+      <div
+        tuiFade
+        tuiFadeSize="3rem"
+        class="tools tui-scrollbar-hidden"
+        data-testid="kn-doc-editor-tools"
+        (focusin)="revealTool($event)"
+      >
+        @for (tool of tools; track tool.action) {
+          <button
+            tuiIconButton
+            appearance="flat-grayscale"
+            size="s"
+            type="button"
+            [iconStart]="tool.icon"
+            [attr.aria-label]="hint(tool)"
+            [tuiHint]="hint(tool)"
+            [attr.data-testid]="'kn-doc-editor-tool-' + tool.action"
+            [disabled]="toolsOff()"
+            (mousedown.prevent)="(0)"
+            (click)="apply(tool.action)"
+          >
+            {{ hint(tool) }}
+          </button>
+        }
+        <button
+          tuiButton
+          appearance="flat-grayscale"
+          size="s"
+          type="button"
+          iconStart="@tui.hash"
+          data-testid="kn-doc-editor-tool-reference"
+          [disabled]="toolsOff()"
+          (mousedown.prevent)="(0)"
+          (click)="pickReference()"
+        >
+          {{ 'docs.editor.tools.reference' | transloco }}
+        </button>
+        <kn-doc-diagram-button
+          [page]="page()"
+          [(attachments)]="attachments"
+          (inserted)="insertBlock($event)"
+        />
+      </div>
+    </div>
+
+    @if (!wide()) {
+      <tui-tabs size="m" class="tabs" [(activeItemIndex)]="tab">
+        <button
+          tuiTab
+          type="button"
+          [id]="uid + '-tab-write'"
+          data-testid="kn-doc-editor-tab-write"
+          [knDetailsTab]="uid + '-panel-write'"
+          [selected]="tab() === 0"
+        >
+          {{ 'docs.editor.write' | transloco }}
+        </button>
+        <button
+          tuiTab
+          type="button"
+          [id]="uid + '-tab-preview'"
+          data-testid="kn-doc-editor-tab-preview"
+          [knDetailsTab]="uid + '-panel-preview'"
+          [selected]="tab() === 1"
+        >
+          {{ 'docs.editor.preview' | transloco }}
+        </button>
+      </tui-tabs>
+    }
+    <ng-content select="[knEditorNotice]" />
+  </div>
+
+  <div class="panes" [class.panes_split]="wide()">
+    <div
+      class="pane"
+      [id]="uid + '-panel-write'"
+      [attr.role]="wide() ? null : 'tabpanel'"
+      [attr.aria-labelledby]="wide() ? null : uid + '-tab-write'"
+      [hidden]="!wide() && tab() !== 0"
+    >
+      <tui-textfield class="source-field" [tuiTextfieldCleaner]="false">
+        <label tuiLabel>{{ 'docs.editor.source' | transloco }}</label>
+        <textarea
+          #source
+          tuiTextarea
+          class="source"
+          spellcheck="true"
+          data-testid="kn-doc-editor-source"
+          [minRows]="sectionMode() ? 6 : 16"
+          [maxRows]="24"
+          [formControl]="bodyControl"
+          (keydown)="onKeydown($event)"
+          (keyup)="followCursor()"
+          (click)="followCursor()"
+        ></textarea>
+      </tui-textfield>
+      <tui-error [error]="bodyError()" data-testid="kn-doc-editor-source-error" />
+      <p class="help">{{ helpKey | transloco: { key: projectKey() } }}</p>
+    </div>
+
+    @if (wide() || tab() === 1) {
+      <section
+        #preview
+        class="pane preview"
+        [id]="uid + '-panel-preview'"
+        data-testid="kn-doc-editor-preview"
+        tabindex="0"
+        [attr.role]="wide() ? 'region' : 'tabpanel'"
+        [attr.aria-labelledby]="uid + (wide() ? '-preview-title' : '-tab-preview')"
+      >
+        @if (wide()) {
+          <span
+            class="preview-title"
+            data-testid="kn-doc-editor-preview-title"
+            [id]="uid + '-preview-title'"
+            >{{ 'docs.editor.preview' | transloco }}</span
+          >
+        }
+        @if (previewSource().trim()) {
+          <kn-markdown-view
+            [source]="previewSource()"
+            [references]="references()"
+            [attachmentUrl]="attachmentUrl()"
+            [drawings]="drawings()"
+            [headingAnchors]="!sectionMode()"
+          />
+        } @else {
+          <p class="help" data-testid="kn-doc-editor-preview-empty">
+            {{ 'docs.editor.previewEmpty' | transloco }}
+          </p>
+        }
+      </section>
+    }
+  </div>
+</div>

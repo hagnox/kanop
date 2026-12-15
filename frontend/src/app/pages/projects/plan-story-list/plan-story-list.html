@@ -1,0 +1,129 @@
+<tui-scrollbar cdkScrollable class="scroller">
+  <ul
+    cdkDropList
+    knDropList
+    cdkDropListOrientation="mixed"
+    class="kn-note-grid list"
+    [class]="'kn-note-grid-' + mode()"
+    role="list"
+    [attr.data-testid]="testId()"
+    [attr.aria-label]="labelKey() | transloco"
+    [knDropListData]="target()"
+    [cdkDropListDisabled]="!canPlan()"
+    [cdkDropListSortingDisabled]="sprint() === null"
+    [cdkDropListEnterPredicate]="enterPredicate"
+    [cdkDropListAutoScrollStep]="autoScrollStep"
+    (knDropped)="onDrop($event)"
+  >
+    @for (story of stories(); track story.id; let i = $index) {
+      @if (deferred()) {
+        <li class="kn-note-item kn-note standin" aria-hidden="true">&nbsp;</li>
+      } @else {
+        <li
+          cdkDrag
+          class="kn-note-item"
+          [cdkDragData]="story"
+          [cdkDragDisabled]="!draggable(story)"
+          [attr.data-testid]="'kn-plan-story-' + story.uid"
+        >
+          <button
+            type="button"
+            class="kn-note-open"
+            [attr.aria-label]="label(story) + ' ' + story.name"
+            [attr.data-testid]="'kn-plan-story-' + story.uid + '-open'"
+            (click)="open.emit(story)"
+          >
+            <kn-story-note
+              [story]="story"
+              [feature]="featureOf()(story.featureId)"
+              [key]="label(story)"
+              [selected]="selectedId() === story.id"
+              [voting]="votingIds().has(story.id)"
+              [testIdPrefix]="'kn-plan-story-' + story.uid"
+              [attr.data-testid]="
+                draggable(story) ? 'kn-plan-story-' + story.uid + '-handle' : null
+              "
+            />
+          </button>
+          @if (hasMenu(story)) {
+            <span class="kn-note-controls menu">
+              <button
+                tuiIconButton
+                size="xs"
+                appearance="flat"
+                type="button"
+                iconStart="@tui.ellipsis"
+                [attr.aria-label]="'planning.story.menu' | transloco: { id: label(story) }"
+                [attr.data-testid]="'kn-plan-story-' + story.uid + '-menu'"
+                [tuiDropdown]="menu"
+                tuiDropdownRole="menu"
+                tuiDropdownAlign="end"
+                tuiDropdownSided
+                [tuiDropdownOffset]="8"
+                [tuiDropdownOpen]="openMenu() === story.id"
+                (tuiDropdownOpenChange)="setMenu(story.id, $event)"
+              >
+                {{ 'planning.story.menu' | transloco: { id: label(story) } }}
+                <ng-template #menu>
+                  <tui-data-list class="story-menu">
+                    @for (action of menuEntries(story); track action) {
+                      @if (action === 'plan') {
+                        <tui-opt-group [label]="menuItems.plan.labelKey | transloco">
+                          <kn-sprint-group-list
+                            [testIdPrefix]="'kn-plan-story-' + story.uid + '-plan-'"
+                            [groups]="targetGroups()"
+                            [sprints]="otherTargets()"
+                            [label]="sprintTitle()"
+                            (picked)="requestPlan(story, $event); setMenu(story.id, false)"
+                          />
+                        </tui-opt-group>
+                      } @else {
+                        <button
+                          tuiOption
+                          type="button"
+                          [iconStart]="menuItems[action].icon"
+                          [attr.data-testid]="
+                            'kn-plan-story-' + story.uid + '-' + menuTestIds[action]
+                          "
+                          (click)="runAction(story, action); setMenu(story.id, false)"
+                        >
+                          {{ menuItems[action].labelKey | transloco }}
+                        </button>
+                      }
+                    }
+                    @if (canMove(story, i, -1)) {
+                      <button
+                        tuiOption
+                        type="button"
+                        iconStart="@tui.arrow-up"
+                        [attr.data-testid]="'kn-plan-story-' + story.uid + '-up'"
+                        (click)="move(story, i, -1); setMenu(story.id, false)"
+                      >
+                        {{ 'backlog.row.moveUp' | transloco }}
+                      </button>
+                    }
+                    @if (canMove(story, i, 1)) {
+                      <button
+                        tuiOption
+                        type="button"
+                        iconStart="@tui.arrow-down"
+                        [attr.data-testid]="'kn-plan-story-' + story.uid + '-down'"
+                        (click)="move(story, i, 1); setMenu(story.id, false)"
+                      >
+                        {{ 'backlog.row.moveDown' | transloco }}
+                      </button>
+                    }
+                  </tui-data-list>
+                </ng-template>
+              </button>
+            </span>
+          }
+        </li>
+      }
+    } @empty {
+      <li class="empty" role="status" [attr.data-testid]="testId() + '-empty'">
+        {{ emptyKey() | transloco }}
+      </li>
+    }
+  </ul>
+</tui-scrollbar>

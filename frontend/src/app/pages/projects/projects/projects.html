@@ -1,0 +1,161 @@
+<section class="projects" data-testid="kn-projects-page">
+  <kn-page-header [heading]="'projects.title' | transloco">
+    <button
+      knPageActions
+      tuiButton
+      size="s"
+      type="button"
+      iconStart="@tui.plus"
+      data-testid="kn-projects-create-button"
+      [disabled]="creatingSample()"
+      (click)="openCreate()"
+    >
+      {{ 'projects.create.open' | transloco }}
+    </button>
+    <a
+      knPageActions
+      tuiButton
+      appearance="secondary"
+      size="s"
+      routerLink="import"
+      iconStart="@tui.upload"
+      data-testid="kn-projects-import-button"
+    >
+      {{ 'projects.import.open' | transloco }}
+    </a>
+  </kn-page-header>
+
+  <tui-tabs [activeItemIndex]="tab()" (activeItemIndexChange)="selectTab($event)">
+    <button tuiTab type="button" data-testid="kn-projects-mine-tab">
+      {{ 'projects.tabs.mine' | transloco }}
+    </button>
+    <button tuiTab type="button" data-testid="kn-projects-public-tab">
+      {{ 'projects.tabs.public' | transloco }}
+    </button>
+  </tui-tabs>
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-projects-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  } @else if (failed()) {
+    <tui-block-status size="m" role="alert" data-testid="kn-projects-error">
+      <h4>{{ 'common.loadFailed' | transloco }}</h4>
+      {{ 'errors.UNKNOWN' | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-projects-retry-button"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else {
+    @if (projects().length) {
+      <ul class="grid" data-testid="kn-projects-list">
+        @for (project of projects(); track project.id) {
+          <li>
+            <a
+              appearance="floating"
+              class="card"
+              tuiCardLarge
+              [class.archived]="project.archived"
+              [attr.data-testid]="'kn-projects-card-' + project.pkey"
+              [routerLink]="['/projects', project.pkey]"
+            >
+              <header tuiHeader>
+                <h2 tuiTitle>
+                  <span class="pkey" data-testid="kn-projects-card-pkey">{{ project.pkey }}</span>
+                  <span tuiSubtitle data-testid="kn-projects-card-name">{{ project.name }}</span>
+                </h2>
+              </header>
+              <div class="badges">
+                <span
+                  tuiBadge
+                  appearance="info"
+                  [iconStart]="
+                    typeOf(project) === 'KANBAN' ? '@tui.columns-3' : '@tui.iteration-cw'
+                  "
+                  data-testid="kn-projects-card-type-badge"
+                  >{{ 'projects.type.' + typeOf(project) | transloco }}</span
+                >
+                @if (project.privateProject) {
+                  <span
+                    tuiBadge
+                    appearance="neutral"
+                    data-testid="kn-projects-card-private-badge"
+                    >{{ 'projects.badge.private' | transloco }}</span
+                  >
+                }
+                @if (project.archived) {
+                  <span
+                    tuiBadge
+                    appearance="warning"
+                    iconStart="@tui.archive"
+                    data-testid="kn-projects-card-archived-badge"
+                    >{{ 'projects.badge.archived' | transloco }}</span
+                  >
+                }
+                @for (role of project.myRoles; track role) {
+                  <span tuiBadge appearance="info" data-testid="kn-projects-card-role-badge">{{
+                    'roles.' + role | transloco
+                  }}</span>
+                }
+              </div>
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <tui-block-status size="m" role="status" data-testid="kn-projects-empty">
+        <h4>{{ 'projects.emptyTitle.' + SCOPE_KEYS[tab()] | transloco }}</h4>
+        {{ 'projects.empty.' + SCOPE_KEYS[tab()] | transloco }}
+        @if (SCOPE_KEYS[tab()] === 'mine') {
+          <div class="empty-actions">
+            <button
+              tuiButton
+              size="s"
+              type="button"
+              iconStart="@tui.plus"
+              data-testid="kn-projects-empty-create-button"
+              [disabled]="creatingSample()"
+              (click)="openCreate()"
+            >
+              {{ 'projects.create.open' | transloco }}
+            </button>
+            <button
+              tuiButton
+              appearance="secondary"
+              size="s"
+              type="button"
+              iconStart="@tui.book-open"
+              data-testid="kn-projects-empty-sample-button"
+              [disabled]="creatingSample()"
+              (click)="createSample()"
+            >
+              {{
+                (creatingSample() ? 'projects.sample.creating' : 'projects.sample.open') | transloco
+              }}
+            </button>
+            <a
+              tuiButton
+              appearance="secondary"
+              size="s"
+              iconStart="@tui.upload"
+              routerLink="import"
+              data-testid="kn-projects-empty-import-button"
+            >
+              {{ 'projects.import.open' | transloco }}
+            </a>
+          </div>
+        }
+      </tui-block-status>
+    }
+  }
+</section>

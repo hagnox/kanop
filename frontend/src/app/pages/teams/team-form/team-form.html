@@ -1,0 +1,40 @@
+<form tuiForm="m" novalidate data-testid="kn-team-form" [formGroup]="form" (ngSubmit)="submit()">
+  <tui-textfield>
+    <label tuiLabel
+      >{{ 'teams.form.name' | transloco
+      }}<span class="kn-required" aria-hidden="true"> *</span></label
+    >
+    <input
+      tuiInput
+      autocomplete="off"
+      formControlName="name"
+      required
+      data-testid="kn-team-form-name-input"
+      [tuiAutoFocus]="creating()"
+      (input)="clearNameTaken()"
+    />
+  </tui-textfield>
+  <tui-error data-testid="kn-team-form-name-error" [error]="nameError()" />
+
+  <tui-textfield>
+    <label tuiLabel>{{ 'teams.form.description' | transloco }}</label>
+    <textarea
+      tuiTextarea
+      formControlName="description"
+      data-testid="kn-team-form-description-input"
+    ></textarea>
+  </tui-textfield>
+  <tui-error data-testid="kn-team-form-description-error" [error]="descriptionError()" />
+
+  <footer>
+    <button
+      tuiButton
+      type="submit"
+      data-testid="kn-team-form-submit-button"
+      [disabled]="!dirty()"
+      [loading]="saving()"
+    >
+      {{ (creating() ? 'teams.form.create' : 'common.save') | transloco }}
+    </button>
+  </footer>
+</form>

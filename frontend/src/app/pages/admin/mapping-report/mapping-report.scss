@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.counts,
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}

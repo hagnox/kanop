@@ -1,0 +1,140 @@
+<section class="kn-page kn-print-page" data-testid="kn-print-page">
+  <kn-page-header testId="kn-print-title" [heading]="title()">
+    <button
+      knPageActions
+      tuiButton
+      size="s"
+      appearance="primary"
+      type="button"
+      iconStart="@tui.printer"
+      data-testid="kn-print-button"
+      [disabled]="loaded() === null || empty()"
+      (click)="print()"
+    >
+      {{ 'print.print' | transloco }}
+    </button>
+    @if (scope === 'sprint' && !nothing()) {
+      <kn-page-toolbar>
+        <tui-segmented
+          size="s"
+          data-testid="kn-print-choice"
+          [attr.aria-label]="'print.choiceLabel' | transloco"
+          [activeItemIndex]="choices.indexOf(choice())"
+          (activeItemIndexChange)="choose($event)"
+        >
+          @for (item of choices; track item) {
+            <button
+              type="button"
+              [attr.data-testid]="'kn-print-choice-' + item"
+              [attr.aria-pressed]="choice() === item"
+            >
+              {{ 'print.choice.' + item | transloco }}
+            </button>
+          }
+        </tui-segmented>
+      </kn-page-toolbar>
+    }
+  </kn-page-header>
+
+  <div class="content">
+    @if (notFound()) {
+      <output tuiNotification appearance="warning" size="m" data-testid="kn-print-not-found">
+        <span class="notice">{{ 'print.notFound' | transloco }}</span>
+        <a
+          tuiLink
+          class="back"
+          data-testid="kn-print-back"
+          [routerLink]="backLink().commands"
+          [queryParams]="backLink().queryParams"
+          >{{ 'print.back.' + scope | transloco }}</a
+        >
+      </output>
+    } @else if (failed()) {
+      <output tuiNotification appearance="negative" size="m" data-testid="kn-print-failed">
+        <span>{{ 'common.loadFailed' | transloco }}</span>
+        <button
+          tuiButton
+          size="s"
+          appearance="secondary"
+          type="button"
+          data-testid="kn-print-retry"
+          (click)="retry()"
+        >
+          {{ 'common.retry' | transloco }}
+        </button>
+      </output>
+    } @else if (loaded() === null) {
+      <div class="kn-skeleton-list" role="status" data-testid="kn-print-loading">
+        <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+      </div>
+    } @else if (empty()) {
+      <output tuiNotification appearance="info" size="m" data-testid="kn-print-empty">
+        <span class="notice">{{
+          emptyKey() | transloco: { filters: appliedFilters().join(' · ') }
+        }}</span>
+        <a
+          tuiLink
+          class="back"
+          data-testid="kn-print-back"
+          [routerLink]="backLink().commands"
+          [queryParams]="backLink().queryParams"
+          >{{ 'print.back.' + scope | transloco }}</a
+        >
+      </output>
+    } @else {
+      <div class="sheet kn-print-sheet" data-testid="kn-print-sheet">
+        <p class="meta" data-testid="kn-print-meta">
+          <span class="print-only">{{ title() }}</span>
+          <span>{{ context.project()?.name }}</span>
+          @if (loaded()?.releaseName; as release) {
+            <span>{{ release }}</span>
+          }
+          @if (filtering()) {
+            <span data-testid="kn-print-filtered">{{
+              'print.filtered' | transloco: { filters: appliedFilters().join(' · ') }
+            }}</span>
+          }
+          <span>{{ 'print.asOf' | transloco: { date: printedAt() } }}</span>
+        </p>
+        @if (stories().length > 0) {
+          <h2 class="section" data-testid="kn-print-stories-heading">
+            {{ 'print.storiesHeading' | transloco: { count: stories().length } }}
+          </h2>
+          <ul class="cards" data-testid="kn-print-stories">
+            @for (item of stories(); track item.id) {
+              <li>
+                <kn-print-story-card
+                  [story]="item"
+                  [feature]="feature(item)"
+                  [dependsOn]="story(item.dependsOnId)"
+                />
+              </li>
+            }
+          </ul>
+        }
+        @if (tasks().length > 0) {
+          <h2
+            class="section"
+            data-testid="kn-print-tasks-heading"
+            [class.new-page]="stories().length > 0"
+          >
+            {{ 'print.tasksHeading' | transloco: { count: tasks().length } }}
+          </h2>
+          <ul class="cards" data-testid="kn-print-tasks">
+            @for (item of tasks(); track item.id) {
+              <li>
+                <kn-print-task-card
+                  [task]="item"
+                  [pkey]="context.key() ?? ''"
+                  [story]="story(item.storyId)"
+                />
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  </div>
+</section>

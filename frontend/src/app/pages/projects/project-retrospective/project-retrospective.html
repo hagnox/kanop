@@ -1,0 +1,221 @@
+<section class="retrospective kn-page" data-testid="kn-retrospective-page">
+  <kn-page-header
+    window="planning"
+    testId="kn-retrospective-title"
+    [heading]="
+      sprint()
+        ? ('retrospective.title' | transloco: { index: sprint()?.index })
+        : ('retrospective.titleNoSprint' | transloco)
+    "
+  />
+
+  @if (!active()) {
+    <output tuiNotification appearance="info" size="m" data-testid="kn-retrospective-app-off">
+      <span>{{ 'retrospective.appOff' | transloco }}</span>
+      @if (context.canManageApps()) {
+        <a
+          tuiLink
+          routerLink="../../settings"
+          fragment="kn-project-apps"
+          data-testid="kn-retrospective-app-link"
+          >{{ 'retrospective.appOffLink' | transloco }}</a
+        >
+      }
+    </output>
+  } @else if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-retrospective-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+    </div>
+  } @else if (notFound()) {
+    <p class="kn-section-hint" role="alert" data-testid="kn-retrospective-not-found">
+      {{ 'retrospective.notFound' | transloco }}
+    </p>
+  } @else if (failed()) {
+    <p class="kn-section-hint" role="alert" data-testid="kn-retrospective-error">
+      {{ 'common.loadFailed' | transloco }}
+      <button
+        tuiButton
+        size="xs"
+        appearance="flat"
+        type="button"
+        data-testid="kn-retrospective-retry"
+        (click)="reload()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </p>
+  } @else if (board(); as board) {
+    <div class="toolbar" data-testid="kn-retrospective-toolbar">
+      <span
+        tuiBadge
+        size="m"
+        [appearance]="open() ? 'info' : 'positive'"
+        [attr.data-state]="board.state"
+        data-testid="kn-retrospective-state"
+        >{{ 'retrospective.state.' + board.state | transloco }}</span
+      >
+      @if (board.canContribute) {
+        <span
+          class="kn-section-hint"
+          aria-live="polite"
+          data-testid="kn-retrospective-votes-left"
+          >{{
+            'retrospective.votesLeft'
+              | transloco: { left: board.votesLeft, total: board.votesPerMember }
+          }}</span
+        >
+      }
+      <span class="spacer"></span>
+      @if (board.canManage) {
+        <button
+          tuiButton
+          size="s"
+          appearance="primary"
+          type="button"
+          iconStart="@tui.lock"
+          data-testid="kn-retrospective-close"
+          [loading]="closing()"
+          (click)="closeBoard()"
+        >
+          {{ 'retrospective.close' | transloco }}
+        </button>
+      }
+    </div>
+    <p class="kn-section-hint" data-testid="kn-retrospective-anonymous">
+      {{ 'retrospective.anonymous' | transloco }}
+    </p>
+    @if (open() && !board.canContribute) {
+      <output tuiNotification appearance="info" size="s" data-testid="kn-retrospective-readonly">
+        {{ 'retrospective.readonly' | transloco }}
+      </output>
+    }
+    @if (!open()) {
+      <output tuiNotification appearance="positive" size="s" data-testid="kn-retrospective-closed">
+        {{ 'retrospective.closedNotice' | transloco }}
+      </output>
+    }
+
+    <div class="columns">
+      @for (column of board.columns; track column) {
+        <section
+          tuiCardLarge="compact"
+          appearance="outline-grayscale"
+          class="column"
+          [attr.aria-labelledby]="'kn-retrospective-column-' + column + '-title'"
+          [attr.data-testid]="'kn-retrospective-column-' + column"
+        >
+          <header class="column-head">
+            <h3 [id]="'kn-retrospective-column-' + column + '-title'">
+              {{ 'retrospective.columns.' + column | transloco }}
+            </h3>
+            <span
+              tuiBadge
+              size="s"
+              appearance="neutral"
+              [attr.data-testid]="'kn-retrospective-column-' + column + '-count'"
+              >{{ cardsIn(column).length }}</span
+            >
+          </header>
+          <ul class="cards">
+            @for (card of cardsIn(column); track card.id) {
+              <li>
+                <kn-retrospective-card
+                  [card]="card"
+                  [canVote]="board.canContribute"
+                  [votesLeft]="board.votesLeft"
+                  [busy]="busyCard() === card.id"
+                  (toggleVote)="toggleVote($event)"
+                  (save)="saveCard($event)"
+                  [canAct]="board.canManage"
+                  [projectKey]="context.project()?.pkey ?? ''"
+                  (remove)="removeCard($event)"
+                  (act)="createAction($event)"
+                />
+              </li>
+            } @empty {
+              <li
+                class="kn-section-hint"
+                [attr.data-testid]="'kn-retrospective-column-' + column + '-empty'"
+              >
+                {{ 'retrospective.noCard' | transloco }}
+              </li>
+            }
+          </ul>
+          @if (board.canContribute) {
+            <form class="add" (ngSubmit)="addCard(column)">
+              <tui-textfield>
+                <label tuiLabel>{{ 'retrospective.newCard' | transloco }}</label>
+                <textarea
+                  tuiTextarea
+                  [name]="'card-' + column"
+                  [minRows]="2"
+                  [maxRows]="6"
+                  [attr.maxlength]="cardMax"
+                  [ngModel]="draft(column)"
+                  (ngModelChange)="setDraft(column, $event)"
+                  [attr.data-testid]="'kn-retrospective-column-' + column + '-input'"
+                ></textarea>
+              </tui-textfield>
+              <button
+                tuiButton
+                size="s"
+                appearance="secondary"
+                type="submit"
+                iconStart="@tui.plus"
+                [disabled]="!draft(column).trim()"
+                [loading]="adding() === column"
+                [attr.data-testid]="'kn-retrospective-column-' + column + '-add'"
+              >
+                {{ 'retrospective.addCard' | transloco }}
+              </button>
+            </form>
+          }
+        </section>
+      }
+    </div>
+  } @else {
+    <section
+      tuiCardLarge="compact"
+      appearance="outline-grayscale"
+      class="empty"
+      data-testid="kn-retrospective-empty"
+    >
+      <p class="kn-section-hint">
+        {{ (context.canPlan() ? 'retrospective.emptyManager' : 'retrospective.empty') | transloco }}
+      </p>
+      @if (context.canPlan()) {
+        <div class="open">
+          <span id="kn-retrospective-template-label">{{
+            'retrospective.template' | transloco
+          }}</span>
+          <tui-segmented
+            size="s"
+            aria-labelledby="kn-retrospective-template-label"
+            data-testid="kn-retrospective-template"
+            [activeItemIndex]="templateIndex()"
+            (activeItemIndexChange)="selectTemplate($event)"
+          >
+            @for (item of templates; track item) {
+              <button type="button" [attr.data-testid]="'kn-retrospective-template-' + item">
+                {{ 'retrospective.templates.' + item | transloco }}
+              </button>
+            }
+          </tui-segmented>
+          <button
+            tuiButton
+            size="m"
+            appearance="primary"
+            type="button"
+            data-testid="kn-retrospective-open"
+            [loading]="opening()"
+            (click)="openBoard()"
+          >
+            {{ 'retrospective.open' | transloco }}
+          </button>
+        </div>
+      }
+    </section>
+  }
+</section>

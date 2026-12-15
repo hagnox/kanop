@@ -1,0 +1,66 @@
+<div class="card" [class.deletion]="deletion()" data-testid="kn-assistant-confirmation">
+  <p class="title">
+    <tui-icon [icon]="deletion() ? '@tui.triangle-alert' : '@tui.pencil'" class="icon" />
+    <span data-testid="kn-assistant-confirmation-action">{{ action() }}</span>
+  </p>
+  @if (deletion()) {
+    <p class="warning" data-testid="kn-assistant-confirmation-deletion">
+      {{
+        (itemName() ? 'assistant.confirmation.deleteNamed' : 'assistant.confirmation.delete')
+          | transloco: { name: itemKey() ? itemKey() + ' ' + itemName() : itemName() }
+      }}
+    </p>
+  } @else if (itemName(); as name) {
+    <p class="item" data-testid="kn-assistant-confirmation-item">
+      @if (itemKey(); as key) {
+        <span class="key">{{ key }}</span>
+      }
+      {{ name }}
+    </p>
+  }
+  @if (rows().length > 0) {
+    <dl class="changes">
+      @for (row of rows(); track row.field) {
+        <div class="row" [attr.data-testid]="'kn-assistant-confirmation-row-' + row.field">
+          <dt>{{ row.label }}</dt>
+          <dd>
+            @if (row.before !== null) {
+              <span class="before">{{ row.before }}</span>
+              <tui-icon
+                icon="@tui.arrow-right"
+                class="arrow"
+                [attr.aria-label]="'assistant.confirmation.becomes' | transloco"
+              />
+            }
+            <span class="after">{{ row.after }}</span>
+          </dd>
+        </div>
+      }
+    </dl>
+  }
+  <div class="actions">
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      appearance="flat"
+      data-testid="kn-assistant-confirmation-cancel-button"
+      [disabled]="busy() || running()"
+      (click)="cancelled.emit(message().id)"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      type="button"
+      size="s"
+      data-testid="kn-assistant-confirmation-confirm-button"
+      [appearance]="deletion() ? 'primary-destructive' : 'primary'"
+      [disabled]="busy() && !running()"
+      [loading]="running()"
+      (click)="confirmed.emit(message().id)"
+    >
+      {{ (deletion() ? 'assistant.confirmation.deleteButton' : 'common.confirm') | transloco }}
+    </button>
+  </div>
+</div>

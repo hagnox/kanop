@@ -1,0 +1,9 @@
+{
+  "name": "probe-identity",
+  "triggers": [
+    "schedule:0 0 7 1 1 *"
+  ],
+  "script": {
+    "source": "export default function (input, kanop) { kanop.stories.get('MAP', 1); return { memberships: [] }; }"
+  }
+}

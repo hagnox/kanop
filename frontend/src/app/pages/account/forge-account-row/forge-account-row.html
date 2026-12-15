@@ -1,0 +1,118 @@
+<div
+  appearance="outline-grayscale"
+  tuiCardLarge="compact"
+  class="row"
+  [attr.data-testid]="testId()"
+>
+  <div class="head">
+    <tui-icon class="forge" aria-hidden="true" [icon]="icon[entry().forge]" />
+    <div class="names">
+      <strong class="name" [attr.data-testid]="testId() + '-connection'">{{
+        entry().connectionName
+      }}</strong>
+      <span class="project" [attr.data-testid]="testId() + '-project'"
+        >{{ entry().projectName }} · {{ entry().projectKey }}</span
+      >
+    </div>
+  </div>
+
+  @if (editing()) {
+    <form class="form" novalidate [formGroup]="form" (ngSubmit)="submit()">
+      <div class="field">
+        <tui-textfield tuiTextfieldSize="m" [invalid]="!!loginError()">
+          <label tuiLabel>{{
+            (byAccountId() ? 'forgeAccounts.accountId' : 'forgeAccounts.login')
+              | transloco: { forge: ('scm.type.' + entry().forge | transloco) }
+          }}</label>
+          <input
+            tuiInput
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            formControlName="login"
+            [attr.maxlength]="loginMax"
+            [attr.data-testid]="testId() + '-login-input'"
+          />
+        </tui-textfield>
+        <tui-error [error]="loginError()" [attr.data-testid]="testId() + '-login-error'" />
+        @if (byAccountId()) {
+          <p class="hint" [attr.data-testid]="testId() + '-account-id-hint'">
+            {{ 'forgeAccounts.accountIdHint' | transloco }}
+          </p>
+        }
+      </div>
+      <div class="actions">
+        <button
+          tuiButton
+          size="m"
+          type="submit"
+          [loading]="busy()"
+          [attr.data-testid]="testId() + '-link-button'"
+        >
+          {{ 'forgeAccounts.link' | transloco }}
+        </button>
+        @if (entry().account) {
+          <button
+            tuiButton
+            size="m"
+            appearance="secondary"
+            type="button"
+            [disabled]="busy()"
+            [attr.data-testid]="testId() + '-cancel-button'"
+            (click)="cancel()"
+          >
+            {{ 'forgeAccounts.cancel' | transloco }}
+          </button>
+        }
+      </div>
+    </form>
+  } @else if (entry().account; as account) {
+    <div class="account">
+      <code class="login" [attr.data-testid]="testId() + '-login'">{{ account.login }}</code>
+      @if (account.confirmed) {
+        <span
+          tuiBadge
+          size="m"
+          appearance="positive"
+          iconStart="@tui.badge-check"
+          [attr.data-testid]="testId() + '-confirmed'"
+          >{{ 'forgeAccounts.confirmed' | transloco }}</span
+        >
+      } @else {
+        <span
+          tuiBadge
+          size="m"
+          appearance="warning"
+          iconStart="@tui.clock"
+          [tuiHint]="'forgeAccounts.pendingHint' | transloco"
+          [attr.data-testid]="testId() + '-pending'"
+          >{{ 'forgeAccounts.pending' | transloco }}</span
+        >
+        <span class="kn-visually-hidden">{{ 'forgeAccounts.pendingHint' | transloco }}</span>
+      }
+      <span class="spacer"></span>
+      <button
+        tuiButton
+        size="s"
+        appearance="secondary"
+        type="button"
+        [disabled]="busy()"
+        [attr.data-testid]="testId() + '-change-button'"
+        (click)="startChange()"
+      >
+        {{ 'forgeAccounts.change' | transloco }}
+      </button>
+      <button
+        tuiButton
+        size="s"
+        appearance="secondary-destructive"
+        type="button"
+        [loading]="busy()"
+        [attr.data-testid]="testId() + '-unlink-button'"
+        (click)="unlinkRequested.emit()"
+      >
+        {{ 'forgeAccounts.unlink' | transloco }}
+      </button>
+    </div>
+  }
+</div>

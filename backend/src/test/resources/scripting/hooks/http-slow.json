@@ -1,0 +1,20 @@
+{
+  "name": "http-slow",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": {
+    "projectKeys": [
+      "BOXDRIP"
+    ]
+  },
+  "retry": {
+    "max": 0
+  },
+  "limits": {
+    "timeoutMs": 10000
+  },
+  "script": {
+    "source": "export default function (input, kanop) { kanop.http.request({ url: 'http://local.example.test/slow' }); }"
+  }
+}

@@ -1,0 +1,53 @@
+@if (origin()) {
+  @if (diagrams().length) {
+    <button
+      #trigger
+      tuiButton
+      tuiChevron
+      appearance="flat-grayscale"
+      size="s"
+      type="button"
+      iconStart="@tui.pen-tool"
+      data-testid="kn-doc-diagram-button"
+      [tuiDropdown]="menu"
+      [(tuiDropdownOpen)]="menuOpen"
+    >
+      {{ 'docs.drawio.button' | transloco }}
+    </button>
+    <ng-template #menu>
+      <tui-data-list data-testid="kn-doc-diagram-menu">
+        <button tuiOption type="button" data-testid="kn-doc-diagram-new" (click)="draw(null)">
+          <tui-icon icon="@tui.plus" />
+          {{ 'docs.drawio.new' | transloco }}
+        </button>
+        <hr />
+        <tui-opt-group [label]="'docs.drawio.edit' | transloco">
+          @for (diagram of diagrams(); track diagram.id) {
+            <button
+              tuiOption
+              type="button"
+              [attr.data-testid]="'kn-doc-diagram-edit-' + diagram.id"
+              (click)="draw(diagram)"
+            >
+              <tui-icon icon="@tui.pen-tool" />
+              {{ diagram.name }}
+            </button>
+          }
+        </tui-opt-group>
+      </tui-data-list>
+    </ng-template>
+  } @else {
+    <button
+      #trigger
+      tuiButton
+      appearance="flat-grayscale"
+      size="s"
+      type="button"
+      iconStart="@tui.pen-tool"
+      data-testid="kn-doc-diagram-button"
+      (click)="draw(null)"
+    >
+      {{ 'docs.drawio.button' | transloco }}
+    </button>
+  }
+}

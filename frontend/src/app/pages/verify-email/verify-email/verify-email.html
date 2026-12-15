@@ -1,0 +1,44 @@
+<main class="page">
+  <kn-preferences-switch floating />
+  @switch (state()) {
+    @case ('checking') {
+      <section appearance="floating" tuiCardLarge class="card" data-testid="kn-verify-checking">
+        <tui-loader size="l" />
+        <p class="status" role="status">{{ 'verify.checking' | transloco }}</p>
+      </section>
+    }
+    @case ('confirmed') {
+      <section appearance="floating" tuiCardLarge class="card" data-testid="kn-verify-confirmed">
+        <header tuiHeader>
+          <h1 tuiTitle>{{ 'verify.confirmedTitle' | transloco }}</h1>
+        </header>
+        <div appearance="positive" tuiNotification role="status">
+          {{ 'verify.confirmed' | transloco }}
+        </div>
+        <footer>
+          <a routerLink="/login" tuiButton data-testid="kn-verify-login-button">{{
+            'verify.signIn' | transloco
+          }}</a>
+        </footer>
+      </section>
+    }
+    @default {
+      <kn-email-request texts="verify" testIds="kn-verify" [send]="send">
+        @if (state() === 'invalid') {
+          <div
+            knNotice
+            appearance="negative"
+            tuiNotification
+            role="alert"
+            data-testid="kn-verify-invalid"
+          >
+            {{ 'errors.INVALID_VERIFICATION_TOKEN' | transloco }}
+          </div>
+        }
+        <a routerLink="/login" tuiLink data-testid="kn-verify-login-link">{{
+          'verify.back' | transloco
+        }}</a>
+      </kn-email-request>
+    }
+  }
+</main>

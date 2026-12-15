@@ -1,0 +1,126 @@
+<header class="head">
+  <h2 class="title" data-testid="kn-notes-title" [id]="context.id">
+    {{ 'notes.dialogTitle' | transloco: { name: data.name } }}
+  </h2>
+</header>
+
+@if (loading()) {
+  <div class="kn-skeleton-list" role="status" data-testid="kn-notes-loading">
+    <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+    <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+    <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+  </div>
+} @else if (failed()) {
+  <tui-block-status size="m" role="alert" data-testid="kn-notes-error">
+    <h4>{{ 'common.loadFailed' | transloco }}</h4>
+    <button
+      tuiButton
+      size="s"
+      appearance="secondary"
+      type="button"
+      data-testid="kn-notes-retry"
+      (click)="loadTemplates()"
+    >
+      {{ 'common.retry' | transloco }}
+    </button>
+  </tui-block-status>
+} @else if (templates().length === 0) {
+  <tui-block-status size="m" role="status" data-testid="kn-notes-empty">
+    <h4>{{ 'notes.emptyTitle' | transloco }}</h4>
+    {{ (data.settingsLink ? 'notes.emptyEditable' : 'notes.empty') | transloco }}
+    @if (data.settingsLink; as link) {
+      <a
+        tuiButton
+        size="s"
+        appearance="secondary"
+        data-testid="kn-notes-settings-link"
+        [routerLink]="link"
+        (click)="close()"
+      >
+        {{ 'notes.openSettings' | transloco }}
+      </a>
+    }
+  </tui-block-status>
+} @else {
+  <div class="body">
+    <tui-textfield
+      tuiChevron
+      class="template"
+      [tuiTextfieldCleaner]="false"
+      [stringify]="templateName"
+    >
+      <label tuiLabel>{{ 'notes.template' | transloco }}</label>
+      <input
+        tuiSelect
+        knHintWhileClosed
+        [formControl]="template"
+        [tuiHintOverflow]="template.value?.name ?? ''"
+        data-testid="kn-notes-template-select"
+      />
+      <tui-data-list-wrapper *tuiDropdown [items]="templates()" />
+    </tui-textfield>
+
+    <div class="preview">
+      @if (generating()) {
+        <div class="kn-skeleton-list" role="status" data-testid="kn-notes-preview-loading">
+          <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+          <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(50)"></div>
+          <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(30)"></div>
+        </div>
+      } @else if (generateError(); as error) {
+        <p class="kn-section-hint" role="alert" data-testid="kn-notes-preview-error">
+          {{ error }}
+          <button
+            tuiButton
+            size="xs"
+            appearance="flat"
+            type="button"
+            data-testid="kn-notes-preview-retry"
+            (click)="generate()"
+          >
+            {{ 'common.retry' | transloco }}
+          </button>
+        </p>
+      } @else if (notes(); as notes) {
+        <pre
+          class="text"
+          tabindex="0"
+          [attr.aria-label]="'notes.preview' | transloco"
+          data-testid="kn-notes-preview"
+          >{{ notes.text }}</pre>
+      }
+    </div>
+
+    <div class="kn-visually-hidden" aria-live="polite" data-testid="kn-notes-announcer">
+      {{ announcement() }}
+    </div>
+
+    <footer class="actions">
+      <span class="hint">{{ 'notes.doneOnly' | transloco }}</span>
+      <span class="spacer"></span>
+      @if (notes(); as notes) {
+        <button
+          tuiButton
+          size="m"
+          appearance="secondary"
+          type="button"
+          iconStart="@tui.copy"
+          data-testid="kn-notes-copy"
+          (click)="copy(notes)"
+        >
+          {{ 'notes.copy' | transloco }}
+        </button>
+        <button
+          tuiButton
+          size="m"
+          type="button"
+          iconStart="@tui.download"
+          data-testid="kn-notes-download"
+          (click)="download(notes)"
+        >
+          {{ 'notes.download' | transloco }}
+        </button>
+      }
+    </footer>
+  </div>
+}

@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.content {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+// A long action label (French "Transformer en story") pushed Cancel out of a phone-wide dialog.
+footer {
+  flex-wrap: wrap;
+}

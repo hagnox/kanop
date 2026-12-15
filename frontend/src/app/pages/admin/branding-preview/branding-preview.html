@@ -1,0 +1,48 @@
+<div class="frame" data-kn-brand-preview tuiTheme="light">
+  <div
+    class="surface"
+    role="img"
+    [attr.aria-label]="'admin.branding.preview.' + theme() | transloco: { name: name() }"
+    [attr.data-testid]="'kn-branding-preview-' + theme()"
+    [attr.tuiTheme]="theme()"
+    [style]="themeVariables()"
+  >
+    <div class="content" inert>
+      <div
+        class="bar"
+        tuiTheme="dark"
+        [attr.data-testid]="'kn-branding-preview-' + theme() + '-bar'"
+        [style]="barVariables()"
+      >
+        <kn-app-logo [src]="logoDark()" />
+        <span class="separator"></span>
+        <span class="key">KAN</span>
+        @for (tab of tabs; track tab.id; let first = $first) {
+          <span class="tab" [class.active]="first">
+            <tui-icon [icon]="tab.icon" [style.color]="tab.color" />
+            {{ 'project.tabs.' + tab.id | transloco }}
+          </span>
+        }
+      </div>
+
+      <div class="page">
+        <button size="s" tuiButton type="button">
+          {{ 'admin.branding.preview.action' | transloco }}
+        </button>
+        <a tuiLink>{{ 'admin.branding.preview.link' | transloco }}</a>
+      </div>
+
+      <div
+        appearance="floating"
+        class="card"
+        tuiCardLarge
+        tuiForm="m"
+        [attr.data-testid]="'kn-branding-preview-' + theme() + '-card'"
+      >
+        <kn-login-brand [logo]="cardLogo()" [message]="message()" [name]="name()" />
+        <button tuiButton type="button">{{ 'login.submit' | transloco }}</button>
+        <a tuiLink class="alt">{{ 'login.forgot' | transloco }}</a>
+      </div>
+    </div>
+  </div>
+</div>

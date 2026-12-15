@@ -1,0 +1,250 @@
+<section class="poker" data-testid="kn-poker-panel">
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-poker-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+      }
+    </div>
+  } @else if (failed()) {
+    <tui-block-status size="m" role="alert" data-testid="kn-poker-error">
+      <h4>{{ 'common.loadFailed' | transloco }}</h4>
+      {{ 'errors.UNKNOWN' | transloco }}
+      <button
+        tuiButton
+        size="s"
+        appearance="secondary"
+        type="button"
+        data-testid="kn-poker-retry-button"
+        (click)="reload()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else {
+    @if (vote(); as vote) {
+      @if (round(); as round) {
+        <header class="head">
+          <h3 class="title" data-testid="kn-poker-round">
+            {{ 'poker.round' | transloco: { number: round.number } }}
+          </h3>
+          <span
+            tuiBadge
+            size="m"
+            data-testid="kn-poker-round-state"
+            [attr.data-round-state]="round.state"
+            [appearance]="round.state === 'VOTING' ? 'neutral' : 'info'"
+          >
+            {{ 'poker.roundState.' + round.state | transloco }}
+          </span>
+          <span class="count" role="status" data-testid="kn-poker-voted-count">
+            {{ 'poker.votedCount' | transloco: { voted: votedCount(), total: seats().length } }}
+          </span>
+        </header>
+
+        @if (canVote()) {
+          <div
+            class="deck"
+            role="group"
+            data-testid="kn-poker-deck"
+            [attr.aria-label]="'poker.deck' | transloco"
+          >
+            @for (card of vote.cards; track card) {
+              <button
+                tuiButton
+                size="m"
+                type="button"
+                class="card"
+                [appearance]="vote.myCard === card ? 'primary' : 'secondary'"
+                [attr.aria-pressed]="vote.myCard === card"
+                [attr.aria-label]="
+                  (card === '?' ? 'poker.unsure' : 'poker.card') | transloco: { card }
+                "
+                [attr.data-testid]="'kn-poker-card-' + (card === '?' ? 'unsure' : card)"
+                [loading]="busy() === 'play' && vote.myCard !== card"
+                (click)="play(card)"
+              >
+                {{ card }}
+              </button>
+            }
+          </div>
+          <p class="hint" data-testid="kn-poker-my-card">
+            @if (vote.myCard; as mine) {
+              {{ 'poker.myCard' | transloco: { card: mine } }}
+            } @else {
+              {{ 'poker.pickCard' | transloco }}
+            }
+          </p>
+        }
+
+        <ul class="seats" data-testid="kn-poker-seats">
+          @for (seat of seats(); track seat.user.id) {
+            <li class="seat" [attr.data-testid]="'kn-poker-seat-' + seat.user.username">
+              <kn-user-avatar size="xs" [user]="seat.user" />
+              <span class="seat-name">{{ name(seat.user) }}</span>
+              @if (round.state === 'REVEALED') {
+                @if (seat.card !== null) {
+                  <span
+                    tuiBadge
+                    size="m"
+                    appearance="info"
+                    class="seat-card"
+                    [attr.data-testid]="'kn-poker-seat-' + seat.user.username + '-card'"
+                    >{{ seat.card }}</span
+                  >
+                } @else {
+                  <span class="seat-status">{{ 'poker.noCard' | transloco }}</span>
+                }
+              } @else if (seat.voted) {
+                <span
+                  class="seat-status voted"
+                  [attr.data-testid]="'kn-poker-seat-' + seat.user.username + '-voted'"
+                >
+                  <tui-icon icon="@tui.check" />
+                  {{
+                    (seat.mine && seat.card ? 'poker.votedMine' : 'poker.voted')
+                      | transloco: { card: seat.card }
+                  }}
+                </span>
+              } @else {
+                <span class="seat-status">{{ 'poker.waiting' | transloco }}</span>
+              }
+            </li>
+          }
+        </ul>
+
+        @if (facilitator()) {
+          <footer class="actions" data-testid="kn-poker-actions">
+            @if (round.state === 'VOTING') {
+              <button
+                tuiButton
+                appearance="primary"
+                size="m"
+                type="button"
+                data-testid="kn-poker-reveal-button"
+                [loading]="busy() === 'reveal'"
+                (click)="reveal()"
+              >
+                {{ 'poker.reveal' | transloco }}
+              </button>
+            } @else {
+              <tui-textfield
+                tuiChevron
+                tuiTextfieldSize="m"
+                class="estimate"
+                [tuiTextfieldCleaner]="false"
+                [stringify]="effortLabel"
+              >
+                <label tuiLabel>{{ 'poker.agreedValue' | transloco }}</label>
+                <input
+                  tuiSelect
+                  data-testid="kn-poker-estimate-select"
+                  [ngModel]="estimateDraft()"
+                  (ngModelChange)="estimateDraft.set($event)"
+                />
+                <tui-data-list-wrapper *tuiDropdown [items]="estimateValues()" />
+              </tui-textfield>
+              <button
+                tuiButton
+                appearance="primary"
+                size="m"
+                type="button"
+                data-testid="kn-poker-estimate-button"
+                [disabled]="estimateDraft() === null"
+                [loading]="busy() === 'estimate'"
+                (click)="setEstimate()"
+              >
+                {{ 'poker.setEstimate' | transloco }}
+              </button>
+              <button
+                tuiButton
+                appearance="secondary"
+                size="m"
+                type="button"
+                data-testid="kn-poker-round-button"
+                [loading]="busy() === 'round'"
+                (click)="newRound()"
+              >
+                {{ 'poker.newRound' | transloco }}
+              </button>
+            }
+            <button
+              tuiButton
+              appearance="flat"
+              size="m"
+              type="button"
+              data-testid="kn-poker-close-button"
+              [loading]="busy() === 'close'"
+              (click)="close()"
+            >
+              {{ 'poker.close' | transloco }}
+            </button>
+          </footer>
+        }
+
+        @if (earlierRounds().length > 0) {
+          <h4 class="subtitle">{{ 'poker.earlierRounds' | transloco }}</h4>
+          <ul class="rounds" data-testid="kn-poker-earlier-rounds">
+            @for (earlier of earlierRounds(); track earlier.number) {
+              <li [attr.data-testid]="'kn-poker-earlier-round-' + earlier.number">
+                <span class="round-name">{{
+                  'poker.round' | transloco: { number: earlier.number }
+                }}</span>
+                <span class="round-cards">{{ roundCards(earlier) }}</span>
+              </li>
+            }
+          </ul>
+        }
+      }
+    } @else {
+      <p class="empty" role="status" data-testid="kn-poker-empty">
+        {{ 'poker.empty' | transloco }}
+        @if (canOpen()) {
+          {{ 'poker.emptyFacilitator' | transloco }}
+        } @else if (!facilitator()) {
+          {{ 'poker.emptyMember' | transloco }}
+        } @else {
+          {{ 'poker.emptyState' | transloco }}
+        }
+      </p>
+      @if (canOpen()) {
+        <button
+          tuiButton
+          appearance="primary"
+          size="m"
+          type="button"
+          data-testid="kn-poker-open-button"
+          [loading]="busy() === 'open'"
+          (click)="open()"
+        >
+          {{ 'poker.open' | transloco }}
+        </button>
+      }
+    }
+
+    @if (closedVotes().length > 0) {
+      <h4 class="subtitle">{{ 'poker.closedVotes' | transloco }}</h4>
+      <ul class="rounds" data-testid="kn-poker-closed-votes">
+        @for (closed of closedVotes(); track closed.id) {
+          <li [attr.data-testid]="'kn-poker-closed-vote-' + closed.id">
+            <span class="round-name">
+              @if (closed.estimate !== null) {
+                {{
+                  'poker.closedWithEstimate'
+                    | transloco: { value: closed.estimate, name: name(closed.closedBy) }
+                }}
+              } @else {
+                {{ 'poker.closedWithout' | transloco: { name: name(closed.closedBy) } }}
+              }
+            </span>
+            @for (past of closed.rounds; track past.number) {
+              <span class="round-cards">
+                {{ 'poker.round' | transloco: { number: past.number } }}: {{ roundCards(past) }}
+              </span>
+            }
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

@@ -1,0 +1,172 @@
+spring:
+  application:
+    name: kanop
+  ai:
+    mcp:
+      server:
+        name: kanop
+        version: "@project.version@"
+        protocol: STATELESS
+        type: SYNC
+        streamable-http:
+          mcp-endpoint: /mcp
+  datasource:
+    url: ${KANOP_DB_URL:jdbc:postgresql://localhost:5433/kanop}
+    username: ${KANOP_DB_USER:kanop}
+    password: ${KANOP_DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    # db/vendor holds the migrations whose syntax differs between PostgreSQL and H2 (tests).
+    locations: classpath:db/migration,classpath:db/vendor/{vendor}
+  messages:
+    basename: messages
+    fallback-to-system-locale: false
+  servlet:
+    multipart:
+      # Above the 2 MB photo limit, which the photo service enforces with a clear error code. A file may use the
+      # whole 4 MB of a page attachment: the request leaves room for the other parts and the multipart framing.
+      max-file-size: 4MB
+      max-request-size: 5MB
+
+management:
+  server:
+    # Separate port for the Prometheus metrics (/actuator/prometheus, no authentication: monitoring network
+    # only, never through the reverse proxy). Unset = no metrics endpoint. Health stays on the main port too.
+    port: ${KANOP_MANAGEMENT_PORT:}
+    # Bound to KANOP_MANAGEMENT_ADDRESS, loopback by default (ManagementServerBinding).
+  health:
+    mail:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        # prometheus is mapped only on a separate management port (ManagementConfig).
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: never
+
+server:
+  # native: the client address and scheme come from the X-Forwarded-* headers, read only from the proxies
+  # of server.tomcat.remoteip.internal-proxies (private and loopback addresses by default). none ignores
+  # those headers. The prod profile defaults to native.
+  forward-headers-strategy: ${KANOP_FORWARD_HEADERS:none}
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        # Also turns HSTS on. KANOP_COOKIE_SECURE=false only for local development over plain http; the prod
+        # profile ignores it. The CSRF cookie __Host-XSRF-TOKEN is Secure whatever this says.
+        secure: ${KANOP_COOKIE_SECURE:true}
+
+kanop:
+  programmatic-access:
+    # true forces the switch off: the administrator can no longer turn it on (the tokens are kept).
+    force-personal-tokens-off: ${KANOP_FORCE_PERSONAL_TOKENS_OFF:false}
+    force-mcp-off: ${KANOP_FORCE_MCP_OFF:false}
+  docs:
+    # Base address of the product documentation (holds en/ and fr/), linked from the apps. Blank = no links.
+    # {version} becomes the minor version of this server (0.17), or next when it runs from the sources.
+    url: ${KANOP_DOCS_URL:https://kanop.hagnox.co/{version}}
+    drawio:
+      # Origin of the draw.io editor embedded by project pages: https://embed.diagrams.net (public service) or a
+      # self-hosted jgraph/drawio (docker/compose.drawio.yml). https, or http on localhost; not Kanop's own origin.
+      # Blank = draw.io off: no page loads anything from a third party.
+      url: ${KANOP_DOCS_DRAWIO_URL:}
+  source-code:
+    # Source code of the running version, linked from the user menu (AGPL-3.0 section 13). {version} becomes the
+    # release tag of this server (v0.17.0), or main when it runs from the sources. Point it to your own code when you
+    # run a modified Kanop. Blank or not http(s) = the public repository.
+    url: ${KANOP_SOURCE_CODE_URL:https://github.com/hagnox/kanop/tree/{version}}
+  branding:
+    # Folder holding branding.json and the logo and favicon files; read at startup. Unset = the Kanop look.
+    dir: ${KANOP_BRANDING_DIR:}
+  scripting:
+    dir: ${KANOP_SCRIPTING_DIR:}
+    reload: ${KANOP_SCRIPTING_RELOAD:manual}
+    history-days: ${KANOP_SCRIPTING_HISTORY_DAYS:30}
+    delivery-retention-days: ${KANOP_SCRIPTING_DELIVERY_RETENTION_DAYS:365}
+  # Servlet context path, / or a path such as /kanop; the path of public-url must be the same.
+  base-path: ${KANOP_BASE_PATH:/}
+  public-url: ${KANOP_PUBLIC_URL:http://localhost:8080${KANOP_BASE_PATH:}}
+  # Model provider of the built-in assistant, see AssistantProperties. Without a key of its own, the forge key
+  # encrypts the provider API key.
+  assistant:
+    encryption-key: ${KANOP_ASSISTANT_ENCRYPTION_KEY:${KANOP_SCM_ENCRYPTION_KEY:}}
+    http-timeout: ${KANOP_ASSISTANT_HTTP_TIMEOUT:20s}
+    chat-timeout: ${KANOP_ASSISTANT_CHAT_TIMEOUT:120s}
+  scm:
+    encryption-key: ${KANOP_SCM_ENCRYPTION_KEY:}
+    allowed-hosts: ${KANOP_SCM_ALLOWED_HOSTS:github.com,gitlab.com,bitbucket.org}
+    internal-hosts: ${KANOP_SCM_INTERNAL_HOSTS:}
+    allow-http: ${KANOP_SCM_ALLOW_HTTP:false}
+    delivery-retention-days: ${KANOP_SCM_DELIVERY_RETENTION_DAYS:30}
+    delivery-hash-retention-days: ${KANOP_SCM_DELIVERY_HASH_RETENTION_DAYS:365}
+    # Commit statuses read from Gitea and Forgejo, see CiPollProperties.
+    ci-poll:
+      enabled: ${KANOP_SCM_CI_POLL_ENABLED:true}
+      interval: ${KANOP_SCM_CI_POLL_INTERVAL:1m}
+      window: ${KANOP_SCM_CI_POLL_WINDOW:24h}
+      max-per-run: ${KANOP_SCM_CI_POLL_MAX_PER_RUN:20}
+      max-per-connection: ${KANOP_SCM_CI_POLL_MAX_PER_CONNECTION:5}
+      max-per-repository: ${KANOP_SCM_CI_POLL_MAX_PER_REPOSITORY:200}
+      initial-backoff: ${KANOP_SCM_CI_POLL_INITIAL_BACKOFF:1m}
+      max-backoff: ${KANOP_SCM_CI_POLL_MAX_BACKOFF:1h}
+  # Storage and time limits, see LimitsProperties.
+  limits:
+    doc-pages: ${KANOP_LIMIT_DOC_PAGES:2000}
+    doc-versions: ${KANOP_LIMIT_DOC_VERSIONS:100}
+    attachments-per-user: ${KANOP_LIMIT_ATTACHMENTS_PER_USER:1GB}
+    search-timeout: ${KANOP_LIMIT_SEARCH_TIMEOUT:5s}
+  # Off: only administrators create projects, see ProjectsProperties.
+  projects:
+    creation-enabled: ${KANOP_PROJECT_CREATION_ENABLED:true}
+  portfolios:
+    creation-enabled: ${KANOP_PORTFOLIO_CREATION_ENABLED:true}
+  # Project import, see ProjectImportProperties.
+  import:
+    max-size: ${KANOP_IMPORT_MAX_SIZE:512MB}
+    folder: ${KANOP_IMPORT_FOLDER:}
+  mail:
+    from: ${KANOP_MAIL_FROM:kanop@localhost}
+  reports:
+    time-zone: ${KANOP_REPORTS_TIME_ZONE:}
+  admin:
+    username: ${KANOP_ADMIN_USERNAME:}
+    password: ${KANOP_ADMIN_PASSWORD:}
+    email: ${KANOP_ADMIN_EMAIL:}
+  auth:
+    registration-enabled: ${KANOP_REGISTRATION_ENABLED:false}
+    sso:
+      auto-provision: ${KANOP_SSO_AUTO_PROVISION:false}
+      oidc-picture-claim: ${KANOP_SSO_OIDC_PICTURE_CLAIM:picture}
+      saml-picture-attribute: ${KANOP_SSO_SAML_PICTURE_ATTRIBUTE:}
+    # Failed password checks, see KanopProperties.Lockout and the site page Configuration.
+    lockout:
+      max-attempts: 5
+      source-max-attempts: 20
+      account-max-attempts: 50
+      initial-delay: 1m
+      duration: 15m
+      reset-after: 1h
+      known-source-ttl: 30d
+    token:
+      issuer: ${KANOP_ISSUER:}
+      keystore: ${KANOP_JWT_KEYSTORE:}
+      keystore-password: ${KANOP_JWT_KEYSTORE_PASSWORD:}
+      key-alias: kanop
+      allow-generated-key: ${KANOP_JWT_ALLOW_GENERATED_KEY:false}
+      access-token-ttl: 15m
+      refresh-token-ttl: 8h
+    pat:
+      default-days: 30
+      max-days: 365
+      max-active: 20
+    clients:
+      - client-id: kanop-mcp
+        redirect-uris: ${KANOP_OAUTH_REDIRECT_URIS:http://127.0.0.1:6274/oauth/callback}
+        scopes: openid,profile,kanop.mcp

@@ -1,0 +1,18 @@
+{
+  "name": "limited",
+  "path": "limited",
+  "methods": [
+    "GET"
+  ],
+  "auth": {
+    "type": "kanop"
+  },
+  "runAs": "caller",
+  "rateLimit": {
+    "requests": 2,
+    "perSeconds": 3600
+  },
+  "script": {
+    "source": "export default function () { return { status: 200, body: { ok: true } }; }"
+  }
+}

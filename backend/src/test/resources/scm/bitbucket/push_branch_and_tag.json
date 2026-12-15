@@ -1,0 +1,221 @@
+{
+  "actor": {
+    "display_name": "Tom Member",
+    "links": {
+      "self": {
+        "href": "https://api.bitbucket.org/2.0/users/%7B1c2d3e4f5a6b%7D"
+      },
+      "html": {
+        "href": "https://bitbucket.org/%7B1c2d3e4f5a6b%7D/"
+      }
+    },
+    "type": "user",
+    "uuid": "{0d6c9a1e-2b3f-4c5d-8e9f-1c2d3e4f5a6b}",
+    "account_id": "557058:4f1c2e3a-0b6d-4e8f-9a7b-1c2d3e4f5a6b",
+    "nickname": "tm-bb"
+  },
+  "repository": {
+    "type": "repository",
+    "full_name": "kanop-test/backend",
+    "name": "backend",
+    "links": {
+      "self": {
+        "href": "https://api.bitbucket.org/2.0/repositories/kanop-test/backend"
+      },
+      "html": {
+        "href": "https://bitbucket.org/kanop-test/backend"
+      }
+    },
+    "uuid": "{5a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d}",
+    "scm": "git",
+    "is_private": true,
+    "workspace": {
+      "type": "workspace",
+      "slug": "kanop-test",
+      "name": "Kanop test"
+    }
+  },
+  "push": {
+    "changes": [
+      {
+        "new": {
+          "type": "branch",
+          "name": "main",
+          "target": {
+            "type": "commit",
+            "hash": "965621f0d1e2c3b4a5968778695a4b3c2d1e0f9a",
+            "message": "KAN-1 Release 1.2.0\n",
+            "date": "2026-11-23T09:00:00+00:00",
+            "author": {
+              "type": "author",
+              "raw": "Tom Member <tm@example.org>",
+              "user": {
+                "display_name": "Tom Member",
+                "links": {
+                  "self": {
+                    "href": "https://api.bitbucket.org/2.0/users/%7B1c2d3e4f5a6b%7D"
+                  },
+                  "html": {
+                    "href": "https://bitbucket.org/%7B1c2d3e4f5a6b%7D/"
+                  }
+                },
+                "type": "user",
+                "uuid": "{0d6c9a1e-2b3f-4c5d-8e9f-1c2d3e4f5a6b}",
+                "account_id": "557058:4f1c2e3a-0b6d-4e8f-9a7b-1c2d3e4f5a6b",
+                "nickname": "tm-bb"
+              }
+            },
+            "links": {
+              "self": {
+                "href": "https://api.bitbucket.org/2.0/repositories/kanop-test/backend/commit/965621f0d1e2c3b4a5968778695a4b3c2d1e0f9a"
+              },
+              "html": {
+                "href": "https://bitbucket.org/kanop-test/backend/commits/965621f0d1e2c3b4a5968778695a4b3c2d1e0f9a"
+              }
+            }
+          },
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/kanop-test/backend/refs/branches/main"
+            },
+            "html": {
+              "href": "https://bitbucket.org/kanop-test/backend/branch/main"
+            }
+          }
+        },
+        "old": {
+          "type": "branch",
+          "name": "main",
+          "target": {
+            "type": "commit",
+            "hash": "e0d0c2041e09746be5ce4b55067d5a8e3098c843",
+            "message": "Initial commit\n",
+            "date": "2026-11-22T17:00:00+00:00",
+            "author": {
+              "type": "author",
+              "raw": "Paula <po@example.org>"
+            },
+            "links": {
+              "self": {
+                "href": "https://api.bitbucket.org/2.0/repositories/kanop-test/backend/commit/e0d0c2041e09746be5ce4b55067d5a8e3098c843"
+              },
+              "html": {
+                "href": "https://bitbucket.org/kanop-test/backend/commits/e0d0c2041e09746be5ce4b55067d5a8e3098c843"
+              }
+            }
+          },
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/kanop-test/backend/refs/branches/main"
+            },
+            "html": {
+              "href": "https://bitbucket.org/kanop-test/backend/branch/main"
+            }
+          }
+        },
+        "created": false,
+        "closed": false,
+        "forced": false,
+        "commits": [
+          {
+            "type": "commit",
+            "hash": "965621f0d1e2c3b4a5968778695a4b3c2d1e0f9a",
+            "message": "KAN-1 Release 1.2.0\n",
+            "date": "2026-11-23T09:00:00+00:00",
+            "author": {
+              "type": "author",
+              "raw": "Tom Member <tm@example.org>",
+              "user": {
+                "display_name": "Tom Member",
+                "links": {
+                  "self": {
+                    "href": "https://api.bitbucket.org/2.0/users/%7B1c2d3e4f5a6b%7D"
+                  },
+                  "html": {
+                    "href": "https://bitbucket.org/%7B1c2d3e4f5a6b%7D/"
+                  }
+                },
+                "type": "user",
+                "uuid": "{0d6c9a1e-2b3f-4c5d-8e9f-1c2d3e4f5a6b}",
+                "account_id": "557058:4f1c2e3a-0b6d-4e8f-9a7b-1c2d3e4f5a6b",
+                "nickname": "tm-bb"
+              }
+            },
+            "links": {
+              "self": {
+                "href": "https://api.bitbucket.org/2.0/repositories/kanop-test/backend/commit/965621f0d1e2c3b4a5968778695a4b3c2d1e0f9a"
+              },
+              "html": {
+                "href": "https://bitbucket.org/kanop-test/backend/commits/965621f0d1e2c3b4a5968778695a4b3c2d1e0f9a"
+              }
+            }
+          }
+        ],
+        "truncated": false,
+        "links": {
+          "html": {
+            "href": "https://bitbucket.org/kanop-test/backend/branches/compare"
+          }
+        }
+      },
+      {
+        "new": {
+          "type": "tag",
+          "name": "v1.2.0",
+          "target": {
+            "type": "commit",
+            "hash": "965621f0d1e2c3b4a5968778695a4b3c2d1e0f9a",
+            "message": "KAN-1 Release 1.2.0\n",
+            "date": "2026-11-23T09:00:00+00:00",
+            "author": {
+              "type": "author",
+              "raw": "Tom Member <tm@example.org>",
+              "user": {
+                "display_name": "Tom Member",
+                "links": {
+                  "self": {
+                    "href": "https://api.bitbucket.org/2.0/users/%7B1c2d3e4f5a6b%7D"
+                  },
+                  "html": {
+                    "href": "https://bitbucket.org/%7B1c2d3e4f5a6b%7D/"
+                  }
+                },
+                "type": "user",
+                "uuid": "{0d6c9a1e-2b3f-4c5d-8e9f-1c2d3e4f5a6b}",
+                "account_id": "557058:4f1c2e3a-0b6d-4e8f-9a7b-1c2d3e4f5a6b",
+                "nickname": "tm-bb"
+              }
+            },
+            "links": {
+              "self": {
+                "href": "https://api.bitbucket.org/2.0/repositories/kanop-test/backend/commit/965621f0d1e2c3b4a5968778695a4b3c2d1e0f9a"
+              },
+              "html": {
+                "href": "https://bitbucket.org/kanop-test/backend/commits/965621f0d1e2c3b4a5968778695a4b3c2d1e0f9a"
+              }
+            }
+          },
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/kanop-test/backend/refs/tags/v1.2.0"
+            },
+            "html": {
+              "href": "https://bitbucket.org/kanop-test/backend/src/v1.2.0"
+            }
+          }
+        },
+        "old": null,
+        "created": true,
+        "closed": false,
+        "forced": false,
+        "commits": [],
+        "truncated": false,
+        "links": {
+          "html": {
+            "href": "https://bitbucket.org/kanop-test/backend/branches/compare"
+          }
+        }
+      }
+    ]
+  }
+}

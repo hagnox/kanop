@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.bar {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  padding-block: 0.125rem;
+  font: var(--tui-typography-body-xs);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  // Past and future steps fade the colour, not the text: the label keeps the theme's own text
+  // colour, readable on the pale segment in both themes.
+  color: var(--tui-text-primary);
+  background: color-mix(in srgb, var(--kn-step-color) 35%, transparent);
+}
+
+.step.current {
+  font-weight: bold;
+  color: var(--kn-state-text);
+  background: var(--kn-step-color);
+}
+
+// The five or six steps of a story side by side cut their labels on a phone: there they take two
+// rows.
+@container (max-width: 24rem) {
+  .bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

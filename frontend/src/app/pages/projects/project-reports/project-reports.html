@@ -1,0 +1,129 @@
+<section class="reports kn-page" data-testid="kn-project-reports-page">
+  <kn-page-header testId="kn-project-reports-title" [heading]="'project.tabs.reports' | transloco">
+    <kn-page-toolbar data-testid="kn-project-reports-bar">
+      <tui-textfield
+        class="range"
+        tuiTextfieldSize="s"
+        [tuiTextfieldCleaner]="false"
+        [tuiDropdownMaxHeight]="512"
+      >
+        <input
+          tuiInputDateRange
+          [attr.aria-label]="'kanbanMetrics.range' | transloco"
+          [placeholder]="'kanbanMetrics.range' | transloco"
+          data-testid="kn-kanban-metrics-range-input"
+          [max]="today"
+          [maxLength]="maxRange"
+          [ngModel]="range()"
+          (ngModelChange)="selectRange($event)"
+        />
+        <tui-calendar-range *tuiDropdown class="kn-range-calendar" [items]="presets()" />
+      </tui-textfield>
+    </kn-page-toolbar>
+  </kn-page-header>
+
+  @if (loading()) {
+    <div
+      class="skeleton"
+      role="status"
+      data-testid="kn-kanban-metrics-loading"
+      [tuiSkeleton]="true"
+    >
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+    </div>
+  } @else if (failed()) {
+    <tui-block-status size="m" role="alert" data-testid="kn-kanban-metrics-error">
+      <h4>{{ 'reports.loadError' | transloco }}</h4>
+      {{ failureMessage() }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-kanban-metrics-retry-button"
+        (click)="retry()"
+      >
+        {{ 'reports.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (metrics(); as metrics) {
+    <dl class="summary" data-testid="kn-kanban-metrics-summary">
+      <div class="figure">
+        <dt>{{ 'kanbanMetrics.throughput' | transloco }}</dt>
+        <dd data-testid="kn-kanban-metrics-throughput">
+          {{
+            'kanbanMetrics.stories'
+              | pluralKey: metrics.throughput
+              | transloco: { count: metrics.throughput }
+          }}
+        </dd>
+      </div>
+      <div class="figure">
+        <dt>{{ 'kanbanMetrics.median' | transloco }}</dt>
+        <dd data-testid="kn-kanban-metrics-median">
+          @if (metrics.cycleTimeMedian !== null) {
+            {{
+              'kanbanMetrics.days'
+                | pluralKey: metrics.cycleTimeMedian
+                | transloco: { days: (metrics.cycleTimeMedian | localizedNumber) }
+            }}
+          } @else {
+            <span aria-hidden="true">—</span>
+            <span class="kn-visually-hidden">{{ 'kanbanMetrics.noValue' | transloco }}</span>
+          }
+        </dd>
+      </div>
+      <div class="figure">
+        <dt>{{ 'kanbanMetrics.p85' | transloco }}</dt>
+        <dd data-testid="kn-kanban-metrics-p85">
+          @if (metrics.cycleTimeP85 !== null) {
+            {{
+              'kanbanMetrics.days'
+                | pluralKey: metrics.cycleTimeP85
+                | transloco: { days: (metrics.cycleTimeP85 | localizedNumber) }
+            }}
+          } @else {
+            <span aria-hidden="true">—</span>
+            <span class="kn-visually-hidden">{{ 'kanbanMetrics.noValue' | transloco }}</span>
+          }
+        </dd>
+      </div>
+    </dl>
+
+    @if (metrics.throughput === 0) {
+      <tui-block-status size="m" role="status" data-testid="kn-kanban-metrics-empty">
+        <tui-icon icon="@tui.chart-column" tuiSlot="top" class="status-icon" />
+        {{ 'kanbanMetrics.empty' | transloco }}
+      </tui-block-status>
+    } @else {
+      <kn-report-tabs
+        testid="kn-kanban-metrics"
+        [labelPrefix]="'kanbanMetrics.tabs.'"
+        [label]="'kanbanMetrics.charts' | transloco"
+        [tabs]="tabs"
+        [active]="tab()"
+        (selected)="selectTab($event)"
+      />
+
+      <kn-report-chart
+        [testid]="'kn-kanban-metrics-' + tab()"
+        [kind]="tab() === 'throughput' ? 'bar' : 'line'"
+        [integer]="tab() === 'throughput'"
+        [categories]="categories()"
+        [series]="series()"
+        [caption]="'kanbanMetrics.tabs.' + tab() | transloco"
+        [axisName]="
+          (tab() === 'throughput' ? 'kanbanMetrics.axis.stories' : 'kanbanMetrics.axis.days')
+            | transloco
+        "
+        [categoryName]="'kanbanMetrics.axis.week' | transloco"
+        [unit]="tab() === 'throughput' ? '' : ('kanbanMetrics.axis.dayUnit' | transloco)"
+      />
+
+      <h3 class="subtitle">{{ 'kanbanMetrics.finished' | transloco }}</h3>
+      @if (pkey()) {
+        <kn-kanban-metrics-stories [stories]="metrics.stories" [pkey]="pkey()" />
+      }
+    }
+  }
+</section>

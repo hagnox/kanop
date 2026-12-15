@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: inline-flex;
+  flex: none;
+}
+
+// tuiAutoColor gives a light pastel in both themes, so the initials stay dark in both. A host may
+// restyle the avatar for its ground through the --kn-avatar-* variables (task cards on user colours).
+.avatar[tuiAvatar] {
+  color: var(--kn-avatar-color, var(--kn-state-text));
+  background: var(--kn-avatar-background, var(--kn-avatar-auto, var(--tui-background-neutral-1)));
+  box-shadow: var(--kn-avatar-shadow, none);
+}
+
+.avatar.unknown[tuiAvatar] {
+  color: var(--kn-avatar-color, var(--tui-text-secondary));
+}

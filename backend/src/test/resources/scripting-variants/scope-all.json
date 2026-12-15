@@ -1,0 +1,10 @@
+{
+  "name": "scope-all",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "retry": { "max": 0 },
+  "script": {
+    "source": "export default function (input, kanop) { kanop.http.request({ method: 'POST', url: 'https://crm.example.test/copy', body: input }); }"
+  }
+}

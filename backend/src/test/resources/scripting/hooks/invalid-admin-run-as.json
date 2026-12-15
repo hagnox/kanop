@@ -1,0 +1,9 @@
+{
+  "name": "invalid-admin-run-as",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "rootbot",
+  "script": {
+    "source": "export default function () {}"
+  }
+}

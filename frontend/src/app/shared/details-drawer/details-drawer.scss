@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../breakpoints';
+
+:host {
+  display: block;
+  min-inline-size: 0;
+  transition: padding-inline-end var(--tui-duration, 0.3s) var(--tui-curve-productive-standard);
+}
+
+// Content reflows next to the drawer instead of hiding under it (toolbars, selected card).
+@media (min-width: 48.01rem) {
+  :host(.open:not(.focus)) {
+    padding-inline-end: var(--kn-details-drawer-reserve, 0px);
+  }
+}
+
+// Taiga places the drawer 3rem from the top; the application header is taller. The z-index keeps
+// the page's sticky rows (task board column headers, z-index 2) under the drawer.
+// Above the window bar (z-index 3) too, which it covers below 58rem.
+.drawer {
+  z-index: 4;
+  inset-block-start: var(--kn-header-height);
+  inline-size: var(--kn-details-drawer-width);
+  // The default shadow disappears on the dark page.
+  border-inline-start: 1px solid var(--tui-border-normal);
+}
+
+// Taiga pins an end drawer with :host[data-direction=end], which outweighs a plain class.
+.drawer[data-direction='end'] {
+  inset-inline-end: var(--kn-assistant-width);
+}
+
+.drawer_focus {
+  inline-size: 100vw;
+}
+
+// The details panel brings its own sticky bar and body padding; Taiga's content padding would
+// inset that bar and leave a gap above it when it sticks.
+.drawer ::ng-deep .t-content {
+  padding: 0;
+}
+
+@media #{breakpoints.$phone} {
+  .drawer {
+    inline-size: 100vw;
+    max-inline-size: 100vw;
+    border-radius: 0;
+    border-inline-start: none;
+  }
+}

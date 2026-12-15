@@ -1,0 +1,19 @@
+{
+  "name": "internal-ping",
+  "path": "internal/ping",
+  "methods": [
+    "GET",
+    "POST"
+  ],
+  "auth": {
+    "type": "bearer-secret",
+    "secret": "${INTERNAL_TOKEN}",
+    "allowedIps": [
+      "127.0.0.1"
+    ]
+  },
+  "runAs": "hookbot",
+  "script": {
+    "source": "export default function (input) { return { status: 200, body: { ok: true, method: input.method } }; }"
+  }
+}

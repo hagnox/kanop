@@ -1,0 +1,17 @@
+{
+  "name": "invalid-caller-hmac",
+  "path": "caller-hmac",
+  "methods": [
+    "POST"
+  ],
+  "auth": {
+    "type": "hmac",
+    "header": "X-Signature",
+    "secret": "${WEBHOOK_SECRET}",
+    "timestampHeader": "X-Timestamp"
+  },
+  "runAs": "caller",
+  "script": {
+    "source": "export default function () { return { status: 200 }; }"
+  }
+}

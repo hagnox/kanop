@@ -1,0 +1,125 @@
+@if (link(); as link) {
+  @if (link.toReview) {
+    <div
+      tuiNotification
+      appearance="warning"
+      size="m"
+      class="review"
+      id="kn-doc-code-review"
+      data-testid="kn-doc-code-review"
+    >
+      <div tuiTitle>
+        {{ 'docs.codeLink.reviewTitle' | transloco }}
+        <span tuiSubtitle>{{
+          (link.reviews.length === 1
+            ? 'docs.codeLink.reviewTextOne'
+            : 'docs.codeLink.reviewTextOther'
+          ) | transloco: { count: link.reviews.length }
+        }}</span>
+      </div>
+      <kn-doc-review-links [reviews]="link.reviews" />
+      @if (writable()) {
+        <button
+          tuiButton
+          appearance="outline-grayscale"
+          size="s"
+          type="button"
+          iconStart="@tui.check"
+          class="mark"
+          data-testid="kn-doc-code-review-mark-button"
+          [loading]="marking()"
+          (click)="markReviewed(link)"
+        >
+          {{ 'docs.codeLink.markReviewed' | transloco }}
+        </button>
+      }
+    </div>
+  }
+  @if (link.repositoryId !== null) {
+    <p class="linked" data-testid="kn-doc-code-link">
+      <tui-icon icon="@tui.folder-git-2" class="icon" />
+      <span class="label">{{ 'docs.codeLink.documents' | transloco }}</span>
+      @if (link.repositoryWebUrl) {
+        <a
+          tuiLink
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="kn-doc-code-link-repository"
+          [href]="link.repositoryWebUrl"
+          >{{ link.repositoryPath }}</a
+        >
+      } @else {
+        <span data-testid="kn-doc-code-link-repository">{{ link.repositoryPath }}</span>
+      }
+      @let more = morePaths(link);
+      @for (path of shownPaths(link); track path) {
+        <code class="path" data-testid="kn-doc-code-link-path">{{ path }}</code>
+      }
+      @if (more.length > 0) {
+        <button
+          tuiChip
+          size="xs"
+          appearance="neutral"
+          type="button"
+          tuiDropdownLimitWidth="auto"
+          data-testid="kn-doc-code-link-more-paths"
+          [attr.aria-label]="'docs.codeLink.morePaths' | transloco: { count: more.length }"
+          [tuiDropdown]="morePathsList"
+          [(tuiDropdownOpen)]="morePathsOpen"
+        >
+          +{{ more.length }}
+        </button>
+        <ng-template #morePathsList>
+          <ul class="more-paths" data-testid="kn-doc-code-link-more-paths-list">
+            @for (path of more; track path) {
+              <li>
+                <code class="path" data-testid="kn-doc-code-link-path">{{ path }}</code>
+              </li>
+            }
+          </ul>
+        </ng-template>
+      }
+      @if (editable()) {
+        <button
+          tuiButton
+          appearance="flat"
+          size="xs"
+          type="button"
+          iconStart="@tui.pencil"
+          data-testid="kn-doc-code-link-edit-button"
+          (click)="edit(link)"
+        >
+          {{ 'docs.codeLink.edit' | transloco }}
+        </button>
+      }
+    </p>
+  } @else if (editable()) {
+    <p class="linked">
+      <button
+        tuiButton
+        appearance="secondary"
+        size="xs"
+        type="button"
+        iconStart="@tui.folder-git-2"
+        data-testid="kn-doc-code-link-add-button"
+        (click)="edit(link)"
+      >
+        {{ 'docs.codeLink.add' | transloco }}
+      </button>
+    </p>
+  }
+} @else if (failed()) {
+  <p class="linked failed" role="alert" data-testid="kn-doc-code-link-error">
+    {{ 'docs.codeLink.loadFailed' | transloco }}
+    <button
+      tuiButton
+      appearance="flat"
+      size="xs"
+      type="button"
+      data-testid="kn-doc-code-link-retry-button"
+      (click)="reload()"
+    >
+      {{ 'common.retry' | transloco }}
+    </button>
+  </p>
+}

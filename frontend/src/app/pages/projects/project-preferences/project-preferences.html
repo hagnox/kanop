@@ -1,0 +1,171 @@
+<div class="sections" data-testid="kn-project-preferences">
+  <kn-page-header testId="kn-project-preferences-title" [heading]="heading() | transloco" />
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-project-preferences-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+    </div>
+  } @else if (failure(); as failure) {
+    <tui-block-status size="m" role="alert" data-testid="kn-project-preferences-error">
+      <h4>{{ 'project.preferences.loadError' | transloco }}</h4>
+      {{ failure }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-project-preferences-retry-button"
+        (click)="retry()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else {
+    <section
+      tuiCardLarge="compact"
+      appearance="outline-grayscale"
+      data-testid="kn-project-preferences-card"
+    >
+      <form
+        tuiForm="m"
+        class="kn-field-width"
+        novalidate
+        data-testid="kn-project-preferences-form"
+        [formGroup]="form"
+        (ngSubmit)="save()"
+      >
+        @if (!editable()) {
+          <output
+            tuiNotification
+            appearance="info"
+            size="s"
+            data-testid="kn-project-preferences-readonly"
+          >
+            {{ 'project.preferences.readonly' | transloco }}
+          </output>
+        }
+
+        <ng-template #switchRow let-name>
+          <div class="setting">
+            <label tuiLabel class="switch">
+              <input
+                tuiSwitch
+                type="checkbox"
+                [formControlName]="name"
+                [attr.aria-describedby]="'kn-project-preferences-' + name + '-hint'"
+                [attr.data-testid]="'kn-project-preferences-' + name + '-switch'"
+              />
+              {{ 'project.preferences.' + name | transloco }}
+            </label>
+            <p class="hint" [id]="'kn-project-preferences-' + name + '-hint'">
+              {{ 'project.preferences.' + name + 'Hint' | transloco }}
+            </p>
+          </div>
+        </ng-template>
+
+        <h2 tuiTitle class="group">{{ 'project.preferences.sections.stories' | transloco }}</h2>
+        <ng-container *ngTemplateOutlet="switchRow; context: { $implicit: 'noEstimation' }" />
+        <ng-container *ngTemplateOutlet="switchRow; context: { $implicit: 'autoDoneStory' }" />
+
+        <h2 tuiTitle class="group">{{ 'project.preferences.sections.tasks' | transloco }}</h2>
+        <ng-container *ngTemplateOutlet="switchRow; context: { $implicit: 'assignOnCreateTask' }" />
+        <ng-container *ngTemplateOutlet="switchRow; context: { $implicit: 'assignOnBeginTask' }" />
+
+        <h2 tuiTitle class="group">{{ 'project.preferences.sections.board' | transloco }}</h2>
+        <ng-container *ngTemplateOutlet="switchRow; context: { $implicit: 'displayUrgentTasks' }" />
+        @if (showsUrgentRow()) {
+          <div class="setting">
+            <tui-textfield [tuiTextfieldCleaner]="false">
+              <label tuiLabel
+                >{{ 'project.preferences.urgentTaskLimit' | transloco
+                }}<span class="kn-required" aria-hidden="true"> *</span></label
+              >
+              <input
+                tuiInputNumber
+                formControlName="urgentTaskLimit"
+                required
+                aria-describedby="kn-project-preferences-urgent-hint"
+                data-testid="kn-project-preferences-urgent-limit-input"
+                [min]="0"
+                [max]="100"
+              />
+            </tui-textfield>
+            <tui-error
+              data-testid="kn-project-preferences-urgent-limit-error"
+              [error]="limitError()"
+            />
+            <p id="kn-project-preferences-urgent-hint" class="kn-section-hint">
+              {{ 'project.preferences.urgentTaskLimitHint' | transloco }}
+            </p>
+          </div>
+        }
+        <ng-container
+          *ngTemplateOutlet="switchRow; context: { $implicit: 'displayRecurrentTasks' }"
+        />
+
+        <h2 tuiTitle class="group">{{ 'project.preferences.sections.planning' | transloco }}</h2>
+        <div class="setting">
+          <tui-textfield [tuiTextfieldCleaner]="false">
+            <label tuiLabel
+              >{{ 'project.preferences.sprintDurationDays' | transloco
+              }}<span class="kn-required" aria-hidden="true"> *</span></label
+            >
+            <input
+              tuiInputNumber
+              formControlName="sprintDurationDays"
+              required
+              aria-describedby="kn-project-preferences-duration-hint"
+              data-testid="kn-project-preferences-sprint-duration-input"
+              [min]="1"
+              [max]="60"
+            />
+          </tui-textfield>
+          <tui-error
+            data-testid="kn-project-preferences-sprint-duration-error"
+            [error]="durationError()"
+          />
+          <p id="kn-project-preferences-duration-hint" class="kn-section-hint">
+            {{ 'project.preferences.sprintDurationDaysHint' | transloco }}
+          </p>
+        </div>
+        <div class="setting">
+          <tui-textfield tuiChevron>
+            <label tuiLabel>{{ 'project.preferences.timeZone' | transloco }}</label>
+            <input
+              tuiComboBox
+              formControlName="timeZone"
+              aria-describedby="kn-project-preferences-zone-hint"
+              data-testid="kn-project-preferences-time-zone-input"
+            />
+            <tui-data-list-wrapper
+              *tuiDropdown
+              [items]="timeZones | tuiFilterByInput: zoneFilter"
+            />
+          </tui-textfield>
+          <p
+            id="kn-project-preferences-zone-hint"
+            class="kn-section-hint"
+            data-testid="kn-project-preferences-time-zone-hint"
+          >
+            {{ 'project.preferences.timeZoneHint' | transloco: { zone: serverZone() } }}
+          </p>
+        </div>
+
+        @if (editable()) {
+          <footer>
+            <button
+              tuiButton
+              size="m"
+              type="submit"
+              data-testid="kn-project-preferences-save-button"
+              [loading]="saving()"
+            >
+              {{ 'common.save' | transloco }}
+            </button>
+          </footer>
+        }
+      </form>
+    </section>
+  }
+</div>

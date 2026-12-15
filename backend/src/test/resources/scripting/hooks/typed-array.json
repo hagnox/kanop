@@ -1,0 +1,9 @@
+{
+  "name": "typed-array",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": { "projectKeys": ["BOXTYPED"] },
+  "retry": { "max": 0 },
+  "script": { "source": "export default function () { return new Float64Array(2000000).length; }" }
+}

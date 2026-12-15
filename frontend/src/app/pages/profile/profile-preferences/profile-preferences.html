@@ -1,0 +1,81 @@
+<section class="preferences" data-testid="kn-profile-preferences-page">
+  <kn-page-header
+    [heading]="heading | transloco"
+    [subtitle]="'profile.preferences.intro' | transloco"
+    [crumbs]="crumbs"
+  />
+
+  <div appearance="outline-grayscale" tuiCardLarge="compact" tuiForm="m">
+    <tui-textfield
+      tuiChevron
+      class="kn-field-width"
+      tuiDropdownLimitWidth="min"
+      [iconStart]="themeIcons[theme.mode()]"
+      [tuiTextfieldCleaner]="false"
+      [stringify]="themeLabel()"
+    >
+      <label tuiLabel>{{ 'profile.preferences.theme' | transloco }}</label>
+      <input
+        tuiSelect
+        data-testid="kn-profile-preferences-theme-select"
+        [ngModel]="theme.mode()"
+        (ngModelChange)="selectTheme($event)"
+      />
+      <tui-data-list *tuiDropdown>
+        @for (mode of themes; track mode) {
+          <button
+            tuiOption
+            type="button"
+            [iconStart]="themeIcons[mode]"
+            [value]="mode"
+            [attr.data-testid]="'kn-profile-preferences-theme-' + mode + '-option'"
+          >
+            {{ 'shell.theme.' + mode | transloco }}
+          </button>
+        }
+      </tui-data-list>
+    </tui-textfield>
+
+    <tui-textfield
+      tuiChevron
+      class="kn-field-width"
+      iconStart="@tui.languages"
+      tuiDropdownLimitWidth="min"
+      [tuiTextfieldCleaner]="false"
+      [stringify]="languageLabel()"
+    >
+      <label tuiLabel>{{ 'profile.preferences.language' | transloco }}</label>
+      <input
+        tuiSelect
+        aria-describedby="kn-profile-preferences-language-hint"
+        data-testid="kn-profile-preferences-language-select"
+        [ngModel]="language.preference()"
+        (ngModelChange)="selectLanguage($event)"
+      />
+      <tui-data-list *tuiDropdown>
+        <button
+          tuiOption
+          type="button"
+          value="system"
+          data-testid="kn-profile-preferences-language-system-option"
+        >
+          {{ 'profile.preferences.languageSystem' | transloco }}
+        </button>
+        @for (lang of languages; track lang) {
+          <button
+            tuiOption
+            type="button"
+            [attr.lang]="lang"
+            [value]="lang"
+            [attr.data-testid]="'kn-profile-preferences-language-' + lang + '-option'"
+          >
+            {{ languageNames[lang] }}
+          </button>
+        }
+      </tui-data-list>
+    </tui-textfield>
+    <p id="kn-profile-preferences-language-hint" class="hint">
+      {{ 'profile.preferences.languageHint' | transloco }}
+    </p>
+  </div>
+</section>

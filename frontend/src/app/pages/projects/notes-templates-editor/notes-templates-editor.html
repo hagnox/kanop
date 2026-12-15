@@ -1,0 +1,170 @@
+<section
+  tuiCardLarge="compact"
+  appearance="outline-grayscale"
+  class="editor"
+  data-testid="kn-notes-templates"
+>
+  @if (editable() && list.editing() === null) {
+    <div class="head">
+      <button
+        tuiButton
+        size="s"
+        appearance="secondary"
+        type="button"
+        iconStart="@tui.plus"
+        data-testid="kn-notes-templates-new"
+        (click)="list.open()"
+      >
+        {{ 'notes.templates.new' | transloco }}
+      </button>
+    </div>
+  }
+
+  @if (!editable()) {
+    <output tuiNotification appearance="info" size="s" data-testid="kn-notes-templates-readonly">
+      {{
+        (archived() ? 'notes.templates.archivedNotice' : 'notes.templates.readOnlyNotice')
+          | transloco
+      }}
+    </output>
+  }
+
+  @if (list.editing()?.kind === 'new') {
+    <kn-notes-template-form
+      [projectId]="projectId()"
+      (saved)="list.saved()"
+      (cancelled)="list.cancelled()"
+    />
+  }
+
+  @if (list.loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-notes-templates-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+    </div>
+  } @else if (list.failed()) {
+    <p class="kn-section-hint" role="alert" data-testid="kn-notes-templates-error">
+      {{ 'common.loadFailed' | transloco }}
+      <button
+        tuiButton
+        size="xs"
+        appearance="flat"
+        type="button"
+        data-testid="kn-notes-templates-retry"
+        (click)="list.load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </p>
+  } @else if (list.templates().length === 0) {
+    <p class="kn-section-hint" data-testid="kn-notes-templates-empty">
+      {{ (editable() ? 'notes.templates.emptyEditable' : 'notes.templates.empty') | transloco }}
+    </p>
+  } @else {
+    <ul class="templates">
+      @for (template of list.templates(); track template.id) {
+        <li class="template" [attr.data-testid]="'kn-notes-template-' + template.id">
+          <div class="summary">
+            <span
+              class="name"
+              [tuiHintOverflow]="template.name"
+              [attr.data-testid]="'kn-notes-template-' + template.id + '-name'"
+              >{{ template.name }}</span
+            >
+            <span
+              tuiBadge
+              size="s"
+              appearance="neutral"
+              [attr.data-testid]="'kn-notes-template-' + template.id + '-format'"
+              >{{ 'notes.format.' + template.format | transloco }}</span
+            >
+            <span class="count">{{
+              'notes.templates.sectionCount'
+                | pluralKey: template.sections.length
+                | transloco: { count: template.sections.length }
+            }}</span>
+            <span class="spacer"></span>
+            @if (editable()) {
+              @if (!list.isEdited(template)) {
+                <button
+                  tuiIconButton
+                  size="xs"
+                  appearance="flat"
+                  type="button"
+                  iconStart="@tui.pencil"
+                  [attr.aria-label]="'notes.templates.edit' | transloco: { name: template.name }"
+                  [attr.data-testid]="'kn-notes-template-' + template.id + '-edit'"
+                  (click)="list.open(template)"
+                ></button>
+              }
+              <button
+                tuiIconButton
+                size="xs"
+                appearance="action-destructive"
+                type="button"
+                iconStart="@tui.trash"
+                [attr.aria-label]="'notes.templates.delete' | transloco: { name: template.name }"
+                [attr.data-testid]="'kn-notes-template-' + template.id + '-delete'"
+                (click)="list.remove(template)"
+              ></button>
+            } @else {
+              <button
+                tuiIconButton
+                size="xs"
+                appearance="flat"
+                type="button"
+                [iconStart]="expandedId() === template.id ? '@tui.chevron-up' : '@tui.chevron-down'"
+                [attr.aria-expanded]="expandedId() === template.id"
+                [attr.aria-label]="'notes.templates.show' | transloco: { name: template.name }"
+                [attr.data-testid]="'kn-notes-template-' + template.id + '-toggle'"
+                (click)="toggle(template)"
+              ></button>
+            }
+          </div>
+          @if (list.isEdited(template)) {
+            <kn-notes-template-form
+              [projectId]="projectId()"
+              [template]="template"
+              (saved)="list.saved()"
+              (cancelled)="list.cancelled()"
+            />
+          } @else if (expandedId() === template.id) {
+            <div
+              class="details"
+              [attr.data-testid]="'kn-notes-template-' + template.id + '-details'"
+            >
+              @if (template.header) {
+                <pre class="code">{{ template.header }}</pre>
+              }
+              <ol class="sections">
+                @for (section of template.sections; track $index) {
+                  <li>
+                    <div class="section-head">
+                      <span tuiBadge size="s" appearance="neutral">{{
+                        (section.storyType ? 'backlog.type.' + section.storyType : 'notes.allTypes')
+                          | transloco
+                      }}</span>
+                      @for (tag of section.tags; track tag) {
+                        <span tuiBadge size="s" appearance="info" class="tag">{{ tag }}</span>
+                      }
+                    </div>
+                    @if (section.header) {
+                      <pre class="code">{{ section.header }}</pre>
+                    }
+                    <pre class="code">{{ section.lineTemplate }}</pre>
+                    @if (section.footer) {
+                      <pre class="code">{{ section.footer }}</pre>
+                    }
+                  </li>
+                }
+              </ol>
+              @if (template.footer) {
+                <pre class="code">{{ template.footer }}</pre>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

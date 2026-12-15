@@ -1,0 +1,16 @@
+<span
+  class="avatar"
+  [attr.aria-hidden]="label() ? null : 'true'"
+  [attr.aria-label]="label()"
+  [attr.role]="label() ? 'img' : null"
+  [class.unknown]="!displayName()"
+  [round]="true"
+  [size]="size()"
+  [style.--kn-avatar-auto]="displayName() ? (displayName() | tuiAutoColor) : null"
+  [tuiAvatar]="displayName() ? (displayName() | tuiInitials) : '@tui.user'"
+  [tuiAvatarOutline]="ring()"
+>
+  @if (photo(); as url) {
+    <img alt="" [src]="url" />
+  }
+</span>

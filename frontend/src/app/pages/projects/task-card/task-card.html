@@ -1,0 +1,318 @@
+<article
+  class="card kn-card"
+  [class.selected]="selected()"
+  [class.flagged]="task().blocked || urgent()"
+  [class.flagged-twice]="task().blocked && urgent()"
+  [class.kn-card-banded]="!!band()"
+  [style.--kn-card-band]="band()"
+  [class.kn-card-owned]="!!own()"
+  [style.--kn-card-own]="own()"
+  [style.--kn-note-fg]="ownText()"
+  [attr.data-testid]="'kn-task-card-' + task().uid"
+>
+  <div class="top">
+    <tui-icon
+      class="type"
+      role="img"
+      [icon]="typeIcon()"
+      [attr.aria-label]="'board.task.type.' + task().type | transloco"
+      [attr.data-testid]="'kn-task-card-' + task().uid + '-type'"
+    />
+    <span class="uid">{{ task().uid }}</span>
+    @if (hasMenu()) {
+      <span class="kn-note-controls menu">
+        @if (phone()) {
+          <button
+            tuiIconButton
+            size="xs"
+            appearance="flat"
+            type="button"
+            iconStart="@tui.ellipsis"
+            aria-haspopup="dialog"
+            [attr.aria-label]="'board.task.menu' | transloco: { name: task().name }"
+            [attr.data-testid]="'kn-task-card-' + task().uid + '-menu'"
+            [tuiHint]="menuOpen() ? null : ('details.moreActions' | transloco)"
+            (click)="openSheet()"
+          >
+            {{ 'board.task.menu' | transloco: { name: task().name } }}
+          </button>
+        } @else {
+          <button
+            tuiIconButton
+            size="xs"
+            appearance="flat"
+            type="button"
+            iconStart="@tui.ellipsis"
+            [attr.aria-label]="'board.task.menu' | transloco: { name: task().name }"
+            [attr.data-testid]="'kn-task-card-' + task().uid + '-menu'"
+            [tuiDropdown]="menu"
+            tuiDropdownRole="menu"
+            tuiDropdownAlign="end"
+            [tuiDropdownMaxHeight]="menuMaxHeight"
+            [tuiDropdownOpen]="menuOpen()"
+            [tuiHint]="menuOpen() ? null : ('details.moreActions' | transloco)"
+            (tuiDropdownOpenChange)="toggleMenu($event)"
+          >
+            {{ 'board.task.menu' | transloco: { name: task().name } }}
+          </button>
+        }
+      </span>
+    }
+  </div>
+  <ng-template #menu>
+    <tui-data-list class="kn-move-menu" (keydown.escape)="backOnEscape($event)">
+      @switch (page()) {
+        @case ('columns') {
+          <ng-container *ngTemplateOutlet="back" />
+          <tui-opt-group [label]="'board.task.moveToHeading' | transloco">
+            <ng-container *ngTemplateOutlet="columnOptions" />
+          </tui-opt-group>
+        }
+        @case ('rows') {
+          <ng-container *ngTemplateOutlet="back" />
+          <tui-opt-group [label]="'board.task.moveToRowHeading' | transloco">
+            <ng-container *ngTemplateOutlet="rowOptions" />
+          </tui-opt-group>
+        }
+        @default {
+          @if (commands().length > 0) {
+            <tui-opt-group>
+              @for (item of commands(); track item.command) {
+                <button
+                  tuiOption
+                  type="button"
+                  [iconStart]="item.icon"
+                  [attr.data-testid]="'kn-task-card-' + task().uid + '-' + item.command"
+                  (click)="run(item.command)"
+                >
+                  {{ item.label | transloco }}
+                </button>
+              }
+            </tui-opt-group>
+          }
+          @if (canUp() || canDown()) {
+            @if (commands().length > 0) {
+              <hr />
+            }
+            <tui-opt-group>
+              @if (canUp()) {
+                <button
+                  tuiOption
+                  type="button"
+                  iconStart="@tui.arrow-up"
+                  [attr.data-testid]="'kn-task-card-' + task().uid + '-up'"
+                  (click)="shift(-1)"
+                >
+                  {{ 'backlog.row.moveUp' | transloco }}
+                </button>
+              }
+              @if (canDown()) {
+                <button
+                  tuiOption
+                  type="button"
+                  iconStart="@tui.arrow-down"
+                  [attr.data-testid]="'kn-task-card-' + task().uid + '-down'"
+                  (click)="shift(1)"
+                >
+                  {{ 'backlog.row.moveDown' | transloco }}
+                </button>
+              }
+            </tui-opt-group>
+          }
+          @if (phone()) {
+            @if (targets().length > 0 || rows().length > 0) {
+              <tui-opt-group>
+                @if (targets().length > 0) {
+                  <button
+                    tuiOption
+                    type="button"
+                    iconStart="@tui.columns-3"
+                    iconEnd="@tui.chevron-right"
+                    [attr.data-testid]="'kn-task-card-' + task().uid + '-columns'"
+                    (click)="showPage('columns')"
+                  >
+                    {{ 'board.task.moveTo' | transloco }}
+                  </button>
+                }
+                @if (rows().length > 0) {
+                  <button
+                    tuiOption
+                    type="button"
+                    iconStart="@tui.rows-3"
+                    iconEnd="@tui.chevron-right"
+                    [attr.data-testid]="'kn-task-card-' + task().uid + '-rows'"
+                    (click)="showPage('rows')"
+                  >
+                    {{ 'board.task.moveToRow' | transloco }}
+                  </button>
+                }
+              </tui-opt-group>
+            }
+          } @else {
+            @if (targets().length > 0) {
+              <tui-opt-group [label]="'board.task.moveTo' | transloco">
+                <ng-container *ngTemplateOutlet="columnOptions" />
+              </tui-opt-group>
+            }
+            @if (rows().length > 0) {
+              <tui-opt-group [label]="'board.task.moveToRow' | transloco">
+                <ng-container *ngTemplateOutlet="rowOptions" />
+              </tui-opt-group>
+            }
+          }
+          @if (actions().remove) {
+            @if (
+              commands().length > 0 ||
+              canUp() ||
+              canDown() ||
+              targets().length > 0 ||
+              rows().length > 0
+            ) {
+              <hr />
+            }
+            <tui-opt-group class="kn-move-menu-end">
+              <button
+                tuiOption
+                type="button"
+                class="kn-destructive"
+                iconStart="@tui.trash"
+                [attr.data-testid]="'kn-task-card-' + task().uid + '-remove'"
+                (click)="run('remove')"
+              >
+                {{ 'common.delete' | transloco }}
+              </button>
+            </tui-opt-group>
+          }
+        }
+      }
+    </tui-data-list>
+    <ng-template #back>
+      <button
+        tuiOption
+        type="button"
+        iconStart="@tui.chevron-left"
+        [attr.data-testid]="'kn-task-card-' + task().uid + '-back'"
+        (click)="showPage('main')"
+      >
+        {{ 'board.task.menuBack' | transloco }}
+      </button>
+      <hr />
+    </ng-template>
+    <ng-template #columnOptions>
+      @for (target of targets(); track target.id) {
+        <button
+          tuiOption
+          type="button"
+          iconStart="@tui.arrow-right"
+          [attr.data-testid]="'kn-task-card-' + task().uid + '-move-' + moveKey(target)"
+          (click)="pick(target)"
+        >
+          <span class="option" tuiHintOverflow>{{ target.name | columnName }}</span>
+        </button>
+      }
+    </ng-template>
+    <ng-template #rowOptions>
+      @for (row of rows(); track row.key) {
+        @let optionId = 'kn-task-card-' + task().uid + '-move-row-' + row.key;
+        <button
+          tuiOption
+          type="button"
+          iconStart="@tui.corner-down-right"
+          [id]="optionId"
+          [attr.data-testid]="optionId"
+          (click)="pickRow(row)"
+          (focus)="rowHint.refresh()"
+        >
+          <span #rowHint="knClampHint" class="option" knClampHint [tuiHintDescribe]="optionId">{{
+            row.label
+          }}</span>
+        </button>
+      }
+    </ng-template>
+  </ng-template>
+  <button
+    type="button"
+    class="main"
+    [attr.data-testid]="'kn-task-card-' + task().uid + '-open'"
+    (click)="open.emit(task())"
+  >
+    <span class="name" knClampHint>{{ task().name }}</span>
+  </button>
+  @if (feature() || task().tags.length > 0) {
+    <div class="chips">
+      @if (feature(); as feature) {
+        <kn-feature-chip
+          [name]="feature.name"
+          [color]="feature.color"
+          [attr.data-testid]="'kn-task-card-' + task().uid + '-feature'"
+        />
+      }
+      @if (task().tags.length > 0) {
+        <kn-note-tags [tags]="task().tags" />
+      }
+    </div>
+  }
+  <div class="bottom">
+    @if (showRemaining()) {
+      <span
+        class="remaining"
+        tuiHintOverflow
+        [attr.data-testid]="'kn-task-card-' + task().uid + '-remaining'"
+        ><tui-icon icon="@tui.clock" class="remaining-icon" /><span class="kn-visually-hidden"
+          >{{ 'board.task.remaining' | transloco }} </span
+        >{{
+          'board.task.remainingValue'
+            | transloco: { value: (task().estimation ?? 0 | localizedNumber) }
+        }}</span
+      >
+    }
+    @if (task().attachmentCount > 0) {
+      <span class="attachments" [attr.data-testid]="'kn-task-card-' + task().uid + '-attachments'"
+        ><tui-icon icon="@tui.paperclip" class="remaining-icon" /><span aria-hidden="true">{{
+          task().attachmentCount
+        }}</span
+        ><span class="kn-visually-hidden">{{
+          'details.counts.files'
+            | pluralKey: task().attachmentCount
+            | transloco: { count: task().attachmentCount }
+        }}</span></span
+      >
+    }
+    <kn-user-avatar
+      size="xs"
+      class="avatar"
+      [user]="task().responsible"
+      [label]="responsibleName()"
+      [tuiHint]="responsibleName()"
+      [attr.data-testid]="
+        'kn-task-card-' + task().uid + (task().responsible ? '-responsible' : '-unassigned')
+      "
+    />
+  </div>
+</article>
+@if (task().blocked || urgent()) {
+  <span class="flags">
+    @if (urgent()) {
+      <tui-icon
+        class="flag urgent"
+        icon="@tui.zap"
+        role="img"
+        [attr.aria-label]="'board.task.urgent' | transloco"
+        [tuiHint]="'board.task.urgent' | transloco"
+        tuiHintDirection="top"
+        [attr.data-testid]="'kn-task-card-' + task().uid + '-urgent'"
+      />
+    }
+    @if (task().blocked) {
+      <tui-icon
+        class="flag blocked"
+        icon="@tui.triangle-alert"
+        role="img"
+        [attr.aria-label]="'board.task.blocked' | transloco"
+        [tuiHint]="'board.task.blocked' | transloco"
+        tuiHintDirection="top"
+        [attr.data-testid]="'kn-task-card-' + task().uid + '-blocked'"
+      />
+    }
+  </span>
+}

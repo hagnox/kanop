@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/report-panel';
+
+/* The chart grows with the window, below the header and its toolbar. */
+$panel-height: max(21rem, 100dvh - 17rem);
+
+.reports {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+/* The skeleton takes the same room, so the page does not jump once loaded. */
+.panel {
+  @include report-panel.panel($panel-height);
+}
+
+.skeleton {
+  block-size: $panel-height;
+  border-radius: var(--tui-radius-m);
+}
+
+.status-icon {
+  inline-size: 3rem;
+  block-size: 3rem;
+  color: var(--tui-text-tertiary);
+}

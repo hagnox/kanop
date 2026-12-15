@@ -1,0 +1,62 @@
+<div tuiForm="m" data-testid="kn-doc-conflict-dialog">
+  <p class="content" data-testid="kn-doc-conflict-content">
+    {{
+      (data.actor ? 'docs.page.conflictBy' : 'docs.page.conflict')
+        | transloco: { user: data.actor, version: data.currentVersion }
+    }}
+  </p>
+  <ul class="choices" data-testid="kn-doc-conflict-choices">
+    <li>
+      {{
+        (data.insert ? 'docs.page.conflictInsertCopyHint' : 'docs.page.conflictCopyHint')
+          | transloco
+      }}
+    </li>
+    <li>
+      {{
+        (data.insert ? 'docs.page.conflictInsertReloadHint' : 'docs.page.conflictReloadHint')
+          | transloco
+      }}
+    </li>
+    <li>
+      {{
+        (data.insert
+          ? 'docs.page.conflictInsertHint'
+          : data.section
+            ? 'docs.page.conflictSectionOverwriteHint'
+            : 'docs.page.conflictOverwriteHint'
+        ) | transloco
+      }}
+    </li>
+  </ul>
+  <footer class="footer">
+    <button
+      tuiAutoFocus
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-doc-conflict-copy"
+      (click)="context.completeWith('copy')"
+    >
+      {{ 'docs.page.conflictCopy' | transloco }}
+    </button>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-doc-conflict-reload"
+      (click)="context.completeWith('reload')"
+    >
+      {{ 'docs.page.conflictReload' | transloco }}
+    </button>
+    <button
+      tuiButton
+      [appearance]="data.insert ? 'primary' : 'primary-destructive'"
+      type="button"
+      data-testid="kn-doc-conflict-overwrite"
+      (click)="context.completeWith('overwrite')"
+    >
+      {{ (data.insert ? 'docs.page.conflictInsert' : 'docs.page.conflictOverwrite') | transloco }}
+    </button>
+  </footer>
+</div>

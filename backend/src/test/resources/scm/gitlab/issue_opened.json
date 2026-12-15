@@ -1,0 +1,31 @@
+{
+  "object_kind": "issue",
+  "event_type": "issue",
+  "user": {"id": 91, "name": "Rita Reporter", "username": "rita", "avatar_url": null, "email": "[REDACTED]"},
+  "project": {
+    "id": 7,
+    "name": "frontend",
+    "web_url": "https://forge.example.test/kanop-group/frontend",
+    "path_with_namespace": "kanop-group/frontend",
+    "default_branch": "main"
+  },
+  "object_attributes": {
+    "author_id": 91,
+    "closed_at": null,
+    "confidential": false,
+    "created_at": "2030-01-05 10:00:00 UTC",
+    "description": "The export button does nothing.",
+    "id": 3001,
+    "iid": 7,
+    "project_id": 7,
+    "state": "opened",
+    "title": "Export button does nothing",
+    "updated_at": "2030-01-05 10:00:00 UTC",
+    "url": "https://forge.example.test/kanop-group/frontend/-/issues/7",
+    "action": "open",
+    "labels": [{"id": 11, "title": "feature", "color": "#428BCA", "project_id": 7, "type": "ProjectLabel"}]
+  },
+  "labels": [{"id": 11, "title": "feature", "color": "#428BCA", "project_id": 7, "type": "ProjectLabel"}],
+  "changes": {},
+  "repository": {"name": "frontend", "url": "git@forge.example.test:kanop-group/frontend.git"}
+}

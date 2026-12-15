@@ -1,0 +1,42 @@
+@if (features().length > 0) {
+  <p class="order" [attr.data-testid]="testid() + '-order'">
+    {{ 'reports.parkingLot.order' | transloco }}
+  </p>
+  <ul
+    class="features"
+    [attr.aria-label]="'reports.parkingLot.label' | transloco"
+    [attr.data-testid]="testid()"
+  >
+    @for (feature of features(); track feature.featureId; let i = $index) {
+      <li class="feature" [attr.data-testid]="testid() + '-feature-' + i">
+        <span class="name">
+          <span class="swatch" aria-hidden="true" [style.background]="feature.color"></span>
+          <span class="name-text" tuiHintOverflow>{{ feature.name }}</span>
+        </span>
+        <progress
+          tuiProgressBar
+          size="m"
+          max="100"
+          class="bar"
+          [value]="feature.percent"
+          [color]="feature.color"
+          [attr.aria-label]="feature.name"
+          [attr.data-testid]="testid() + '-bar-' + i"
+        ></progress>
+        <span class="percent" [attr.data-testid]="testid() + '-percent-' + i">{{
+          'reports.parkingLot.percent' | transloco: { value: (feature.percent | localizedNumber) }
+        }}</span>
+        <span class="count">{{
+          'reports.parkingLot.stories'
+            | pluralKey: feature.stories
+            | transloco: { done: feature.doneStories, total: feature.stories }
+        }}</span>
+      </li>
+    }
+  </ul>
+} @else {
+  <tui-block-status size="m" role="status" [attr.data-testid]="testid() + '-empty'">
+    <tui-icon icon="@tui.puzzle" tuiSlot="top" class="status-icon" />
+    {{ emptyKey() | transloco }}
+  </tui-block-status>
+}

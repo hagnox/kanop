@@ -1,0 +1,449 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-only
+import { Icon } from '@astrojs/starlight/components';
+import Sparkle from './Sparkle.astro';
+import { withBase } from './base';
+
+const { locale, entry } = Astro.locals.starlightRoute;
+const { title = entry.data.title, tagline, actions = [] } = entry.data.hero ?? {};
+const lang = locale === 'fr' ? 'fr' : 'en';
+
+const copy = {
+	en: {
+		badge: 'New: project portfolios',
+		badgeHref: '/en/user-guide/portfolios/',
+		columns: ['To do', 'In progress', 'Done'],
+		cards: ['Rank the release backlog', 'Import issues from GitLab', 'Sign in with Keycloak', 'Plan sprint 38'],
+		assistant: 'Assistant',
+		suggestions: [
+			'Sprint 37 is 82% done, 2 stories at risk.',
+			'3 stories have no acceptance test yet.',
+			'Kenji holds 14 hours of tasks, Leila 4.',
+			'The release ends in 9 days, velocity is 21 points.',
+		],
+		alt: 'A Kanop board where cards move from To do to Done, and the assistant summing up the sprint.',
+	},
+	fr: {
+		badge: 'Nouveau : les portefeuilles de projets',
+		badgeHref: '/fr/user-guide/portfolios/',
+		columns: ['À faire', 'En cours', 'Terminé'],
+		cards: ['Classer le backlog de la release', 'Importer les tickets GitLab', 'Connexion avec Keycloak', 'Planifier le sprint 38'],
+		assistant: 'Assistant',
+		suggestions: [
+			'Le sprint 37 est terminé à 82 %, 2 stories à risque.',
+			"3 stories n'ont pas encore de test d'acceptation.",
+			'Kenji a 14 heures de tâches, Leila 4.',
+			'La release se termine dans 9 jours, vélocité de 21 points.',
+		],
+		alt: "Un tableau Kanop dont les cartes passent de À faire à Terminé, et l'assistant qui résume le sprint.",
+	},
+}[lang];
+
+// Starlight's skip link and table of contents point at this id; the package does not export its constant.
+const PAGE_TITLE_ID = '_top';
+const [primary, ...others] = actions;
+---
+
+<div class="kn-hero">
+	<div class="kn-hero-copy">
+		<a class="kn-badge kn-rise" href={withBase(copy.badgeHref)}>{copy.badge}</a>
+		<h1 id={PAGE_TITLE_ID} data-page-title class="kn-rise" set:html={title} />
+		{tagline && <p class="kn-tagline kn-rise" set:html={tagline} />}
+		<div class="kn-actions kn-rise">
+			{
+				primary && (
+					<a class="kn-button kn-button-primary" href={withBase(primary.link)}>
+						{primary.text}
+						<Icon name="right-arrow" size="1.25rem" class="kn-arrow" />
+					</a>
+				)
+			}
+			{
+				others.map((action) => (
+					<a class="kn-button kn-button-outline" href={withBase(action.link)}>
+						{action.text}
+					</a>
+				))
+			}
+		</div>
+	</div>
+
+	<div class="kn-hero-visual kn-rise">
+		<p class="sr-only">{copy.alt}</p>
+		<div class="kn-board" aria-hidden="true" data-kn-board>
+			{
+				copy.columns.map((column, index) => (
+					<div class="kn-column">
+						<span class="kn-column-title">{column}</span>
+						<div class="kn-column-cards" data-kn-column={index}>
+							{copy.cards
+								.filter((_, card) => (index === 0 ? card < 2 : index === 1 ? card === 2 : card === 3))
+								.map((card) => (
+									<div class="kn-card">
+										<span>{card}</span>
+									</div>
+								))}
+						</div>
+					</div>
+				))
+			}
+		</div>
+		<div class="kn-assistant" aria-hidden="true">
+			<Sparkle class="kn-sparkle" />
+			<span class="kn-assistant-name">{copy.assistant}</span>
+			<span class="kn-assistant-text" data-kn-typing data-suggestions={JSON.stringify(copy.suggestions)}
+				>{copy.suggestions[0]}</span
+			><span class="kn-caret"></span>
+		</div>
+	</div>
+</div>
+
+<script>
+	const MOVE_EVERY_MS = 2800;
+	const SUGGEST_EVERY_MS = 4000;
+	const TYPE_STEP_MS = 32;
+	const FADE_MS = 220;
+
+	function animateBoard(board: HTMLElement) {
+		const columns = [...board.querySelectorAll<HTMLElement>('[data-kn-column]')];
+		const [todo, doing, done] = columns;
+		if (!todo || !doing || !done) return;
+
+		const move = (card: Element, target: HTMLElement) => {
+			card.classList.add('kn-leaving');
+			setTimeout(() => {
+				card.classList.remove('kn-leaving');
+				card.classList.add('kn-entering');
+				target.append(card);
+				requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove('kn-entering')));
+			}, FADE_MS);
+		};
+
+		setInterval(() => {
+			if (document.hidden) return;
+			const first = (column: HTMLElement) => column.firstElementChild;
+			// The oldest done card goes back to To do, so the board cycles and no column holds more than three cards.
+			if (done.childElementCount >= 3) {
+				move(first(done)!, todo);
+			} else if (doing.childElementCount >= 2 || todo.childElementCount === 0) {
+				move(first(doing)!, done);
+			} else {
+				move(first(todo)!, doing);
+			}
+		}, MOVE_EVERY_MS);
+	}
+
+	function animateAssistant(line: HTMLElement) {
+		const suggestions: string[] = JSON.parse(line.dataset.suggestions ?? '[]');
+		if (suggestions.length === 0) return;
+		let index = 0;
+
+		const type = (text: string) => {
+			let length = 0;
+			line.textContent = '';
+			const timer = setInterval(() => {
+				length += 1;
+				line.textContent = text.slice(0, length);
+				if (length >= text.length) clearInterval(timer);
+			}, TYPE_STEP_MS);
+		};
+
+		type(suggestions[0]);
+		setInterval(() => {
+			if (document.hidden) return;
+			index = (index + 1) % suggestions.length;
+			type(suggestions[index]);
+		}, SUGGEST_EVERY_MS);
+	}
+
+	if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		document.querySelectorAll<HTMLElement>('[data-kn-board]').forEach(animateBoard);
+		document.querySelectorAll<HTMLElement>('[data-kn-typing]').forEach(animateAssistant);
+	}
+</script>
+
+<style>
+	.kn-hero {
+		display: grid;
+		grid-template-columns: 100%;
+		gap: 2.5rem;
+		align-items: center;
+		padding-block: 1.5rem 2.5rem;
+	}
+
+	.kn-hero-copy {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 1.25rem;
+	}
+
+	.kn-badge {
+		padding: 0.25rem 0.75rem;
+		border: 1px solid var(--kn-aside-border);
+		border-radius: 999px;
+		background: var(--sl-color-accent-low);
+		color: var(--kn-accent-soft-text);
+		font-size: var(--sl-text-xs);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.kn-badge:hover {
+		border-color: var(--sl-color-accent);
+	}
+
+	h1 {
+		margin: 0;
+		font-size: clamp(var(--sl-text-3xl), calc(0.5rem + 4vw), var(--sl-text-5xl));
+		line-height: 1.12;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		color: var(--sl-color-white);
+	}
+
+	h1 :global(.kn-accent) {
+		color: var(--sl-color-text-accent);
+	}
+
+	.kn-tagline {
+		margin: 0;
+		max-width: 38rem;
+		font-size: var(--sl-text-lg);
+		color: var(--sl-color-gray-2);
+	}
+
+	.kn-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.kn-button {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.6875rem 1.375rem;
+		border: 1px solid transparent;
+		border-radius: 999px;
+		font-weight: 600;
+		text-decoration: none;
+		transition:
+			background-color 0.15s,
+			border-color 0.15s;
+	}
+
+	.kn-button-primary {
+		background: var(--sl-color-text-accent);
+		color: var(--sl-color-black);
+	}
+
+	.kn-button-primary:hover {
+		background: var(--sl-color-accent-high);
+		color: var(--sl-color-black);
+	}
+
+	.kn-button :global(.kn-arrow) {
+		transition: transform 0.2s ease;
+	}
+
+	.kn-button-primary:hover :global(.kn-arrow) {
+		transform: translateX(3px);
+	}
+
+	.kn-button-outline {
+		border-color: var(--sl-color-gray-5);
+		color: var(--sl-color-white);
+	}
+
+	.kn-button-outline:hover {
+		border-color: var(--sl-color-accent);
+		color: var(--sl-color-white);
+	}
+
+	.kn-hero-visual {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		min-width: 0;
+	}
+
+	.kn-board {
+		--kn-card-height: calc(2 * 1.35 * var(--sl-text-xs) + 1rem + 2px);
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.625rem;
+		padding: 0.875rem;
+		border: 1px solid var(--kn-card-border);
+		border-radius: 0.875rem;
+		background: var(--sl-color-bg-sidebar);
+		box-shadow: 0 24px 48px -24px rgb(11 14 26 / 0.45);
+	}
+
+	.kn-column {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		min-width: 0;
+	}
+
+	.kn-column-title {
+		font-size: var(--sl-text-2xs);
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--sl-color-gray-3);
+	}
+
+	/* Room for every card in one column, so moving cards never changes the height of the page. */
+	.kn-column-cards {
+		display: flex;
+		flex-direction: column;
+		gap: 0.4375rem;
+		height: calc(3 * var(--kn-card-height) + 2 * 0.4375rem + 0.75rem);
+		padding: 0.375rem;
+		border-radius: 0.5rem;
+		background: var(--sl-color-black);
+	}
+
+	.kn-card {
+		position: relative;
+		padding: 0.5rem 0.5rem 0.5rem 0.8125rem;
+		border: 1px solid var(--kn-card-border);
+		border-radius: 0.4375rem;
+		background: var(--kn-surface);
+		color: var(--sl-color-gray-1);
+		display: flex;
+		align-items: center;
+		flex-shrink: 0;
+		height: var(--kn-card-height);
+		font-size: var(--sl-text-xs);
+		line-height: 1.35;
+		transition:
+			opacity 0.22s ease,
+			transform 0.22s ease;
+	}
+
+	.kn-card > span {
+		overflow: hidden;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+	}
+
+	.kn-card::before {
+		content: '';
+		position: absolute;
+		inset-block: 0.5rem;
+		inset-inline-start: 0.3125rem;
+		width: 3px;
+		border-radius: 3px;
+		background: var(--sl-color-accent);
+	}
+
+	.kn-card:global(.kn-leaving) {
+		opacity: 0;
+		transform: translateX(8px);
+	}
+
+	.kn-card:global(.kn-entering) {
+		opacity: 0;
+		transform: translateX(-8px);
+		transition: none;
+	}
+
+	.kn-assistant {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 2.75rem;
+		padding: 0.625rem 0.875rem;
+		border: 1px solid var(--kn-aside-border);
+		border-radius: 0.75rem;
+		background: var(--kn-aside-bg);
+		color: var(--kn-aside-text);
+		font-size: var(--sl-text-sm);
+	}
+
+	.kn-sparkle {
+		flex-shrink: 0;
+		color: var(--sl-color-text-accent);
+	}
+
+	.kn-assistant-name {
+		flex-shrink: 0;
+		font-weight: 600;
+		color: var(--kn-accent-soft-text);
+	}
+
+	.kn-assistant-text {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		min-width: 0;
+	}
+
+	.kn-caret {
+		flex-shrink: 0;
+		width: 2px;
+		height: 1.1em;
+		background: currentColor;
+		animation: kn-blink 1s steps(1) infinite;
+	}
+
+	.kn-rise {
+		animation: kn-rise 0.6s ease both;
+	}
+
+	.kn-hero-copy > .kn-rise:nth-child(2) {
+		animation-delay: 0.1s;
+	}
+	.kn-hero-copy > .kn-rise:nth-child(3) {
+		animation-delay: 0.2s;
+	}
+	.kn-hero-copy > .kn-rise:nth-child(4) {
+		animation-delay: 0.3s;
+	}
+	.kn-hero-visual.kn-rise {
+		animation-delay: 0.4s;
+	}
+
+	@keyframes kn-rise {
+		from {
+			opacity: 0;
+			transform: translateY(12px);
+		}
+	}
+
+	@keyframes kn-blink {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	@media (min-width: 50rem) {
+		.kn-hero {
+			grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+			gap: 3rem;
+			padding-block: clamp(2.5rem, calc(1rem + 8vmin), 6rem);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.kn-rise {
+			animation: none;
+		}
+		.kn-caret {
+			display: none;
+		}
+		.kn-card {
+			transition: none;
+		}
+		.kn-button :global(.kn-arrow),
+		.kn-button-primary:hover :global(.kn-arrow) {
+			transition: none;
+			transform: none;
+		}
+	}
+</style>

@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The full-screen Taiga dialog centres a 45rem column: the editor takes the whole window.
+tui-dialog[data-appearance~='fullscreen'][data-appearance~='kn-drawio'][data-size] {
+  --tui-width: 100vw;
+  --tui-padding-inline: 0;
+
+  padding: 0;
+}
+
+tui-dialog[data-appearance~='kn-drawio']::before {
+  display: none;
+}
+
+.kn-drawio-dialog {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-block-size: 0;
+  block-size: 100%;
+}
+
+.kn-drawio-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  border-block-end: 1px solid var(--tui-border-normal);
+}
+
+.kn-drawio-title {
+  margin: 0;
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  font: var(--tui-typography-heading-h6);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kn-drawio-status {
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}
+
+.kn-drawio-dialog > [tuiNotification] {
+  margin: 0.5rem 1rem 0;
+}
+
+.kn-drawio-loader {
+  flex: 1;
+}
+
+.kn-drawio-frame {
+  flex: 1;
+  inline-size: 100%;
+  min-block-size: 0;
+  border: 0;
+}

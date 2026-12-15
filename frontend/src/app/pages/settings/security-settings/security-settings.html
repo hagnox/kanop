@@ -1,0 +1,20 @@
+<section class="security" data-testid="kn-security-settings-page">
+  <kn-page-header
+    testId="kn-security-settings-title"
+    [heading]="heading | transloco"
+    [subtitle]="'settings.security.intro' | transloco"
+    [crumbs]="crumbs"
+  />
+
+  @if (user(); as user) {
+    @if (user.passwordSet) {
+      <kn-profile-password />
+    } @else {
+      <p class="note" data-testid="kn-profile-info-no-password">
+        {{ 'profile.password.none' | transloco }}
+      </p>
+    }
+  }
+
+  <kn-linked-accounts />
+</section>

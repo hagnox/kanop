@@ -1,0 +1,171 @@
+@let current = connection();
+<form
+  tuiForm="m"
+  novalidate
+  autocomplete="off"
+  data-testid="kn-scm-connection-form"
+  [formGroup]="form"
+  (ngSubmit)="save()"
+>
+  @if (current?.secretsCleared) {
+    <div
+      tuiNotification
+      size="m"
+      appearance="warning"
+      role="alert"
+      data-testid="kn-scm-form-reenter"
+    >
+      {{ 'scm.form.reenterSecrets' | transloco }}
+    </div>
+  }
+
+  <tui-textfield tuiChevron [stringify]="typeLabel()" [tuiTextfieldCleaner]="false">
+    <label tuiLabel>{{ 'scm.form.type' | transloco }}</label>
+    <input
+      tuiSelect
+      formControlName="type"
+      data-testid="kn-scm-form-type-select"
+      [readOnly]="!isNew()"
+      (input)="fieldChanged('type')"
+    />
+    <tui-data-list-wrapper *tuiDropdown [items]="types" />
+  </tui-textfield>
+  <tui-error [error]="typeError()" data-testid="kn-scm-form-type-error" />
+
+  <tui-textfield [invalid]="!!nameError()">
+    <label tuiLabel
+      >{{ 'scm.form.name' | transloco
+      }}<span class="kn-required" aria-hidden="true"> *</span></label
+    >
+    <input
+      tuiInput
+      autocomplete="off"
+      formControlName="name"
+      required
+      [attr.maxlength]="limits.name"
+      data-testid="kn-scm-form-name-input"
+      (input)="fieldChanged('name')"
+    />
+  </tui-textfield>
+  <tui-error [error]="nameError()" data-testid="kn-scm-form-name-error" />
+
+  <tui-textfield [invalid]="!!baseUrlError()">
+    <label tuiLabel
+      >{{ 'scm.form.baseUrl' | transloco }}
+      @if (selfHosted()) {
+        <span class="kn-required" aria-hidden="true"> *</span>
+      }
+    </label>
+    <input
+      tuiInput
+      type="url"
+      autocomplete="off"
+      formControlName="baseUrl"
+      [required]="selfHosted()"
+      [placeholder]="publicUrl() ?? ('scm.form.baseUrlPlaceholderSelfHosted' | transloco)"
+      [attr.maxlength]="limits.baseUrl"
+      data-testid="kn-scm-form-base-url-input"
+      (input)="fieldChanged('baseUrl')"
+    />
+  </tui-textfield>
+  <tui-error [error]="baseUrlError()" data-testid="kn-scm-form-base-url-error" />
+  <p class="kn-section-hint" data-testid="kn-scm-form-base-url-hint">
+    @if (selfHosted()) {
+      {{ 'scm.form.baseUrlHintSelfHosted' | transloco }}
+    } @else {
+      {{ 'scm.form.baseUrlHint' | transloco: { url: publicUrl() } }}
+    }
+  </p>
+  @if (secretsAtRisk()) {
+    <div tuiNotification size="s" appearance="warning" data-testid="kn-scm-form-address-warning">
+      {{ 'scm.form.addressChangeWarning' | transloco }}
+    </div>
+  }
+
+  <tui-textfield [invalid]="!!credentialError()">
+    <label tuiLabel>{{ 'scm.form.apiCredential' | transloco }}</label>
+    <input
+      tuiInput
+      type="password"
+      autocomplete="off"
+      formControlName="apiCredential"
+      [readOnly]="removing()"
+      [placeholder]="current?.hasApiCredential ? ('scm.form.keepPlaceholder' | transloco) : ''"
+      [attr.maxlength]="limits.credential"
+      data-testid="kn-scm-form-credential-input"
+    />
+    <tui-icon tuiPassword />
+  </tui-textfield>
+  <tui-error [error]="credentialError()" data-testid="kn-scm-form-credential-error" />
+  <p class="kn-section-hint" data-testid="kn-scm-form-credential-status">
+    @if (current === null) {
+      {{ 'scm.form.credentialHintNew' | transloco }}
+    } @else if (current.hasApiCredential) {
+      {{ 'scm.form.credentialSet' | transloco }}
+    } @else {
+      {{ 'scm.form.credentialNotSet' | transloco }}
+    }
+  </p>
+  @if (current?.hasApiCredential) {
+    <label tuiLabel>
+      <input
+        tuiSwitch
+        type="checkbox"
+        formControlName="removeCredential"
+        data-testid="kn-scm-form-credential-remove"
+      />
+      {{ 'scm.form.credentialRemove' | transloco }}
+    </label>
+  }
+
+  <tui-textfield [invalid]="!!secretError()">
+    <label tuiLabel
+      >{{ 'scm.form.webhookSecret' | transloco }}
+      @if (isNew()) {
+        <span class="kn-required" aria-hidden="true"> *</span>
+      }
+    </label>
+    <input
+      tuiInput
+      type="password"
+      autocomplete="off"
+      formControlName="webhookSecret"
+      [required]="isNew()"
+      [placeholder]="!isNew() ? ('scm.form.keepPlaceholder' | transloco) : ''"
+      [attr.maxlength]="limits.webhookSecretMax"
+      data-testid="kn-scm-form-secret-input"
+      (input)="fieldChanged('webhookSecret')"
+    />
+    <tui-icon tuiPassword />
+  </tui-textfield>
+  <tui-error [error]="secretError()" data-testid="kn-scm-form-secret-error" />
+  <p class="kn-section-hint" data-testid="kn-scm-form-secret-status">
+    @if (current === null) {
+      {{ 'scm.form.secretHintNew' | transloco: { min: limits.webhookSecretMin } }}
+    } @else {
+      {{ (current.hasWebhookSecret ? 'scm.form.secretSet' : 'scm.form.secretNotSet') | transloco }}
+    }
+  </p>
+
+  <footer class="footer">
+    <button
+      tuiButton
+      size="m"
+      appearance="secondary"
+      type="button"
+      data-testid="kn-scm-form-cancel-button"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      size="m"
+      type="submit"
+      data-testid="kn-scm-form-save-button"
+      [loading]="saving()"
+    >
+      {{ 'common.save' | transloco }}
+    </button>
+  </footer>
+</form>

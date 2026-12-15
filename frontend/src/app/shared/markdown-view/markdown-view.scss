@@ -1,0 +1,385 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+// A host whose text fills a page column on ultrawide screens (no character cap) adds this class:
+// more space between lines helps the eye find the start of the next one.
+@media (min-width: 160rem) {
+  :host(.kn-md_page) .kn-md {
+    line-height: 1.8;
+  }
+}
+
+// The rendered HTML comes from [innerHTML]: emulated encapsulation does not reach it.
+.kn-md ::ng-deep {
+  font: var(--tui-typography-body-m);
+  color: var(--tui-text-primary);
+  overflow-wrap: anywhere;
+
+  > :first-child {
+    margin-block-start: 0;
+  }
+
+  > :last-child {
+    margin-block-end: 0;
+  }
+
+  // Write mode only (the buttons are mounted there), so always in view: no hover to find them.
+  // The negative block margin keeps the 32 px target from making the heading taller.
+  .kn-md-section-edit {
+    margin-block: -0.5rem;
+    margin-inline-start: 0.5rem;
+  }
+
+  // Wrapped in both modes with no box of its own: margins collapse through it, so switching modes
+  // moves no text. Write mode only draws the outline (below), outside the box.
+  .kn-md-section-block {
+    border-radius: var(--tui-radius-s);
+    outline: 1px solid transparent;
+    outline-offset: 0.75rem;
+    transition: outline-color var(--tui-duration, 0.15s) ease-in-out;
+  }
+
+  > .kn-md-section-block:first-child > :first-child,
+  .kn-md-intro-edit + * {
+    margin-block-start: 0;
+  }
+
+  // In both modes: its own block keeps the floating button inside the intro, and its last margin is
+  // dropped so that the next heading sets the gap, as before the intro was wrapped.
+  .kn-md-intro-block {
+    display: flow-root;
+
+    > :last-child {
+      margin-block-end: 0;
+    }
+  }
+
+  // One line high, the button centred on it and overflowing: a one-line intro keeps its height in
+  // write mode. At the start of the line, near the text it edits as a section's button is near its
+  // heading; at the end of the line it sat across the column from a short intro.
+  .kn-md-intro-edit {
+    float: inline-start;
+    block-size: 1lh;
+    align-items: center;
+    margin-inline-end: 0.5rem;
+  }
+
+  > .kn-md-section-block:last-child > :last-child,
+  > .kn-md-section-block:last-child .kn-md-section-block:last-child > :last-child {
+    margin-block-end: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kn-md-section-block {
+      transition: none;
+    }
+  }
+
+  // Write mode: the diagram's button sits in a bar above it. On the diagram's corner it hid a box of
+  // any diagram as wide as the text; the text below the diagram moves down by the bar instead.
+  // The frame takes the diagram's bottom margin: a flex item's margin would not collapse with the
+  // next heading's, and the text below would move by more than the bar.
+  // As wide as its diagram, so that the button ends at the diagram's edge, not the column's.
+  .kn-md-diagram-frame {
+    display: flex;
+    flex-direction: column;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    margin-block-end: 1em;
+
+    > :last-child,
+    &:last-child {
+      margin-block-end: 0;
+    }
+  }
+
+  .kn-md-diagram-edit {
+    align-self: flex-end;
+    margin-block-end: 0.25rem;
+  }
+
+  // Write mode: first in the section that comes next, out of the flow, so no text moves. It sits in
+  // the gap above that section's heading (31 px at least: the heading's top margin), on an opaque
+  // ground over the section outlines that cross the gap.
+  .kn-md-section-add {
+    position: absolute;
+    inset-block-end: calc(100% + 0.25rem);
+    inset-inline-end: 0;
+    z-index: 1;
+    border-radius: var(--tui-radius-s);
+    background: var(--tui-background-base);
+    opacity: 0;
+    transition: opacity var(--tui-duration, 0.15s) ease-in-out;
+    animation: none;
+  }
+
+  .kn-md-section-block:has(> .kn-md-section-add) {
+    position: relative;
+  }
+
+  // Shown with the section it follows (the sub-section's pointer or focus counts too) and while
+  // reached; always on a screen without hover.
+  .kn-md-section-block:is(:hover, :focus-within) + .kn-md-section-block > .kn-md-section-add,
+  .kn-md-section-add:is(:hover, :focus-within) {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .kn-md-section-add {
+      opacity: 1;
+    }
+  }
+
+  // Waiting for an open editor: shown only when reached, so that it does not sit by the editor.
+  .kn-md-section-block > .kn-md-section-add:has([aria-disabled='true']):not(:hover, :focus-within) {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kn-md-section-add {
+      transition: none;
+    }
+  }
+
+  .kn-md-drawing-edit {
+    margin-inline-start: 0.25rem;
+    vertical-align: top;
+  }
+
+  // A heading reached from the page outline takes the focus: the app's ring, not the browser's.
+  :is(h1, h2, h3, h4, h5, h6):focus {
+    outline: none;
+  }
+
+  :is(h1, h2, h3, h4, h5, h6):focus-visible {
+    outline: 2px solid var(--tui-border-focus);
+    outline-offset: 2px;
+    border-radius: var(--tui-radius-xs);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 1.5em 0 0.5em;
+    scroll-margin-block-start: 1rem;
+  }
+
+  h1 {
+    font: var(--tui-typography-heading-h4);
+  }
+
+  h2 {
+    font: var(--tui-typography-heading-h5);
+  }
+
+  h3 {
+    font: var(--tui-typography-heading-h6);
+  }
+
+  h4,
+  h5,
+  h6 {
+    font: var(--tui-typography-body-m-bold);
+  }
+
+  p,
+  ul,
+  ol,
+  blockquote,
+  pre,
+  table,
+  figure {
+    margin: 0 0 1em;
+  }
+
+  ul,
+  ol {
+    padding-inline-start: 1.5em;
+  }
+
+  li + li {
+    margin-block-start: 0.25em;
+  }
+
+  a {
+    color: var(--tui-text-action);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  a:hover {
+    color: var(--tui-text-action-hover);
+  }
+
+  blockquote {
+    padding-inline-start: 1em;
+    border-inline-start: 0.25rem solid var(--tui-border-normal);
+    color: var(--tui-text-secondary);
+  }
+
+  code {
+    font: var(--tui-typography-code-s);
+    padding: 0.1em 0.3em;
+    border-radius: var(--tui-radius-xs);
+    background: var(--tui-background-neutral-1);
+  }
+
+  pre {
+    padding: 0.75rem 1rem;
+    border-radius: var(--tui-radius-m);
+    background: var(--tui-background-neutral-1);
+    overflow-x: auto;
+
+    code {
+      padding: 0;
+      background: none;
+      white-space: pre;
+    }
+  }
+
+  .kn-md-table {
+    margin: 0 0 1em;
+  }
+
+  table {
+    margin: 0;
+    border-collapse: collapse;
+    font: var(--tui-typography-body-s);
+  }
+
+  // The table scrolls sideways rather than squeezing its columns down to one word each; a cell
+  // breaks a word only when it is longer than the line.
+  th,
+  td {
+    min-inline-size: 8em;
+    overflow-wrap: break-word;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--tui-border-normal);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  th {
+    font: var(--tui-typography-body-s-bold);
+    background: var(--tui-background-neutral-1);
+  }
+
+  .kn-md-align-center {
+    text-align: center;
+  }
+
+  .kn-md-align-right {
+    text-align: end;
+  }
+
+  hr {
+    margin: 1.5em 0;
+    border: none;
+    border-block-start: 1px solid var(--tui-border-normal);
+  }
+
+  img {
+    max-inline-size: 100%;
+    height: auto;
+  }
+
+  // draw.io exports a transparent background and draws in black by default: on the dark theme the
+  // strokes would vanish. The diagram gets the white page it was drawn on.
+  .kn-md-drawing {
+    padding: 0.5rem;
+    border-radius: var(--tui-radius-s);
+    background: #fff;
+  }
+
+  // Keeps the place of an image that is not shown, so the text around it reads the same.
+  .kn-md-image-missing {
+    display: inline-block;
+    max-inline-size: 100%;
+    padding: 0.25rem 0.5rem;
+    border: 1px dashed var(--tui-border-hover);
+    border-radius: var(--tui-radius-s);
+    color: var(--tui-text-secondary);
+    font: var(--tui-typography-body-s);
+  }
+
+  pre:focus-visible {
+    outline: 2px solid var(--tui-border-focus);
+    outline-offset: 2px;
+  }
+
+  // Scaling a wide diagram down to the text width makes its labels unreadable: it keeps its
+  // own size and scrolls instead, and so does a wide table. The edge where more of it is hidden
+  // fades out. A shadow drawn as the background was covered by the diagram's own boxes whenever
+  // one crossed the edge.
+  .kn-md-diagram,
+  .kn-md-table {
+    --kn-md-fade-start: 0rem;
+    --kn-md-fade-end: 0rem;
+
+    max-inline-size: 100%;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--kn-md-fade-start),
+      #000 calc(100% - var(--kn-md-fade-end)),
+      transparent
+    );
+
+    &.kn-md-wide_hidden-start {
+      --kn-md-fade-start: 4rem;
+    }
+
+    &.kn-md-wide_hidden-end {
+      --kn-md-fade-end: 4rem;
+    }
+
+    // The mask would also fade the sides of the focus outline: focused, the block shows whole.
+    &:focus-visible {
+      outline: 2px solid var(--tui-border-focus);
+      outline-offset: 2px;
+      mask-image: none;
+    }
+  }
+
+  .kn-md-diagram img {
+    display: block;
+    max-inline-size: none;
+  }
+}
+
+// The innermost section under the pointer or holding the focus, not the ones around it. An add
+// button belongs to the section before it, though it sits in the next one.
+.kn-md_write ::ng-deep {
+  .kn-md-section-block:is(:hover, :focus-within):not(
+      :has(.kn-md-section-block:is(:hover, :focus-within))
+    ):not(:has(> .kn-md-section-add:is(:hover, :focus-within))):not(
+      .kn-md-section-block_open,
+      :has(.kn-md-part:is(:hover, :focus-within))
+    ),
+  .kn-md-section-block:has(+ .kn-md-section-block > .kn-md-section-add:is(:hover, :focus-within)) {
+    outline-color: var(--tui-border-focus);
+  }
+}
+
+.kn-md-add-end {
+  margin-block-start: 1.5rem;
+}
+
+// An editor stands in place of the section's content: the heading and the text are hidden, the
+// add button of the section before stays. The editor's card is the only frame: no outline around it.
+.kn-md ::ng-deep .kn-md-section-block_open > :not(.kn-md-part, .kn-md-section-add) {
+  display: none;
+}
+
+:host ::ng-deep .kn-md-part {
+  display: block;
+  margin-block: 1.5rem;
+}

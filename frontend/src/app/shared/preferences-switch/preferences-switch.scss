@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+:host(.floating) {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+}

@@ -1,0 +1,22 @@
+@if (expandable) {
+  @let open = item.expanded();
+  @let label =
+    (open ? 'docs.tree.hideSubPages' : 'docs.tree.showSubPages')
+      | transloco: { title: page()?.title ?? '' };
+  <button
+    tuiIconButton
+    appearance="flat"
+    size="xs"
+    type="button"
+    class="chevron"
+    [class.chevron_open]="open"
+    [iconStart]="icons.more"
+    [attr.aria-expanded]="open"
+    [attr.aria-label]="label"
+    [attr.data-testid]="'kn-doc-tree-toggle-' + page()?.uid"
+    (click)="toggle()"
+  >
+    {{ label }}
+  </button>
+}
+<ng-container [ngTemplateOutlet]="context.template" />

@@ -1,0 +1,29 @@
+name: kanop
+
+services:
+  postgres:
+    # PostgreSQL 18.7, multi-platform index pinned on 2026-11-16: change the tag and the digest together.
+    image: postgres:18-alpine@sha256:b6972e1115a4ff8eba5d7f7d19184926d1e16d7d1136ae1e1a7ebf286da0f015
+    environment:
+      POSTGRES_DB: kanop
+      POSTGRES_USER: ${KANOP_DB_USER:-kanop}
+      POSTGRES_PASSWORD: ${KANOP_DB_PASSWORD:?set KANOP_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d kanop"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:v1.33.0
+    profiles: ["mail"]
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+
+volumes:
+  postgres:

@@ -1,0 +1,146 @@
+<section
+  tuiCardLarge="compact"
+  appearance="outline-grayscale"
+  class="card"
+  aria-labelledby="kn-team-members-title"
+  data-testid="kn-team-members"
+>
+  <header tuiHeader="h6">
+    <h3 tuiTitle id="kn-team-members-title">
+      <span data-testid="kn-team-members-count">{{
+        'teams.members.title' | transloco: { count: team().members.length }
+      }}</span>
+      <span tuiSubtitle data-testid="kn-team-members-help">{{
+        'teams.members.help' | transloco
+      }}</span>
+    </h3>
+  </header>
+
+  @if (access().manage) {
+    <form
+      class="add"
+      data-testid="kn-team-members-add-form"
+      (submit)="$event.preventDefault(); add()"
+    >
+      <kn-user-search
+        class="user"
+        label="teams.members.searchUser"
+        testId="kn-team-members-user-input"
+        [exclude]="memberIds()"
+        [(selected)]="selectedUser"
+      />
+      <tui-textfield
+        tuiChevron
+        tuiDropdownLimitWidth="min"
+        tuiTextfieldSize="m"
+        class="role"
+        [tuiTextfieldCleaner]="false"
+        [stringify]="roleLabel()"
+      >
+        <label tuiLabel>{{ 'teams.members.role' | transloco }}</label>
+        <input
+          tuiSelect
+          data-testid="kn-team-members-new-role-select"
+          [ngModel]="newRole()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="newRole.set($event)"
+        />
+        <tui-data-list-wrapper *tuiDropdown [items]="roles" />
+      </tui-textfield>
+      <button
+        tuiButton
+        size="m"
+        type="submit"
+        data-testid="kn-team-members-add-button"
+        [disabled]="!selectedUser() || busy()"
+      >
+        {{ 'teams.members.add' | transloco }}
+      </button>
+    </form>
+    <p class="hint" data-testid="kn-team-members-search-hint">
+      {{ 'project.members.searchHint' | transloco }}
+    </p>
+  }
+
+  <div class="scroll">
+    <table
+      tuiTable
+      class="kn-stacked-table table"
+      data-testid="kn-team-members-table"
+      [columns]="columns()"
+    >
+      <thead>
+        <tr>
+          <th tuiTh>{{ 'teams.members.user' | transloco }}</th>
+          <th tuiTh class="center role-column">{{ 'roles.SCRUM_MASTER' | transloco }}</th>
+          @if (hasActions()) {
+            <th tuiTh class="actions-column">
+              <span class="kn-visually-hidden">{{ 'teams.members.actions' | transloco }}</span>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody tuiTbody [data]="team().members">
+        @for (member of team().members; track member) {
+          <tr [attr.data-testid]="'kn-team-members-row-' + member.user.username">
+            <td tuiTd>
+              <kn-member-cell
+                testIdPrefix="kn-team-members"
+                [user]="member.user"
+                [owner]="isTeamOwner(team(), member.user.id)"
+                [source]="member.source"
+              />
+            </td>
+            <td tuiTd class="center" [attr.data-label]="'roles.SCRUM_MASTER' | transloco">
+              <input
+                tuiCheckbox
+                type="checkbox"
+                [attr.aria-label]="
+                  'teams.members.scrumMasterOf' | transloco: { name: label(member.user) }
+                "
+                [attr.data-testid]="'kn-team-members-sm-checkbox-' + member.user.username"
+                [disabled]="!canChangeRole(member) || busy()"
+                [ngModel]="member.role === 'SCRUM_MASTER'"
+                (ngModelChange)="toggleScrumMaster(member, $event)"
+              />
+            </td>
+            @if (hasActions()) {
+              <td tuiTd>
+                @if (canRemove(member)) {
+                  <button
+                    tuiButton
+                    appearance="action-destructive"
+                    size="s"
+                    type="button"
+                    [attr.data-testid]="'kn-team-members-remove-button-' + member.user.username"
+                    [disabled]="!!member.source || busy()"
+                    (click)="remove(member)"
+                  >
+                    {{ 'teams.members.remove' | transloco }}
+                  </button>
+                }
+                @if (canLeave(member)) {
+                  <button
+                    tuiButton
+                    appearance="action-destructive"
+                    size="s"
+                    type="button"
+                    data-testid="kn-team-members-leave-button"
+                    [disabled]="!!member.source || busy()"
+                    (click)="leave()"
+                  >
+                    {{ 'teams.members.leave' | transloco }}
+                  </button>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (access().manage) {
+    <kn-invitations scope="team" [targetId]="team().id" [roles]="invitationRoles" />
+  }
+</section>

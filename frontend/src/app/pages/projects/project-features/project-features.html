@@ -1,0 +1,151 @@
+<kn-details-drawer
+  [open]="selectedId() !== null"
+  [focus]="detailFocus()"
+  [knRevealSelected]="selectedId()"
+>
+  <section class="features" data-testid="kn-project-features-page">
+    <kn-page-header
+      testId="kn-project-features-title"
+      [heading]="'project.tabs.features' | transloco"
+      [count]="loading() || failed() ? null : features().length"
+    >
+      @if (canManage()) {
+        <button
+          knPageActions
+          tuiButton
+          size="s"
+          appearance="primary"
+          type="button"
+          iconStart="@tui.plus"
+          data-testid="kn-project-features-create-button"
+          (click)="createFeature()"
+        >
+          {{ 'backlog.features.create' | transloco }}
+        </button>
+      }
+      <kn-page-toolbar data-testid="kn-project-features-bar">
+        @if (!loading() && !failed() && features().length > 0) {
+          <div class="filters" role="group" data-testid="kn-project-features-toolbar">
+            <kn-toolbar-menu
+              testId="kn-project-features-sort"
+              [prefix]="'backlog.features.sort.prefix' | transloco"
+              [options]="sortOptions()"
+              [(value)]="sort"
+            />
+            <button
+              tuiIconButton
+              size="s"
+              appearance="flat"
+              type="button"
+              data-testid="kn-project-features-sort-direction"
+              [iconStart]="reverse() ? '@tui.arrow-down-wide-narrow' : '@tui.arrow-up-narrow-wide'"
+              [attr.aria-label]="
+                (reverse() ? 'backlog.features.sort.descending' : 'backlog.features.sort.ascending')
+                  | transloco
+              "
+              (click)="toggleReverse()"
+            >
+              {{
+                (reverse() ? 'backlog.features.sort.descending' : 'backlog.features.sort.ascending')
+                  | transloco
+              }}
+            </button>
+            <kn-toolbar-menu
+              testId="kn-project-features-filter"
+              [options]="filterOptions()"
+              [(value)]="stateFilter"
+            />
+          </div>
+        }
+        <div class="kn-window-actions">
+          <kn-display-mode-switch
+            testId="kn-project-features-mode"
+            [modes]="modes"
+            [(mode)]="mode"
+          />
+        </div>
+      </kn-page-toolbar>
+    </kn-page-header>
+
+    @if (archived()) {
+      <output
+        tuiNotification
+        appearance="warning"
+        size="s"
+        data-testid="kn-project-features-archived-notice"
+      >
+        {{ 'backlog.archivedNotice' | transloco }}
+      </output>
+    }
+
+    @if (loading()) {
+      <div class="kn-skeleton-list" role="status" data-testid="kn-project-features-loading">
+        <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+        @for (item of placeholders; track item) {
+          <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+        }
+      </div>
+    } @else if (failed()) {
+      <tui-block-status size="m" role="alert" data-testid="kn-project-features-error">
+        <h4>{{ 'common.loadFailed' | transloco }}</h4>
+        {{ 'errors.UNKNOWN' | transloco }}
+        <button
+          tuiButton
+          appearance="secondary"
+          size="s"
+          type="button"
+          data-testid="kn-project-features-retry-button"
+          (click)="retry()"
+        >
+          {{ 'common.retry' | transloco }}
+        </button>
+      </tui-block-status>
+    } @else if (features().length > 0 && shown().length === 0) {
+      <tui-block-status size="m" role="status" data-testid="kn-project-features-no-match">
+        <h4>{{ 'backlog.features.noMatchTitle' | transloco }}</h4>
+        {{ 'backlog.features.noMatch' | transloco }}
+        <button
+          tuiButton
+          appearance="secondary"
+          size="s"
+          type="button"
+          data-testid="kn-project-features-no-match-clear-button"
+          (click)="stateFilter.set('ALL')"
+        >
+          {{ 'backlog.features.showAll' | transloco }}
+        </button>
+      </tui-block-status>
+    } @else {
+      <kn-feature-list
+        [features]="shown()"
+        [canManage]="canRank()"
+        [canCreate]="canManage()"
+        [mode]="listMode()"
+        [selectedId]="selectedId()"
+        (create)="createFeature()"
+        (open)="openFeature($event)"
+        (move)="moveFeature($event)"
+      />
+    }
+  </section>
+
+  <ng-container ngProjectAs="[knDetails]">
+    @if (selectedId(); as id) {
+      @if (projectId(); as projectId) {
+        <kn-feature-detail
+          [projectId]="projectId"
+          [featureId]="id"
+          [hasPrevious]="neighbour(-1) !== null"
+          [hasNext]="neighbour(1) !== null"
+          [(tab)]="detailTab"
+          [(focus)]="detailFocus"
+          (previous)="openNeighbour(-1)"
+          (next)="openNeighbour(1)"
+          (closed)="closeFeature()"
+          (changed)="onChanged($event)"
+          (deleted)="onDeleted()"
+        />
+      }
+    }
+  </ng-container>
+</kn-details-drawer>

@@ -1,0 +1,205 @@
+<section class="docs" data-testid="kn-project-docs-page">
+  <kn-page-header
+    testId="kn-project-docs-title"
+    [heading]="container.heading() ?? ('project.tabs.docs' | transloco)"
+    [crumbs]="container.crumbs()"
+    [count]="store.loading() || store.failed() ? null : store.pages().length"
+  >
+    @if (treeInDrawer()) {
+      <button
+        knPageActions
+        tuiButton
+        size="s"
+        appearance="secondary"
+        type="button"
+        iconStart="@tui.list-tree"
+        data-testid="kn-project-docs-tree-button"
+        [attr.aria-expanded]="drawerOpen()"
+        (click)="drawerOpen.set(true)"
+      >
+        {{ 'docs.tree.pages' | transloco }}
+      </button>
+    }
+    @if (outlineInMenu()) {
+      <button
+        knPageActions
+        tuiButton
+        tuiChevron
+        size="s"
+        appearance="secondary"
+        type="button"
+        iconStart="@tui.table-of-contents"
+        data-testid="kn-project-docs-outline-button"
+        [tuiDropdown]="outlineMenu"
+        [(tuiDropdownOpen)]="outlineOpen"
+      >
+        {{ 'docs.outline.title' | transloco }}
+      </button>
+    }
+    @if (codeLinksActive()) {
+      @let toReview = reviews.count();
+      <a
+        #reviewsLink="routerLinkActive"
+        knPageActions
+        tuiButton
+        size="s"
+        appearance="secondary"
+        iconStart="@tui.list-checks"
+        routerLink="reviews"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        data-testid="kn-project-docs-reviews-link"
+        [tuiAppearanceState]="reviewsLink.isActive ? 'active' : null"
+      >
+        {{ 'docs.codeLink.reviews.open' | transloco }}
+        @if (toReview) {
+          <span
+            tuiBadge
+            size="s"
+            appearance="warning"
+            data-testid="kn-project-docs-reviews-count"
+            [attr.aria-label]="'docs.codeLink.reviews.count' | transloco: { count: toReview }"
+            >{{ toReview }}</span
+          >
+        }
+      </a>
+    }
+    @if (container.headerActions; as actions) {
+      <span knPageActions class="container-actions">
+        <ng-container *ngComponentOutlet="actions" />
+      </span>
+    }
+    @if (canWrite() && store.pages().length > 0) {
+      <button
+        knPageActions
+        tuiButton
+        size="s"
+        appearance="primary"
+        type="button"
+        iconStart="@tui.plus"
+        data-testid="kn-project-docs-create-button"
+        (click)="actions.create(null)"
+      >
+        {{ 'docs.tree.newPage' | transloco }}
+      </button>
+    }
+  </kn-page-header>
+
+  @if (archived()) {
+    <output
+      tuiNotification
+      appearance="warning"
+      size="s"
+      data-testid="kn-project-docs-archived-notice"
+    >
+      {{ (canWrite() ? 'common.archivedAdminNotice' : 'docs.tree.archivedNotice') | transloco }}
+    </output>
+  }
+
+  <div class="body" [class.body_tree]="treeDocked()" [class.body_outline]="outlineColumn()">
+    @if (treeDocked()) {
+      <aside
+        class="panel panel_tree"
+        data-testid="kn-project-docs-tree-panel"
+        [attr.aria-label]="'docs.tree.pages' | transloco"
+      >
+        <ng-container *ngTemplateOutlet="treeContent" />
+      </aside>
+    }
+    <div class="content" data-testid="kn-project-docs-content">
+      <router-outlet />
+    </div>
+    @if (outlineColumn()) {
+      @if (hasOutline()) {
+        <aside class="panel" data-testid="kn-project-docs-outline-panel">
+          <kn-doc-outline />
+        </aside>
+      } @else {
+        <div></div>
+      }
+    }
+  </div>
+</section>
+
+<tui-drawer
+  *tuiPopup="drawerOpen()"
+  direction="start"
+  class="drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="kn-project-docs-drawer-title"
+  tuiFocusTrap
+  data-testid="kn-project-docs-drawer"
+  [overlay]="true"
+  (click.self)="closeDrawer()"
+  (keydown.escape)="closeDrawer()"
+>
+  <header>
+    <h2 tuiHeader>
+      <div tuiTitle id="kn-project-docs-drawer-title">{{ 'docs.tree.pages' | transloco }}</div>
+      <div tuiAccessories>
+        <button
+          tuiIconButton
+          appearance="flat"
+          size="s"
+          type="button"
+          iconStart="@tui.x"
+          data-testid="kn-project-docs-drawer-close"
+          [attr.aria-label]="'docs.tree.closePages' | transloco"
+          (click)="closeDrawer()"
+        >
+          {{ 'docs.tree.closePages' | transloco }}
+        </button>
+      </div>
+    </h2>
+  </header>
+  <ng-container *ngTemplateOutlet="treeContent" />
+</tui-drawer>
+
+<ng-template #treeContent>
+  @if (store.loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-project-docs-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(24)"></div>
+      }
+    </div>
+  } @else if (store.failed()) {
+    <tui-block-status size="m" role="alert" data-testid="kn-project-docs-error">
+      <h4>{{ 'common.loadFailed' | transloco }}</h4>
+      {{ 'errors.UNKNOWN' | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-project-docs-retry-button"
+        (click)="store.load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (store.pages().length > 0) {
+    @if (container.home(); as home) {
+      <kn-doc-tree
+        [tree]="store.tree()"
+        [pages]="store.pages()"
+        [expanded]="store.expanded()"
+        [selectedId]="selectedId()"
+        [home]="home"
+        [canWrite]="canWrite()"
+        (toggled)="store.setExpanded($event.pageId, $event.open)"
+        (opened)="onOpened()"
+        (create)="actions.create($event)"
+        (rename)="actions.rename($event)"
+        (moveTo)="actions.moveTo($event)"
+        (remove)="actions.delete($event)"
+        (moved)="actions.move($event.page, $event.request)"
+      />
+    }
+  }
+</ng-template>
+
+<ng-template #outlineMenu>
+  <kn-doc-outline variant="menu" (picked)="outlineOpen.set(false)" />
+</ng-template>

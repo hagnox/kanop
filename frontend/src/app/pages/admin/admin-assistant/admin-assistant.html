@@ -1,0 +1,411 @@
+<section class="page" data-testid="kn-admin-assistant-page">
+  <kn-page-header
+    [heading]="heading | transloco"
+    [subtitle]="'admin.assistant.intro' | transloco"
+    [crumbs]="crumbs"
+  />
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-admin-assistant-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  } @else if (failureCode(); as code) {
+    <tui-block-status size="m" role="alert" data-testid="kn-admin-assistant-error">
+      <h4>{{ 'common.loadFailed' | transloco }}</h4>
+      {{ 'errors.' + code | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-admin-assistant-retry-button"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (settings(); as settings) {
+    <form
+      tuiForm="m"
+      novalidate
+      class="kn-page-narrow form"
+      data-testid="kn-admin-assistant-form"
+      [formGroup]="form"
+      (ngSubmit)="save()"
+    >
+      @if (status(); as status) {
+        <p
+          tuiNotification
+          size="m"
+          class="status"
+          data-testid="kn-admin-assistant-status"
+          [appearance]="status.appearance"
+          [attr.data-appearance]="status.appearance"
+        >
+          {{ status.key | transloco }}
+        </p>
+      }
+
+      <section
+        appearance="outline-grayscale"
+        tuiCardLarge="compact"
+        aria-labelledby="kn-admin-assistant-provider-title"
+        data-testid="kn-admin-assistant-provider"
+      >
+        <header tuiHeader="h6">
+          <h2 id="kn-admin-assistant-provider-title" tuiTitle>
+            {{ 'admin.assistant.provider.title' | transloco }}
+            <span tuiSubtitle>{{ 'admin.assistant.provider.intro' | transloco }}</span>
+          </h2>
+        </header>
+
+        <tui-textfield tuiChevron [stringify]="providerLabel()" [tuiTextfieldCleaner]="false">
+          <label tuiLabel
+            >{{ 'admin.assistant.provider.provider' | transloco
+            }}<span aria-hidden="true"> *</span></label
+          >
+          <input
+            tuiSelect
+            formControlName="provider"
+            [placeholder]="'admin.assistant.provider.choose' | transloco"
+            data-testid="kn-admin-assistant-provider-select"
+          />
+          <tui-data-list-wrapper *tuiDropdown [items]="providers" />
+        </tui-textfield>
+        @if (errors().provider; as error) {
+          <tui-error [error]="error" data-testid="kn-admin-assistant-provider-error" />
+        }
+
+        <div class="cell">
+          <tui-textfield [tuiTextfieldCleaner]="false">
+            <label tuiLabel
+              >{{ 'admin.assistant.provider.baseUrl' | transloco
+              }}<span aria-hidden="true"> *</span></label
+            >
+            <input
+              tuiInput
+              type="url"
+              autocomplete="off"
+              spellcheck="false"
+              formControlName="baseUrl"
+              [placeholder]="baseUrlExample()"
+              [attr.maxlength]="limits.baseUrl"
+              data-testid="kn-admin-assistant-base-url-input"
+            />
+          </tui-textfield>
+          @if (errors().baseUrl; as error) {
+            <tui-error [error]="error" data-testid="kn-admin-assistant-base-url-error" />
+          }
+          <p class="hint">
+            {{ 'admin.assistant.provider.baseUrlHint.' + (provider() ?? 'none') | transloco }}
+          </p>
+        </div>
+
+        <tui-textfield [tuiTextfieldCleaner]="false">
+          <label tuiLabel
+            >{{ 'admin.assistant.provider.model' | transloco
+            }}<span aria-hidden="true"> *</span></label
+          >
+          <input
+            tuiInput
+            autocomplete="off"
+            spellcheck="false"
+            formControlName="model"
+            [attr.maxlength]="limits.model"
+            data-testid="kn-admin-assistant-model-input"
+          />
+        </tui-textfield>
+        @if (errors().model; as error) {
+          <tui-error [error]="error" data-testid="kn-admin-assistant-model-error" />
+        }
+
+        <div class="key" data-testid="kn-admin-assistant-key">
+          @if (keyFieldShown()) {
+            @if (keyWillBeDeleted()) {
+              <p
+                tuiNotification
+                appearance="warning"
+                size="s"
+                data-testid="kn-admin-assistant-key-will-delete"
+              >
+                {{ 'admin.assistant.key.willBeDeleted' | transloco }}
+              </p>
+            }
+            <tui-textfield [tuiTextfieldCleaner]="false">
+              <label tuiLabel>
+                {{
+                  (keyStored() ? 'admin.assistant.key.new' : 'admin.assistant.key.label')
+                    | transloco
+                }}
+                @if (keyRequired()) {
+                  <span aria-hidden="true"> *</span>
+                }
+              </label>
+              <input
+                tuiInput
+                type="password"
+                autocomplete="new-password"
+                spellcheck="false"
+                formControlName="apiKey"
+                [attr.maxlength]="limits.apiKey"
+                data-testid="kn-admin-assistant-key-input"
+              />
+              <tui-icon tuiPassword />
+            </tui-textfield>
+            @if (errors().apiKey; as error) {
+              <tui-error [error]="error" data-testid="kn-admin-assistant-key-error" />
+            }
+            <p class="hint">
+              {{
+                (keyRequired() ? 'admin.assistant.key.hintRequired' : 'admin.assistant.key.hint')
+                  | transloco
+              }}
+            </p>
+            @if (replacingKey()) {
+              <button
+                tuiLink
+                type="button"
+                class="inline"
+                data-testid="kn-admin-assistant-key-keep-button"
+                (click)="keepKey()"
+              >
+                {{ 'admin.assistant.key.keep' | transloco }}
+              </button>
+            }
+          } @else {
+            <span tuiLabel>{{ 'admin.assistant.key.label' | transloco }}</span>
+            <div class="stored">
+              <span
+                tuiBadge
+                appearance="positive"
+                size="m"
+                iconStart="@tui.key-round"
+                data-testid="kn-admin-assistant-key-saved"
+                >{{ 'admin.assistant.key.saved' | transloco }}</span
+              >
+              <button
+                tuiButton
+                appearance="flat"
+                size="s"
+                type="button"
+                data-testid="kn-admin-assistant-key-replace-button"
+                (click)="replaceKey()"
+              >
+                {{ 'admin.assistant.key.replace' | transloco }}
+              </button>
+              <button
+                tuiButton
+                appearance="flat-destructive"
+                size="s"
+                type="button"
+                data-testid="kn-admin-assistant-key-delete-button"
+                [loading]="deletingKey()"
+                (click)="deleteKey()"
+              >
+                {{ 'admin.assistant.key.delete' | transloco }}
+              </button>
+            </div>
+            <p class="hint">{{ 'admin.assistant.key.savedHint' | transloco }}</p>
+          }
+        </div>
+
+        <kn-assistant-connection-test [settings]="settings" [unsaved]="dirty()" />
+      </section>
+
+      <section
+        appearance="outline-grayscale"
+        tuiCardLarge="compact"
+        aria-labelledby="kn-admin-assistant-projects-title"
+        data-testid="kn-admin-assistant-projects"
+      >
+        <header tuiHeader="h6">
+          <h2 id="kn-admin-assistant-projects-title" tuiTitle>
+            {{ 'admin.assistant.projects.title' | transloco }}
+            <span tuiSubtitle>{{ 'admin.assistant.projects.intro' | transloco }}</span>
+          </h2>
+        </header>
+        <div class="cell">
+          <kn-project-picker
+            testId="kn-admin-assistant-projects"
+            [control]="form.controls.allowedProjectIds"
+            [projects]="projects()"
+            [label]="'admin.assistant.projects.label' | transloco"
+            [allText]="'admin.assistant.projects.all' | transloco"
+            [noneText]="'admin.assistant.projects.none' | transloco"
+            [unknownText]="unknownProject()"
+          />
+          <p class="hint" data-testid="kn-admin-assistant-projects-hint">
+            {{
+              (form.controls.allowedProjectIds.value.length
+                ? 'admin.assistant.projects.someHint'
+                : 'admin.assistant.projects.allHint'
+              ) | transloco
+            }}
+          </p>
+        </div>
+      </section>
+
+      <section
+        appearance="outline-grayscale"
+        tuiCardLarge="compact"
+        aria-labelledby="kn-admin-assistant-usage-title"
+        data-testid="kn-admin-assistant-usage"
+      >
+        <header tuiHeader="h6">
+          <h2 id="kn-admin-assistant-usage-title" tuiTitle>
+            {{ 'admin.assistant.usage.title' | transloco }}
+            <span tuiSubtitle>{{ 'admin.assistant.usage.intro' | transloco }}</span>
+          </h2>
+        </header>
+        <div class="cell cap-group">
+          <div class="cap">
+            <div class="cell">
+              <tui-textfield>
+                <label tuiLabel>{{ 'admin.assistant.usage.cap' | transloco }}</label>
+                <input
+                  tuiInputNumber
+                  formControlName="usageCap"
+                  [min]="1"
+                  [placeholder]="'admin.assistant.usage.noCap' | transloco"
+                  data-testid="kn-admin-assistant-cap-input"
+                />
+              </tui-textfield>
+              @if (errors().usageCap; as error) {
+                <tui-error [error]="error" data-testid="kn-admin-assistant-cap-error" />
+              }
+            </div>
+            <div class="cell">
+              <tui-textfield tuiChevron [stringify]="unitLabel()" [tuiTextfieldCleaner]="false">
+                <label tuiLabel>{{ 'admin.assistant.usage.unit' | transloco }}</label>
+                <input
+                  tuiSelect
+                  formControlName="usageUnit"
+                  data-testid="kn-admin-assistant-unit-select"
+                />
+                <tui-data-list-wrapper *tuiDropdown [items]="units" />
+              </tui-textfield>
+            </div>
+            <div class="cell">
+              <tui-textfield tuiChevron [stringify]="periodLabel()" [tuiTextfieldCleaner]="false">
+                <label tuiLabel>{{ 'admin.assistant.usage.period' | transloco }}</label>
+                <input
+                  tuiSelect
+                  formControlName="usagePeriod"
+                  data-testid="kn-admin-assistant-period-select"
+                />
+                <tui-data-list-wrapper *tuiDropdown [items]="periods" />
+              </tui-textfield>
+            </div>
+          </div>
+          <p class="hint">{{ 'admin.assistant.usage.capHint' | transloco }}</p>
+        </div>
+        @if (countRestarts()) {
+          <p class="hint" data-testid="kn-admin-assistant-count-restarts">
+            {{ 'admin.assistant.usage.restartsOnSave' | transloco }}
+          </p>
+        } @else {
+          <kn-assistant-usage-meter
+            [usage]="settings.usage"
+            [cap]="settings.usageCap"
+            [unit]="settings.usageUnit"
+            [period]="settings.usagePeriod"
+          />
+        }
+      </section>
+
+      <section
+        appearance="outline-grayscale"
+        tuiCardLarge="compact"
+        aria-labelledby="kn-admin-assistant-activation-title"
+        data-testid="kn-admin-assistant-activation"
+      >
+        <header tuiHeader="h6">
+          <h2 id="kn-admin-assistant-activation-title" tuiTitle>
+            {{ 'admin.assistant.activation.title' | transloco }}
+          </h2>
+        </header>
+
+        <div
+          tuiNotification
+          appearance="warning"
+          size="m"
+          class="warning"
+          data-testid="kn-admin-assistant-data-warning"
+        >
+          <strong>{{ 'admin.assistant.activation.warningTitle' | transloco }}</strong>
+          <p>
+            {{
+              (origin()
+                ? 'admin.assistant.activation.warning'
+                : 'admin.assistant.activation.warningNoUrl'
+              ) | transloco: consentParams()
+            }}
+          </p>
+        </div>
+
+        @if (consentKept()) {
+          <p class="consent-given" data-testid="kn-admin-assistant-consent-given">
+            <tui-icon icon="@tui.shield-check" />
+            <span>{{
+              (consentParams().by
+                ? 'admin.assistant.activation.consentGiven'
+                : 'admin.assistant.activation.consentGivenNoUser'
+              ) | transloco: consentParams()
+            }}</span>
+          </p>
+        } @else {
+          @if (origin()) {
+            <label class="check">
+              <input
+                tuiCheckbox
+                type="checkbox"
+                formControlName="consent"
+                data-testid="kn-admin-assistant-consent-checkbox"
+              />
+              <span>{{ 'admin.assistant.activation.consent' | transloco: consentParams() }}</span>
+            </label>
+          } @else {
+            <p class="hint" data-testid="kn-admin-assistant-consent-no-url">
+              {{ 'admin.assistant.activation.consentNoUrl' | transloco }}
+            </p>
+          }
+          @if (errors().consent; as error) {
+            <tui-error [error]="error" data-testid="kn-admin-assistant-consent-error" />
+          }
+        }
+
+        <div class="cell">
+          <label class="check">
+            <input
+              tuiSwitch
+              type="checkbox"
+              formControlName="enabled"
+              data-testid="kn-admin-assistant-enabled-switch"
+            />
+            <span>{{ 'admin.assistant.activation.enabled' | transloco }}</span>
+          </label>
+          <p class="hint">{{ 'admin.assistant.activation.enabledHint' | transloco }}</p>
+        </div>
+      </section>
+
+      @if (serverError(); as message) {
+        <tui-error role="alert" [error]="message" data-testid="kn-admin-assistant-server-error" />
+      }
+
+      <footer class="footer">
+        <button
+          tuiButton
+          size="m"
+          type="submit"
+          data-testid="kn-admin-assistant-save-button"
+          [loading]="saving()"
+        >
+          {{ 'common.save' | transloco }}
+        </button>
+      </footer>
+    </form>
+  }
+</section>

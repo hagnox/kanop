@@ -1,0 +1,139 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use 'note-surface';
+
+// Hybrid card (story, task): a neutral surface of the theme. A card with a feature (class
+// `kn-card-banded`, colour in `--kn-card-band`) gets the colour as a thick left band; the user
+// colour is only the card background when it is the item's own (`card-owned`). Cards are not
+// selectable text: pressing or dragging one must not select across the board.
+// Without a band the start border keeps the band's width (transparent over the card surface) so
+// the contents of banded and plain cards line up; the outer shadow line stands for that border.
+$edge: var(--kn-card-edge, -1px 0 0 0 var(--kn-card-border));
+
+@mixin card-surface {
+  position: relative;
+  box-sizing: border-box;
+  color: var(--tui-text-primary);
+  background: var(--kn-card-bg);
+  border: 1px solid var(--kn-card-border);
+  border-inline-start: var(--kn-card-band-width) solid transparent;
+  border-radius: var(--kn-card-radius);
+  box-shadow: $edge, var(--kn-card-shadow);
+  -webkit-user-select: none;
+  user-select: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      transform 0.15s ease,
+      filter 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+}
+
+// A hairline in the text colour on both sides of the band keeps it visible whatever the user
+// colour (a pale band on a light card, a near-black one on a dark card).
+@mixin card-banded {
+  --kn-card-edge: inset 1px 0 0 0 var(--kn-card-band-line), -1px 0 0 0 var(--kn-card-band-line);
+  border-inline-start-color: var(--kn-card-band);
+}
+
+// A task or story with its own colour (`--kn-card-own`, readable text colour in `--kn-note-fg`) is
+// filled with it like a feature note: same gradient, same text colour rule, same ring. The left band
+// is dropped (the feature chip still names the feature), its room stays so cards line up. Secondary
+// texts and icons take the note's text colour, a translucent grey would fail 4.5:1 on dark colours.
+@mixin card-owned {
+  --kn-note-bg: var(--kn-card-own);
+  --kn-card-edge: -1px 0 0 0 #{note-surface.$note-ring-color};
+  --tui-text-primary: var(--kn-note-fg);
+  --tui-text-secondary: var(--kn-note-fg);
+  @include note-surface.note-fill;
+  color: var(--kn-note-fg);
+  border-color: note-surface.$note-ring-color;
+  border-inline-start-color: transparent;
+
+  // Small coloured marks would vanish on a fill of the same hue: the ring of the feature chip.
+  --kn-avatar-shadow: 0 0 0 1px #{note-surface.$note-ring-color};
+
+  .kn-state-dot::before {
+    box-shadow: 0 0 0 1px note-surface.$note-ring-color;
+  }
+
+  // The fill is the same in both themes, so its badges must not follow the theme.
+  [tuiBadge] {
+    color: var(--kn-note-fg);
+    background: color-mix(in srgb, var(--kn-note-fg) 12%, transparent);
+  }
+}
+
+@mixin card-lifted-shadow {
+  box-shadow: $edge, var(--kn-card-shadow-hover);
+}
+
+@mixin card-lifted {
+  transform: translateY(-0.125rem);
+  @include card-lifted-shadow;
+}
+
+// Legacy selected note on the neutral card: an accent ring with a page-coloured gap (readable on a
+// card of any band colour), and a soft accent halo.
+@mixin card-selected {
+  scroll-margin: 0.75rem;
+  outline: 2px solid var(--tui-background-accent-1);
+  outline-offset: 2px;
+  box-shadow:
+    $edge,
+    var(--kn-card-shadow),
+    0 0 0.75rem color-mix(in srgb, var(--tui-background-accent-1) 45%, transparent);
+}
+
+// Keyboard focus on the card's main button rings the whole card, like the selection.
+@mixin card-focus {
+  outline: 2px solid var(--tui-border-focus);
+  outline-offset: 2px;
+}
+
+// Legacy: while a card is selected the others go matte. Colour only (band, chips, tags, avatar):
+// an opacity would also take the card texts under 4.5:1.
+@mixin card-matte {
+  filter: saturate(0.2);
+}
+
+// Feature chip on its row, tags on their own row below it, so the chip of a long feature name never
+// folds every tag into "+n". `card-chips-inline` puts both on one row (backlog list rows).
+@mixin card-chips {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  overflow: hidden;
+
+  kn-feature-chip {
+    flex: none;
+    max-inline-size: 100%;
+  }
+
+  kn-note-tags {
+    align-self: stretch;
+  }
+}
+
+// One row (backlog list): the tags keep room for one readable tag and "+n", the feature chip takes the
+// rest and ends with an ellipsis (full name in its hint).
+@mixin card-chips-inline {
+  flex-direction: row;
+  align-items: center;
+
+  // Capped, so a long feature name on a wide row leaves the tags their room.
+  kn-feature-chip {
+    flex: 0 1 auto;
+    min-inline-size: 1.5rem;
+    max-inline-size: min(16rem, 50%);
+  }
+
+  kn-note-tags {
+    flex: 1 1 0;
+    align-self: auto;
+    min-inline-size: 6rem;
+  }
+}

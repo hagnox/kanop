@@ -1,0 +1,357 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* "Nuit indigo": the accent is the indigo of the logo, on a deep blue-black surface. */
+:root {
+	--sl-color-white: #ffffff;
+	--sl-color-gray-1: #f2f3fb;
+	--sl-color-gray-2: #c8cde0;
+	--sl-color-gray-3: #8d93b5;
+	--sl-color-gray-4: #6b7199;
+	--sl-color-gray-5: #232a4d;
+	--sl-color-gray-6: #1e2440;
+	--sl-color-gray-7: #11152a;
+	--sl-color-black: #0b0e1a;
+
+	--sl-color-accent-low: #1c2147;
+	--sl-color-accent: #818cf8;
+	--sl-color-accent-high: #a5b0ff;
+
+	--sl-color-text-accent: #818cf8;
+	--sl-color-bg-nav: #0f1324;
+	--sl-color-bg-sidebar: #0f1324;
+	--sl-color-bg-inline-code: #161b38;
+	--sl-color-hairline-light: #232a4d;
+	--sl-color-hairline: #1e2440;
+	--sl-color-hairline-shade: #1e2440;
+	--sl-color-backdrop-overlay: rgb(11 14 26 / 0.75);
+
+	--kn-accent-soft-text: #a5b0ff;
+	--kn-aside-bg: #161b38;
+	--kn-aside-border: #2e3570;
+	--kn-aside-text: #c4c9ff;
+	--kn-code-bg: #070914;
+	--kn-code-border: #1e2440;
+	--kn-surface: #11152a;
+	--kn-card-border: #1e2440;
+}
+
+:root[data-theme='light'] {
+	--sl-color-white: #11131a;
+	--sl-color-gray-1: #1f2230;
+	--sl-color-gray-2: #3b3f4c;
+	--sl-color-gray-3: #5b6072;
+	--sl-color-gray-4: #8a8fa1;
+	--sl-color-gray-5: #d6d9e2;
+	--sl-color-gray-6: #eceef3;
+	--sl-color-gray-7: #fafbfc;
+	--sl-color-black: #ffffff;
+
+	--sl-color-accent-low: #eef0ff;
+	--sl-color-accent: #4f46e5;
+	--sl-color-accent-high: #3730a3;
+
+	--sl-color-text-accent: #4f46e5;
+	--sl-color-bg-nav: #ffffff;
+	--sl-color-bg-sidebar: #fafbfc;
+	--sl-color-bg-inline-code: #eef0ff;
+	--sl-color-hairline-light: #eceef3;
+	--sl-color-hairline: #eceef3;
+	--sl-color-hairline-shade: #eceef3;
+	--sl-color-backdrop-overlay: rgb(17 19 26 / 0.45);
+
+	--kn-accent-soft-text: #3730a3;
+	--kn-aside-bg: #eef0ff;
+	--kn-aside-border: #c7cbfb;
+	--kn-aside-text: #2b2f6b;
+	--kn-code-bg: #0f111a;
+	--kn-code-border: #1e2230;
+	--kn-surface: #ffffff;
+	--kn-card-border: #eceef3;
+}
+
+/* Starlight's 45rem column left wide screens half empty while reference tables scrolled sideways. */
+@media (min-width: 72rem) {
+	:root {
+		--sl-content-width: 60rem;
+	}
+}
+
+/*
+ * Starlight centres that column between the sidebar and the table of contents, which leaves a wide empty band on
+ * each side on large screens. Give the main pane all the room next to the table of contents and start the text at
+ * the sidebar; tables, code and images use the whole width, prose keeps a readable line length.
+ */
+@media (min-width: 72rem) {
+	:root[data-has-sidebar][data-has-toc] .main-pane {
+		width: calc(100% - var(--sl-sidebar-width));
+	}
+
+	:root[data-has-sidebar] :is(.right-sidebar-container, .right-sidebar) {
+		width: var(--sl-sidebar-width);
+	}
+
+	:root[data-has-sidebar] .sl-container {
+		max-width: none;
+	}
+
+	:root[data-has-sidebar] .sl-markdown-content > :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6) {
+		max-width: var(--sl-content-width);
+	}
+
+	:root[data-has-sidebar] .sl-markdown-content > p:has(img) {
+		max-width: none;
+	}
+
+	/* A code block is as wide as its longest line, at least the prose width, never wider than the pane. */
+	:root[data-has-sidebar] .sl-markdown-content > .expressive-code {
+		width: fit-content;
+		min-width: min(100%, var(--sl-content-width));
+		max-width: 100%;
+	}
+}
+
+/* Long values in cells (URLs, defaults) carry no spaces: let them break so the table fits the column. */
+.sl-markdown-content :is(td, th) code {
+	overflow-wrap: break-word;
+}
+
+/* The first column names things (variables, endpoints, tools): keep each name on one line. */
+.sl-markdown-content td:first-child code {
+	overflow-wrap: normal;
+	white-space: nowrap;
+}
+
+/* Hyphenated pieces of inline code, marked by plugins/inline-code.mjs: never wrap at the hyphen. */
+.sl-markdown-content code .kn-hyphenated {
+	white-space: nowrap;
+}
+
+/* Code no longer breaks at any character, so four or more columns need narrower gaps to fit beside the sidebar. */
+@media (min-width: 50rem) {
+	.sl-markdown-content table:has(tr > :nth-child(4)) :is(th, td):not(:first-child, :last-child) {
+		padding-inline: 0.5rem;
+	}
+
+	.sl-markdown-content table:has(tr > :nth-child(4)) :is(th, td):first-child {
+		padding-inline-end: 0.5rem;
+	}
+
+	.sl-markdown-content table:has(tr > :nth-child(4)) :is(th, td):last-child {
+		padding-inline-start: 0.5rem;
+	}
+}
+
+/* MCP tool names, marked by plugins/mcp-tools.mjs: never split one mid-word. */
+.sl-markdown-content code.kn-tool-name {
+	overflow-wrap: normal;
+	white-space: nowrap;
+}
+
+/*
+ * Tables whose names never break (tool groups, configuration variables) do not fit a phone: show each row as a
+ * block instead. The plugins mark them `kn-stacked`; a cell's `data-label` replaces the hidden column header.
+ */
+@media (max-width: 50rem) {
+	.sl-markdown-content table.kn-stacked :is(thead, tbody, tr, td) {
+		display: block;
+	}
+
+	.sl-markdown-content table.kn-stacked thead {
+		display: none;
+	}
+
+	.sl-markdown-content table.kn-stacked td {
+		border: none;
+		padding: 0.125rem 0;
+	}
+
+	/*
+	 * Full-width cells stack; short label-value cells share a line on a grid whose columns fit the table's widest
+	 * pair (`--kn-pair` characters, set by plugins/tables.mjs), so the pairs line up from row to row whatever their
+	 * values. A pair too wide for half a phone line (`kn-short-wide`) spans columns instead of widening them all.
+	 */
+	.sl-markdown-content table.kn-stacked tr {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--kn-pair, 999) * 0.42em)), 1fr));
+		gap: 0.25rem 1.25rem;
+	}
+
+	/* The gap spaces the cells: Starlight's 1rem margin between siblings would add to it. */
+	.sl-markdown-content table.kn-stacked td {
+		grid-column: 1 / -1;
+		margin: 0;
+	}
+
+	/* Label and value at the same size: a 13 px label beside a 16 px "yes" read as two levels of text. */
+	.sl-markdown-content table.kn-stacked td:is(.kn-short, .kn-line) {
+		line-height: 1.5;
+		font-size: var(--sl-text-sm);
+	}
+
+	.sl-markdown-content table.kn-stacked td.kn-short {
+		grid-column: auto;
+		white-space: nowrap;
+	}
+
+	.sl-markdown-content table.kn-stacked td.kn-short-wide {
+		grid-column: 1 / -1;
+	}
+
+	/* From 30rem every column fits half a line or less, so the columns a wide pair needs always exist. */
+	@media (min-width: 30rem) {
+		.sl-markdown-content table.kn-stacked td.kn-short-wide {
+			grid-column: span var(--kn-span);
+		}
+	}
+
+	/* Chrome breaks at <wbr> even under nowrap: an error code beside another pair broke at its underscores. */
+	.sl-markdown-content table.kn-stacked td.kn-short wbr {
+		display: none;
+	}
+
+	.sl-markdown-content table.kn-stacked td:first-child {
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+
+	/* A whole row of the screen is the name's now: let long calls wrap at their spaces. */
+	.sl-markdown-content table.kn-stacked td:first-child code {
+		white-space: normal;
+	}
+
+	.sl-markdown-content table.kn-stacked tr {
+		border-bottom: 1px solid var(--sl-color-hairline);
+		padding-block: 0.5rem;
+	}
+
+	.sl-markdown-content table.kn-stacked td[data-label]::before {
+		content: attr(data-label);
+		display: block;
+		color: var(--sl-color-gray-3);
+		font-size: var(--sl-text-xs);
+		font-weight: 600;
+	}
+
+	/* A column mixing short and long values (`kn-line`) reads like its short pairs, a long value wrapping after it. */
+	.sl-markdown-content table.kn-stacked td:is(.kn-short, .kn-line)[data-label]::before {
+		content: attr(data-label) ': ';
+		display: inline;
+		font-size: inherit;
+	}
+
+	.sl-markdown-content:lang(fr) table.kn-stacked td:is(.kn-short, .kn-line)[data-label]::before {
+		content: attr(data-label) '\00a0: ';
+	}
+}
+
+/*
+ * At 320 px a name and a path side by side are wider than the screen (Resource/Endpoints, Forge/Token): below 23rem
+ * the two-column tables stack too, the name above its text.
+ */
+@media (max-width: 23rem) {
+	.sl-markdown-content table:not(.kn-stacked) :is(thead, tbody, tr, td) {
+		display: block;
+	}
+
+	.sl-markdown-content table:not(.kn-stacked) thead {
+		display: none;
+	}
+
+	.sl-markdown-content table:not(.kn-stacked) tr {
+		border-bottom: 1px solid var(--sl-color-hairline);
+		padding-block: 0.5rem;
+	}
+
+	.sl-markdown-content table:not(.kn-stacked) td {
+		border: none;
+		padding: 0.125rem 0;
+		margin: 0;
+	}
+
+	.sl-markdown-content table:not(.kn-stacked) td:first-child {
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+}
+
+/* An empty cell read as missing data under its label on phones; wide screens show the same dash so both read alike. */
+.sl-markdown-content table.kn-stacked td[data-label]:empty::after {
+	content: '\2014';
+}
+
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6) {
+	color: var(--sl-color-white);
+}
+
+/* Starlight fills the current sidebar entry with the accent; the theme wants a soft background and a bar. */
+#starlight__sidebar a[aria-current='page'],
+#starlight__sidebar a[aria-current='page']:hover,
+#starlight__sidebar a[aria-current='page']:focus {
+	background-color: var(--sl-color-accent-low);
+	color: var(--kn-accent-soft-text);
+	box-shadow: inset 2px 0 0 var(--sl-color-accent);
+	font-weight: 600;
+}
+
+/* Notes and tips take the indigo look; cautions and warnings keep their own colours. */
+.starlight-aside {
+	border-radius: 0.5rem;
+}
+
+:is(.starlight-aside--note, .starlight-aside--tip) {
+	--sl-color-asides-border: var(--kn-aside-border);
+	--sl-color-asides-text-accent: var(--kn-accent-soft-text);
+	background-color: var(--kn-aside-bg);
+	color: var(--kn-aside-text);
+	border: 1px solid var(--kn-aside-border);
+	border-inline-start: 0.25rem solid var(--sl-color-accent);
+}
+
+.sl-link-button.primary {
+	color: var(--sl-color-black);
+	font-weight: 600;
+}
+
+.sl-link-button.secondary {
+	border-color: var(--sl-color-gray-5);
+}
+
+/* The home page has no sidebar: give the two-column hero room on wide screens. */
+@media (min-width: 72rem) {
+	:root[data-has-hero] {
+		--sl-content-width: 76rem;
+	}
+}
+
+@media (min-width: 120rem) {
+	:root[data-has-hero] {
+		--sl-content-width: 100rem;
+	}
+}
+
+/* Starlight sizes the theme select for English; "Sombre" was cut off in French. */
+starlight-theme-select select {
+	width: calc(7.25em + var(--sl-inline-padding) * 2);
+}
+
+.kn-pill-button {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.375rem 1rem;
+	border-radius: 999px;
+	background: var(--sl-color-text-accent);
+	color: var(--sl-color-black);
+	font-size: var(--sl-text-sm);
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.kn-pill-button:hover {
+	background: var(--sl-color-accent-high);
+	color: var(--sl-color-black);
+}
+
+:is(.kn-pill-button, .sl-link-button, .kn-tabs a, .kn-button, .kn-badge, .kn-strength, .kn-home-menu summary):focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+}

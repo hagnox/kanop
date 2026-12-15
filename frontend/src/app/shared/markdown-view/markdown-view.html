@@ -1,0 +1,21 @@
+<div
+  class="kn-md"
+  data-testid="kn-markdown-view"
+  [class.kn-md_write]="sectionEdit() || sectionAdd()"
+  [innerHTML]="trustedHtml()"
+></div>
+@if (sectionAdd() && !endOpen()) {
+  <button
+    tuiButton
+    appearance="secondary"
+    size="s"
+    type="button"
+    iconStart="@tui.plus"
+    class="kn-md-add-end"
+    data-testid="kn-markdown-section-add-end"
+    [attr.aria-label]="'docs.page.addSectionAtEnd' | transloco"
+    (click)="addAtEnd()"
+  >
+    {{ 'docs.page.addSection' | transloco }}
+  </button>
+}

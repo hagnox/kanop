@@ -1,0 +1,77 @@
+<div class="field" [attr.data-testid]="testId()">
+  <span class="label" [id]="labelId">
+    {{ label() }}
+    @if (!optional()) {
+      <span aria-hidden="true"> *</span>
+    }
+  </span>
+  <div class="choices">
+    <kn-color-swatches
+      [palette]="palette()"
+      [selected]="selected()"
+      [disabled]="disabled()"
+      [testId]="testId()"
+      [labelledBy]="labelId"
+      [required]="!optional()"
+      [noneLabel]="optional() ? ('common.noColor' | transloco) : null"
+      (picked)="pick($event)"
+    />
+    @if (allowOther()) {
+      <button
+        tuiButton
+        type="button"
+        size="s"
+        appearance="flat"
+        class="other"
+        [class.other_checked]="!!other()"
+        [disabled]="disabled()"
+        [attr.aria-label]="
+          other()
+            ? ('common.otherColorCurrent' | transloco: { value: other() })
+            : ('common.otherColor' | transloco)
+        "
+        [attr.data-testid]="testId() + '-other'"
+        tuiDropdownRole="dialog"
+        tuiDropdownDirection="top"
+        [tuiDropdownMinHeight]="240"
+        [tuiDropdown]="picker"
+        [tuiDropdownOpen]="open()"
+        (tuiDropdownOpenChange)="open.set($event)"
+      >
+        <span
+          class="chip"
+          aria-hidden="true"
+          [class.chip_rainbow]="!other()"
+          [style.background]="other()"
+          [attr.data-testid]="testId() + '-other-chip'"
+        ></span>
+        {{ 'common.otherColor' | transloco }}
+      </button>
+    }
+  </div>
+  @if (error()) {
+    <tui-error [error]="error()" [attr.data-testid]="testId() + '-error'" />
+  }
+</div>
+
+<ng-template #picker>
+  <div class="dropdown">
+    <kn-color-spectrum
+      [testId]="testId()"
+      [value]="codeValue()"
+      (valueChange)="code.setValue($event)"
+    />
+    <tui-textfield tuiTextfieldSize="m" [tuiTextfieldCleaner]="false">
+      <label tuiLabel>{{ 'common.colorCode' | transloco }}</label>
+      <input
+        tuiAutoFocus
+        tuiInputColor
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="#000000"
+        [formControl]="code"
+        [attr.data-testid]="testId() + '-input'"
+      />
+    </tui-textfield>
+  </div>
+</ng-template>

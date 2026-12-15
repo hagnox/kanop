@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../note-surface';
+
+// Feature note content; the note shell (.kn-note) is global. Legacy feature notes are 178x157, shown
+// 15% larger like every note (205x181).
+:host {
+  @include note-surface.note-surface($ring: false);
+
+  --kn-note-width: var(--kn-feature-note-width, 12.8125rem);
+  --kn-note-height: var(--kn-feature-note-height, 11.3125rem);
+}
+
+:host(:hover) {
+  @include note-surface.note-lifted;
+}
+
+.top {
+  display: flex;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  padding-inline-end: var(--kn-note-corner);
+  font-size: var(--kn-note-meta-size);
+  white-space: nowrap;
+
+  > span {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+// The name keeps its own space: at most three lines, unbroken words wrap anywhere, the full text
+// is in a hint when cut. In a list row it takes the remaining width on one line.
+.name {
+  display: -webkit-box;
+  flex: none;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-weight: bold;
+  font-size: var(--kn-note-name-size);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+:host-context(.kn-note-grid-list) .name {
+  flex: 1 1 auto;
+}
+
+.stories {
+  flex: none;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: var(--kn-note-meta-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+// Legacy bottom bar: done / total stories with a progress fill and the state name.
+.bottom {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: auto;
+  margin-inline: -0.5rem;
+  margin-block-end: -0.5rem;
+  padding: 0.25rem 0.5rem;
+  font-size: var(--kn-note-meta-size);
+  background: color-mix(in srgb, var(--kn-note-fg) 12%, transparent);
+}
+
+.count,
+.state {
+  position: relative;
+  z-index: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: color-mix(in srgb, var(--kn-note-fg) 18%, transparent);
+}

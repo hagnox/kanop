@@ -1,0 +1,9 @@
+{
+  "name": "array-buffer",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": { "projectKeys": ["BOXBUF"] },
+  "retry": { "max": 0 },
+  "script": { "source": "export default function () { return new ArrayBuffer(4194304).byteLength; }" }
+}

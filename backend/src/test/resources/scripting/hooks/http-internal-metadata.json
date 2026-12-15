@@ -1,0 +1,11 @@
+{
+  "name": "http-internal-metadata",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": { "projectKeys": ["BOXMETA"] },
+  "retry": { "max": 0 },
+  "script": {
+    "source": "export default function (input, kanop) { kanop.http.request({ url: 'http://local.example.test/latest/meta-data' }); }"
+  }
+}

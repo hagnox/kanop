@@ -1,0 +1,1135 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '@fontsource-variable/roboto';
+@use './app/shared/note-surface';
+@use './app/shared/card';
+@use './app/shared/breakpoints';
+@use './app/shared/visually-hidden';
+
+/* Roboto (OFL), self-hosted: no request to a font CDN. */
+:root {
+  --tui-typography-family-text: 'Roboto Variable', system-ui, sans-serif;
+  --tui-typography-family-display: 'Roboto Variable', system-ui, sans-serif;
+
+  // Every Taiga typography token one pixel larger, through Taiga's own offset; the OS font scaling
+  // Taiga applies through --t-font-offset still adds to it.
+  --tui-font-offset: calc(var(--t-font-offset, 0) * 1px + 1px);
+
+  // Taiga control heights of sizes s and m (2rem / 2.75rem by default) one notch larger: buttons,
+  // textfields, chips, avatars, cells, tabs and segmented controls of these sizes follow.
+  --tui-height-s: 2.25rem;
+  --tui-height-m: 3rem;
+
+  // Sticky note texts on the same offset, so they follow the text size of the app (a literal rem
+  // would not): story and feature note name, task card name, meta lines (uid, effort, state,
+  // counters, remaining time).
+  --kn-note-name-size: calc(var(--tui-font-offset) + 0.875rem);
+  --kn-task-name-size: calc(var(--tui-font-offset) + 0.8125rem);
+  --kn-note-meta-size: calc(var(--tui-font-offset) + 0.6875rem);
+
+  // Task card: square, at least this tall (legacy 129px, 15% larger like the other notes, whose
+  // sizes are the `.kn-note` defaults below).
+  --kn-task-card-size: 9.25rem;
+  // Room for a two-line name with its chips: most cards of a board row are the same height.
+  --kn-task-card-height: 8.5rem;
+  --kn-note-radius: 0.375rem;
+
+  // Hybrid cards (story and task cards, `shared/_card.scss`): small radius, feature colour band.
+  --kn-card-radius: 0.25rem;
+  --kn-card-band-width: 0.25rem;
+
+  // Legacy iceScrum workflow state colors, readable in both themes with a black label (4.5:1 or
+  // more on every one of them; #1b1b1f gave 4.3:1 on the in-progress blue).
+  --kn-state-text: #000000;
+  --kn-state-SUGGESTED: #ffcc01;
+  --kn-state-ACCEPTED: #ff6b1c;
+  --kn-state-ESTIMATED: #ff3e33;
+  --kn-state-PLANNED: #c88cff;
+  --kn-state-TODO: #aaaaaa;
+  --kn-state-WAIT: #aaaaaa;
+  --kn-state-IN_PROGRESS: #297afc;
+  --kn-state-DONE: #27d285;
+
+  // Height of the shell header (set on it in `core/layout/shell`); sticky panels start below it.
+  --kn-header-height: 3.5rem;
+  // Height of the `.kn-window-bar` stuck under the header, 0 on pages without one: panels that
+  // stick inside a window start below both. `shared/window-bar` sets it on the root from the real
+  // bar, which wraps onto several rows on narrow windows.
+  --kn-window-bar-height: 0px;
+
+  // Width of the details drawer: Taiga's 36.25rem, growing up to 56rem on wide windows while the
+  // page keeps at least 64rem beside it. Beside the assistant panel in a narrow window it never
+  // grows past the main area (15rem is about the project sidebar), which stays in sight.
+  --kn-details-drawer-width: clamp(
+    min(36.25rem, 100vw - var(--kn-assistant-width) - 15rem),
+    100vw - var(--kn-assistant-width) - 64rem,
+    56rem
+  );
+
+  // Width of the assistant panel, the outermost column on the right; --kn-assistant-width is that
+  // width while the panel is open beside the page (`AssistantPanelState`), 0 otherwise.
+  --kn-assistant-panel-width: 30rem;
+  --kn-assistant-width: 0px;
+
+  // Density scale: icon sizes, the minimum hit area of a pointer target (WCAG 2.5.5) and the
+  // spacing of the header navigation. Reuse these instead of literal sizes.
+  --kn-icon-s: 1rem;
+  --kn-icon-m: 1.25rem;
+  --kn-icon-ml: 1.375rem;
+  --kn-icon-l: 1.5rem;
+  --kn-hit-area: 2.75rem;
+  --kn-nav-padding-inline: 0.75rem;
+  --kn-nav-font-size: 1rem;
+  --kn-nav-underline: 0.1875rem;
+
+  // Space below the page content inside the document (Taiga main border 1.5rem + project padding
+  // 1rem). A sticky panel needs its container to be taller than itself by the page scroll, and
+  // that scroll is the panel height plus what sits above and below it: capping the panel at
+  // `100dvh - header - this gap` leaves exactly the room it needs to stay pinned at the top.
+  --kn-page-bottom-gap: 2.5rem;
+
+  // Padding of every page frame (project layout, account, admin, project list pages), so that all
+  // page headers start at the same x and y.
+  --kn-page-padding-top: 1.5rem;
+  --kn-page-padding: var(--kn-page-padding-top) 1rem 1rem;
+
+  // A single form (`.kn-page-narrow`, inside a `.kn-page` so it starts where the page header
+  // does). Fields in a card that fills a column stop at `--kn-field-width` (`.kn-field-width`) to
+  // stay readable; the card itself is never capped.
+  --kn-page-width-narrow: 56rem;
+  --kn-field-width: 40rem;
+
+  // Legacy sticky note folded corner.
+  --kn-note-fold: #f4f4f9;
+  --kn-note-fold-text: #1b1b1f;
+}
+
+// Tokens built on Taiga theme tokens are declared again on every themed element: a custom property
+// resolves its var() where it is declared, so declared on :root only it would keep the light values
+// inside the always-dark navigation header.
+:root,
+[tuiTheme] {
+  // Accent of the app (active navigation item, project key badge, focus ring). A single value so
+  // an organization brand colour can replace it; the readable text variant is derived per theme
+  // below.
+  // Declared on every themed element too, so the branding page preview, whose themed elements
+  // escape the brand style sheet (`core/branding`), starts again from Taiga's primary.
+  --kn-accent: var(--tui-background-accent-1);
+  --kn-accent-text: var(--kn-accent);
+  // Accent as a non-text indicator (the active tab underline on the dark bar, 3:1); a brand colour
+  // under 3:1 there gets a lighter variant in the dark theme.
+  --kn-accent-line: var(--kn-accent);
+  --kn-accent-on: var(--tui-text-primary-on-accent-1);
+  --kn-header-background: var(--tui-background-elevation-1);
+
+  // Hybrid card surface on the grey board columns (`--kn-column-bg`).
+  --kn-card-bg: var(--tui-background-elevation-2);
+  --kn-card-border: var(--tui-border-normal);
+  --kn-card-shadow: 0 1px 1px rgb(0 0 0 / 0.08);
+  --kn-card-shadow-hover: var(--tui-shadow-small);
+  --kn-card-band-line: rgb(0 0 0 / 0.3);
+  --kn-column-bg: var(--tui-background-base-alt);
+
+  // Legacy window colours of the project navigation icons.
+  --kn-nav-backlog: var(--tui-status-info);
+  --kn-nav-planning: var(--kn-state-PLANNED);
+  --kn-nav-board: var(--tui-status-info);
+  --kn-nav-features: color-mix(in srgb, var(--tui-text-action) 50%, var(--kn-state-PLANNED));
+  --kn-nav-kanban: var(--tui-chart-categorical-15);
+  --kn-nav-reports: var(--tui-status-warning);
+  --kn-nav-docs: var(--tui-chart-categorical-06);
+  --kn-nav-members: var(--tui-status-positive);
+  --kn-nav-settings: var(--tui-text-secondary);
+
+  // Kanop mark (a K made of a board column and two cards), light variant; an organization brand
+  // replaces the mark through `kn-app-logo` `src`.
+  --kn-mark-stem: #334155;
+  --kn-mark-accent: #6366f1;
+}
+
+// The default accent as text on the dark header ground is 3.1:1; mixed 70% with the dark theme's
+// text colour (white) it is 5.3:1 (4.6:1 on white in the light theme, unchanged).
+[tuiTheme='dark'] {
+  // Dark columns sit below the page and the cards above it, as in the light theme.
+  --kn-card-bg: var(--tui-background-elevation-3);
+  --kn-card-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+  --kn-card-band-line: rgb(255 255 255 / 0.4);
+  --kn-column-bg: color-mix(in srgb, var(--tui-background-base) 75%, black);
+  --kn-accent-text: color-mix(in srgb, var(--kn-accent) 70%, var(--tui-text-primary));
+  --kn-mark-stem: #e2e8f0;
+  --kn-mark-accent: #818cf8;
+  // Taiga's 75 % black behind dialogs and drawers turned the dark page black (docs tree drawer).
+  --tui-service-backdrop: rgb(0 0 0 / 45%);
+}
+
+// Taiga's hover colour of action text moves towards the ground (3.4:1 on white, about 3.5:1 on the
+// dark grounds). Mixed with the theme's text colour it moves away from it in both themes (about
+// 6.4:1 on a light card, 5.4:1 on a dark one).
+:root,
+[tuiTheme] {
+  --tui-text-action-hover: color-mix(in srgb, var(--tui-text-action) 75%, var(--tui-text-primary));
+}
+
+// A link shows no underline in Taiga until hovered, and only a dashed one if any; its focus ring
+// is a 1px pale grey line inside the text. Hover and keyboard focus both underline it, and the
+// focus gets the app's ring.
+[tuiLink]:is(a, button):not(:disabled):is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: currentColor;
+}
+
+// A link in a notification keeps the text colour and is underlined at rest: its hover thickens the
+// line instead.
+[tuiLink][data-appearance='']:is(a, button):not(:disabled):is(:hover, :focus-visible) {
+  text-decoration-thickness: 2px;
+}
+
+// The accent ring is under 3:1 on the dark warning ground: a text-coloured link gets a text-coloured
+// ring.
+[tuiLink][data-appearance=''][data-appearance]:focus-visible:not([data-focus='false']) {
+  outline-color: currentColor;
+}
+
+// Outweighs Taiga's grey focus outline of appearances, injected after this sheet.
+[tuiLink][data-appearance]:focus-visible:not([data-focus='false']) {
+  outline: 2px solid var(--kn-accent-text);
+  outline-offset: 2px;
+}
+
+// Delete and other destructive entries of a menu. Taiga's option colour outweighs a single class.
+tui-data-list [tuiOption].kn-destructive {
+  color: var(--tui-text-negative);
+}
+
+// Taiga lights both the option under the pointer and the focused one: once the arrow keys move the
+// focus away from the pointer, only the focused option stays lit.
+tui-data-list:has([tuiOption]:focus) [tuiOption]:hover:not(:focus):not(:disabled) {
+  background: transparent;
+}
+
+// Taiga marks the focused option with a 4% ground only, hardly visible (none on the dark theme):
+// the keyboard focus gets the app's focus ring, drawn as a shadow since Taiga forces outline: none.
+tui-data-list [tuiOption]:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--kn-accent-text);
+}
+
+// The breadcrumb's "…" menu opens towards the end of the line: on a phone it ran into the window
+// edge. The margin keeps it off the edge (Taiga places the menu in the room left after it).
+tui-dropdown:has(.kn-crumbs-menu) {
+  margin-inline-end: 1rem;
+}
+
+// Intro line under the title of a settings section.
+// Tab bar of the story and task details: the "More" tab measures 1.3px past the panel width in some
+// labels (fr "Plus" with Tasks selected), which gave the panel a horizontal scroll; clipped, the
+// tab bar never overflows it.
+.kn-details-tabs {
+  max-inline-size: 100%;
+  overflow-x: clip;
+}
+
+// Taiga hides the overflow of the bar, which cut the focus ring of the tabs: the bar clips only
+// sideways, a ring's width past its edge.
+tui-tabs-with-more.kn-details-tabs {
+  overflow: clip visible;
+  overflow-clip-margin: 0.25rem;
+}
+
+// Size m spaces the tabs by 1rem, but only inside tui-tabs: the "More" button beside it kept the
+// default 1.5rem while Taiga counts 1rem when it decides how many tabs fit, so "Plus" ran 3px past
+// the panel at 375px.
+.kn-details-tabs[data-size='m'] {
+  --tui-tab-margin: 1rem;
+}
+
+// Keyboard focus of the tabs and of "More": the accent ring of the project tabs, rounded, instead
+// of Taiga's grey square outline.
+// The tabs have no padding: the ring stands off the label, and the entries of the "More" menu get
+// the ring of the app's menus.
+.kn-details-tabs [tuiTab]:focus-visible {
+  outline: 2px solid var(--kn-accent-text);
+  outline-offset: 2px;
+  border-radius: var(--tui-radius-s);
+}
+
+// Doubled attribute: Taiga's own rule for the menu entries removes any shadow on focus.
+tui-dropdown [tuiTab][tuiTab]:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--kn-accent-text);
+}
+
+.kn-section-hint {
+  margin: 0;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}
+
+// Fields side by side in a tuiForm (first and last name), stacked when the form is narrow; each
+// field keeps its tui-error under it.
+.kn-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+
+// Table (Taiga tuiTable) that becomes a stacked list at 768px and below: one block per row, each
+// cell on its own line, labelled by its `data-label` (the column header, hidden there); a cell
+// without `data-label` (the member, the actions) takes the whole line, an empty cell is dropped.
+// The doubled class outweighs Taiga's cell rules (`:host-context(table[data-size])`, 0-2-1).
+.kn-stacked-table {
+  inline-size: 100%;
+
+  td {
+    vertical-align: middle;
+  }
+
+  @media #{breakpoints.$phone} {
+    &,
+    > tbody {
+      display: block;
+    }
+
+    > thead {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    > tbody > tr {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 0.75rem;
+      border: 1px solid var(--tui-border-normal);
+      border-radius: var(--tui-radius-m);
+      background: var(--tui-background-base);
+    }
+
+    > tbody > tr + tr {
+      margin-block-start: 0.5rem;
+    }
+
+    &.kn-stacked-table td[tuiTd] {
+      display: block;
+      block-size: auto;
+      padding: 0;
+      border: none;
+      background: none;
+      text-align: start;
+      min-inline-size: 0;
+
+      &[data-label] {
+        display: grid;
+        grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr);
+        align-items: center;
+        justify-items: start;
+        gap: 0.75rem;
+
+        &::before {
+          content: attr(data-label);
+          color: var(--tui-text-secondary);
+          font: var(--tui-typography-body-s);
+        }
+      }
+
+      &:empty {
+        display: none;
+      }
+    }
+  }
+}
+
+.kn-form-field {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+// tuiForm pulls every tui-error up by its gap (0-2-1), but a row field has no gap to cancel.
+[tuiForm] .kn-form-row > .kn-form-field > tui-error {
+  margin-block-start: 0;
+}
+
+// Label / value list of a card (team owner, velocity, projects): label column, then the value;
+// stacked on narrow screens.
+.kn-facts {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.kn-fact {
+  display: grid;
+  grid-template-columns: minmax(8rem, 12rem) minmax(0, 1fr);
+  gap: 0.75rem;
+
+  > dt {
+    color: var(--tui-text-secondary);
+  }
+
+  > dd {
+    margin: 0;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @media #{breakpoints.$phone} {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+}
+
+.kn-visually-hidden {
+  @include visually-hidden.visually-hidden;
+}
+
+// Shared drag and drop look (shared/drop-list sets the preview class and container, core/drag
+// sets the body classes). The preview is the CDK clone of the card, rendered in the list itself
+// and shown in the top layer, so the card keeps its own styles and the theme.
+.kn-dragging,
+.kn-dragging * {
+  cursor: grabbing !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+// The CDK swaps the grabbed card for its slot as the drag starts, and the browser's scroll anchoring
+// answered by scrolling the page down (by a whole card when the card was half under the top bar).
+// The rule follows the slot, not `.kn-dragging`: that class comes after the layout that scrolls.
+html:has(.cdk-drag-placeholder) {
+  overflow-anchor: none;
+}
+
+// Hints belong to hovering, not to dragging: the grabbed card's hints would open anchored to its
+// hidden original and the other cards' ones under the preview.
+.kn-dragging tui-hint,
+.kn-drag-settling tui-hint {
+  display: none;
+}
+
+// A chart hint opens beside its category, over the next one: it must let the pointer through, or
+// the next category never gets hovered and the hint keeps showing the previous one.
+tui-hint:has(.kn-report-hint) {
+  pointer-events: none;
+}
+
+// drop-shadow follows the note's clipped corner, a box-shadow would draw the full rectangle.
+// No scale on the preview: it would also scale the CDK translate and drift away from the pointer.
+.kn-drag-preview {
+  filter: drop-shadow(var(--tui-shadow-popup));
+
+  // The card in hand tilts a little; `rotate` on the card, since the CDK owns the preview's
+  // transform.
+  .kn-card {
+    rotate: 1.5deg;
+  }
+
+  &.cdk-drag-animating {
+    transition: transform var(--tui-duration-fast) ease;
+  }
+}
+
+// The black shadow does not show on the dark page: a light rim around the card lifts it.
+[tuiTheme='dark'] .kn-drag-preview {
+  filter: drop-shadow(0 0 1px var(--tui-border-hover)) drop-shadow(var(--tui-shadow-popup));
+}
+
+// Legacy placeholder: an empty dashed slot of the card's size where the card will land.
+.cdk-drop-list > .cdk-drag.cdk-drag-placeholder {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  outline: 1px dashed var(--tui-status-info);
+  outline-offset: -1px;
+  opacity: 1;
+
+  > * {
+    visibility: hidden;
+  }
+}
+
+.cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder, .cdk-drag-preview) {
+  transition: transform var(--tui-duration-fast) ease;
+}
+
+// Lists that accept the dragged card (its own list included), then the one under the pointer
+// (where it lands), stronger.
+.cdk-drop-list-receiving,
+.kn-drop-source {
+  outline: 1px dashed var(--tui-status-info);
+  outline-offset: -1px;
+}
+
+.cdk-drop-list-dragging {
+  background: var(--tui-status-info-pale);
+  outline: 2px solid var(--tui-status-info);
+  outline-offset: -2px;
+}
+
+// Lists that refuse the card: dimmed (the pointer is then outside every list, see below).
+.kn-dragging
+  .cdk-drop-list:not(
+    .cdk-drop-list-receiving,
+    .cdk-drop-list-dragging,
+    .cdk-drop-list-disabled,
+    .kn-drop-source
+  ) {
+  opacity: 0.5;
+  transition: opacity var(--tui-duration-fast) ease;
+}
+
+// Pointer outside every list: releasing cancels, so nothing reads as a target any more and the
+// pointer says so. The forbidden cursor is a blank layer over the page (core/drag), not a cursor
+// rule for every element: those restyled the whole page at each crossing between two lists.
+.kn-drag-blocker {
+  display: none;
+}
+
+.kn-dragging.kn-drag-outside .kn-drag-blocker {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: block;
+  cursor: not-allowed !important;
+}
+
+.kn-drag-outside {
+  .cdk-drop-list-receiving,
+  .kn-drop-source,
+  .cdk-drop-list-dragging {
+    background: none;
+    outline: none;
+  }
+
+  // The slot goes blank but keeps its box: collapsing it moved every row below mid-drag when the
+  // pointer crossed a row header or a gap.
+  .cdk-drop-list > .cdk-drag.cdk-drag-placeholder {
+    outline-color: transparent;
+  }
+}
+
+// A cancelled drag (Escape, release outside) ends at once: no settle animation towards a slot.
+.kn-drag-cancelled .kn-drag-preview {
+  visibility: hidden;
+}
+
+.kn-drag-cancelled .kn-drag-preview.cdk-drag-animating,
+.kn-drag-outside .kn-drag-preview.cdk-drag-animating {
+  transition: none;
+}
+
+.kn-skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.kn-skeleton-row {
+  block-size: 2.5rem;
+  overflow: hidden;
+}
+
+// Taiga centres a dialog in the viewport, so a form that grows (chips wrapping, an error under a field)
+// moves up by half the growth. Opened with `appearance: 'taiga kn-dialog-top'` it keeps its top edge and
+// grows downwards only.
+tui-dialog[data-appearance~='kn-dialog-top'] {
+  align-self: start;
+}
+
+// Taiga keeps a 2.5rem margin around a dialog at any width: on a phone that left a 15rem column where
+// labels were cut. [data-size] outranks Taiga's rule.
+@media #{breakpoints.$phone} {
+  tui-dialog[data-appearance~='taiga'][data-size] {
+    max-inline-size: calc(100vw - 1.5rem);
+    margin: 0.75rem;
+    padding: 1.25rem;
+  }
+}
+
+// Every page keeps its actions at the top (window bar, page header), so notifications stack at the
+// bottom right for the whole app (app.config.ts). Taiga exposes no offset for alerts: the open
+// assistant panel is the outermost column, so the stack moves to its left. This replaces Taiga's
+// margin, so the gap to the window edge (or the panel) is set here too.
+tui-notification-alert[data-block='end'] {
+  margin-inline-end: calc(var(--kn-assistant-width) + 1.5rem);
+
+  // A phone has no room beside an 18rem toast: it takes the width, with the dialogs' margins.
+  @media #{breakpoints.$phone} {
+    inline-size: calc(100vw - var(--kn-assistant-width) - 1.5rem);
+    margin-inline-end: calc(var(--kn-assistant-width) + 0.75rem);
+  }
+}
+
+// An open details drawer covers the right side below the header: wide screens move the stack to
+// the left of the drawer, narrower ones lift it above the drawer's sticky Save footer
+// (0.75rem padding x2 + size m button + border).
+@media (min-width: 58rem) {
+  body:has(kn-details-drawer.open) tui-notification-alert[data-block='end'] {
+    margin-inline-end: calc(var(--kn-details-drawer-width) + var(--kn-assistant-width) + 1.5rem);
+  }
+}
+
+@media (max-width: 57.99rem) {
+  body:has(kn-details-drawer.open) tui-notification-alert[data-block='end']:last-of-type {
+    margin-block-end: 5.5rem;
+  }
+}
+
+// Dialogs keep their buttons at the bottom (full screen on a phone, nearly full width on a tablet,
+// tall ones on a desktop), and some stay open to show a save error: while one is open the stack goes
+// back to the top, where only the overlay and the dialog's title sit. [tuiAlert] outranks Taiga's own
+// data-block and nth-of-type rules.
+// When a notification covers the focused element and cannot be lifted above it (`AlertPlacement`),
+// the stack goes there too.
+body:has(tui-dialog) tui-notification-alert[tuiAlert][data-block='end'],
+body[data-kn-alerts='top'] tui-notification-alert[tuiAlert][data-block='end'] {
+  align-self: start;
+
+  @for $i from 1 through 10 {
+    &:nth-of-type(#{$i}) {
+      grid-row: 4 + $i;
+    }
+  }
+}
+
+// A notification over the focused element lifts the stack just above it (`AlertPlacement`). The
+// lift includes the bottom margin the last alert had, so it replaces the rules above.
+body[data-kn-alerts='lift'] tui-notification-alert[tuiAlert][data-block='end']:last-of-type {
+  margin-block-end: var(--kn-alerts-lift);
+}
+
+// Outside a dialog the header is not covered by an overlay: the moved stack starts below it.
+body[data-kn-alerts='top'] tui-notification-alert[tuiAlert][data-block='end']:first-of-type {
+  margin-block-start: calc(var(--kn-header-height) + 0.5rem);
+}
+
+// Read-only fields: Taiga marks the textfield of a readonly control with data-mode="readonly".
+// Nothing can be picked or cleared there, so the end icon (select chevron, calendar) and the
+// required mark are affordances that only suggest the field is editable.
+tui-textfield[tuiIcons][data-icon-end][data-mode~='readonly'] {
+  --t-end: 0rem;
+
+  &::after {
+    display: none;
+  }
+}
+
+tui-textfield[data-mode~='readonly'] .kn-required {
+  display: none;
+}
+
+.kn-color-chip {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--tui-border-normal);
+}
+
+// Every page starts under the page header and uses the whole width, ultrawide screens included:
+// a centred column left wide empty bands on both sides. Single forms stop at
+// `--kn-page-width-narrow` and fields at `--kn-field-width`, left-aligned.
+// The routed page is inserted after the outlet, never inside it: as an empty flex or grid item the
+// outlet only added a gap above the page.
+router-outlet {
+  display: none;
+}
+
+.kn-page {
+  box-sizing: border-box;
+  inline-size: 100%;
+}
+
+.kn-page-narrow {
+  max-inline-size: var(--kn-page-width-narrow);
+}
+
+.kn-field-width {
+  max-inline-size: var(--kn-field-width);
+}
+
+// Legacy window toolbar, now the page header's toolbar row (`kn-page-toolbar`): a darker band
+// across the window, context on the left (pills, sprint summary), filters and view controls on the
+// right.
+.kn-window-bar {
+  position: sticky;
+  inset-block-start: var(--kn-header-height);
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: -1rem -1rem 0;
+  padding: 0.5rem 1rem;
+  // neutral-1 is translucent: laid over the base colour so what scrolls under the bar stays hidden.
+  background: linear-gradient(var(--tui-background-neutral-1) 0 0), var(--tui-background-base);
+  border-block-end: 1px solid var(--tui-border-normal);
+
+  // On a phone the bar wraps onto several rows: stuck, it took a third of the screen with the
+  // top bar and a board's column titles. It scrolls away there (WindowBarHeight then reports 0).
+  @media #{breakpoints.$phone} {
+    position: static;
+  }
+}
+
+// Column headers of a board (`shared/sticky-head`), stuck under the window bar. Opaque, so the
+// cards scrolling under them stay hidden; under the window bar (z-index 3) and the details drawer.
+.kn-sticky-head {
+  position: sticky;
+  inset-block-start: calc(var(--kn-header-height) + var(--kn-window-bar-height));
+  z-index: 2;
+  overflow: hidden;
+  background: var(--tui-background-base);
+}
+
+.kn-window-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  // As tall as an s button: a bar without actions (a stakeholder's) keeps its height.
+  min-block-size: var(--tui-height-s, 2rem);
+}
+
+.kn-window-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+
+// Grid of sticky notes (backlog, planning columns): the whole note is the drag source and opens
+// the details on click.
+.kn-note-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// One note per line on a phone: a note of the chosen size left half the width empty.
+@media #{breakpoints.$phone} {
+  .kn-note-grid:not(.kn-note-grid-list) {
+    --kn-note-width: 100%;
+
+    > .kn-note-item,
+    .kn-note-open {
+      inline-size: 100%;
+    }
+  }
+}
+
+.kn-note-item {
+  position: relative;
+
+  &.cdk-drag:not(.cdk-drag-disabled) .kn-note-open {
+    cursor: grab;
+  }
+}
+
+.kn-note-open {
+  display: block;
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+
+  // Rounded accent ring, off the card: on a folded note (feature) it also stays clear of the
+  // selection ring and glow. A ring drawn with drop-shadows to follow the fold, stacked on the
+  // selection's, stalled the rendering of the page.
+  &:focus-visible {
+    outline: 2px solid var(--kn-accent-text);
+    outline-offset: 3px;
+    border-radius: var(--kn-card-radius);
+
+    @media (forced-colors: active) {
+      outline-color: Highlight;
+    }
+  }
+}
+
+// The page scrolls under the fixed top bar: an element scrolled into view stays below it.
+// `--kn-doc-stuck-editor`: the doc editor's header and tools, stuck under the bar while it is open.
+html {
+  scroll-padding-block-start: calc(
+    var(--kn-header-height) + var(--kn-window-bar-height) + var(--kn-doc-stuck-editor, 0px)
+  );
+}
+
+// Legacy sticky note shell (story and feature notes): flat colored square with a gradient and a
+// folded top-right corner carrying the uid.
+.kn-note {
+  // The uid sits under the fold's diagonal: three digits plus their height need about three times
+  // the font size, more than 2rem once the user enlarges the text.
+  --kn-note-corner: max(2rem, calc(var(--kn-note-meta-size) * 3));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  box-sizing: border-box;
+  inline-size: var(--kn-note-width, 11.375rem);
+  block-size: var(--kn-note-height, 9.125rem);
+  padding: 0.5rem;
+  padding-block-start: 1.25rem;
+  overflow: hidden;
+  font: var(--tui-typography-body-xs);
+  text-align: start;
+  color: var(--kn-note-fg);
+  isolation: isolate;
+
+  // The colour and the folded corner are a backdrop layer: a clip-path on the note itself would
+  // also cut the ring and the halo of the selected note (`note-folded-glow`).
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    @include note-surface.note-fill;
+    border-radius: inherit;
+    @include note-surface.note-ring;
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--kn-note-corner)) 0,
+      100% var(--kn-note-corner),
+      100% 100%,
+      0 100%
+    );
+  }
+
+  &.selected {
+    // Room for the ring and part of the halo when the page brings the note into view.
+    scroll-margin: 0.75rem;
+    @include note-surface.note-folded-glow;
+
+    // Forced colours drop the shadows that draw the ring: a system-coloured outline instead.
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+}
+
+// Legacy: while a card is selected (shown in the details), the other cards of the page go matte.
+// Not the drag preview, which is the card in hand.
+body:has(.kn-card.selected) .kn-card:not(.selected, .kn-drag-preview *) {
+  @include card.card-matte;
+}
+
+// List rows are 0.25rem apart: the selection ring sits on the row's edge, without the halo.
+.kn-note-grid-list kn-story-note.selected {
+  outline-offset: 0;
+  box-shadow: card.$edge, var(--kn-card-shadow);
+}
+
+// The keyboard move buttons or the "…" menu of a grid card cover the effort at the end of the top
+// row (the type icon and key at its start stay readable).
+.kn-note-grid:not(.kn-note-grid-list)
+  .kn-note-item:is(:hover, :focus-within, :has([aria-expanded='true'])):has(
+    .kn-note-controls.move,
+    .kn-note-controls.menu
+  )
+  kn-story-note
+  .effort {
+  visibility: hidden;
+}
+
+.kn-note-corner {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  inline-size: var(--kn-note-corner);
+  block-size: var(--kn-note-corner);
+  padding: 0 0 0.0625rem 0.125rem;
+  font-size: var(--kn-note-meta-size);
+  line-height: 1;
+  color: var(--kn-note-fold-text);
+  background: linear-gradient(to bottom left, transparent 50%, var(--kn-note-fold) 50%);
+}
+
+// The corner holds three digits; a fourth would run past its diagonal, so the fold grows.
+.kn-note.kn-note-long-uid:not(.kn-note-grid-list *) {
+  --kn-note-corner: max(2rem, calc(var(--kn-note-meta-size) * 3.75));
+}
+
+// Legacy display modes of a note grid: small notes (default), large notes, or one row per note.
+.kn-note-grid-grid {
+  --kn-note-width: 12.8125rem;
+  --kn-note-height: 12.75rem;
+  // Lines of a story name: a large note has room for six, four above the feature and tags rows.
+  --kn-note-name-lines: 6;
+  --kn-note-name-lines-chips: 5;
+}
+
+.kn-note-grid-list {
+  // The rows adapt to the width of the list (with the details panel open it is about 65% of the
+  // window), see the container queries in shared/story-note.
+  container-type: inline-size;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  --kn-note-width: 100%;
+  --kn-note-height: auto;
+  --kn-feature-note-width: 100%;
+  --kn-feature-note-height: auto;
+  --kn-note-corner: 1.25rem;
+
+  .kn-note-item,
+  .kn-note-open {
+    inline-size: 100%;
+  }
+
+  .kn-note {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.375rem 4.25rem 0.375rem 0.75rem;
+  }
+
+  .kn-note-name {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    -webkit-line-clamp: 1;
+  }
+
+  .kn-note-bottom {
+    margin-block-start: 0;
+  }
+}
+
+// Note controls (keyboard move, "..." menu) show on hover and focus, over the note.
+.kn-note-controls {
+  position: absolute;
+  display: flex;
+  gap: 0.125rem;
+  opacity: 0;
+}
+
+// Keyboard move buttons: on the top edge left of the folded corner (the uid slot's side in list
+// mode, centred on the row), clear of the name, tags, counters and state.
+.kn-note-controls.move {
+  inset-block-start: 0.125rem;
+  inset-inline-end: var(--kn-note-corner, 2rem);
+}
+
+// A card has no folded corner: the buttons sit in its top-right corner.
+.kn-note-item:has(kn-story-note) .kn-note-controls.move {
+  inset-inline-end: 0.25rem;
+}
+
+// The "…" menu of a story card (planning, Kanban) takes the same corner; one row of the list mode
+// centres it like the move buttons (below).
+.kn-note-controls.menu {
+  inset-block-start: 0.125rem;
+}
+
+.kn-note-item:has(kn-story-note) .kn-note-controls.menu {
+  inset-inline-end: 0.25rem;
+}
+
+.kn-note-grid-list .kn-note-controls:is(.move, .menu) {
+  inset-block: 50% auto;
+  inset-inline-end: 0.75rem;
+  transform: translateY(-50%);
+}
+
+// A two-line list row (shared/story-note, narrowest list): the buttons take the top corner, over the
+// effort and state, which hide exactly while the buttons show.
+@container (max-width: 40rem) {
+  .kn-note-grid-list .kn-note-controls:is(.move, .menu) {
+    inset-block: 0.375rem auto;
+    inset-inline-end: 0.25rem;
+    transform: none;
+  }
+
+  .kn-note-grid-list
+    .kn-note-item:not(.kn-dragging *):is(
+      :hover,
+      :has(.kn-note-controls:focus-within),
+      :has(.kn-note-controls [aria-expanded='true'])
+    ):has(.kn-note-controls.move, .kn-note-controls.menu)
+    kn-story-note
+    :is(.effort, .state) {
+    visibility: hidden;
+  }
+}
+
+.kn-note-item:hover .kn-note-controls,
+.kn-note-controls:focus-within,
+.kn-note-controls:has([aria-expanded='true']) {
+  opacity: 1;
+}
+
+// Hover belongs to pointing: while dragging, the card under the pointer (and the preview) must not
+// reveal its controls. `!important` because the task card reveals them from its own stylesheet.
+.kn-dragging .kn-note-controls:not(:focus-within, :has([aria-expanded='true'])) {
+  opacity: 0 !important;
+}
+
+// Legacy state marker: a colored dot before the state name (sprint, release, task board header).
+.kn-state-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font: var(--tui-typography-body-s);
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    flex: none;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    background: var(--kn-dot, var(--kn-state-TODO));
+    border-radius: 50%;
+  }
+}
+
+// Board and Kanban column title: uppercase name, card count, a check on a done column.
+.kn-column-title {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-inline-size: 0;
+  margin: 0;
+  font: var(--tui-typography-body-s);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--tui-text-secondary);
+}
+
+.kn-column-count {
+  flex: none;
+  font-weight: normal;
+}
+
+.kn-column-done {
+  flex: none;
+  font-size: var(--kn-icon-s);
+  color: var(--tui-text-positive);
+}
+
+// Legacy date chips ("19/10 | 06/11").
+.kn-date-chips {
+  padding: 0.125rem 0.5rem;
+  font: var(--tui-typography-body-xs);
+  white-space: nowrap;
+  background: var(--tui-background-neutral-1);
+  border-radius: var(--tui-radius-xs);
+}
+
+// A tag label on a note filters by its tag (story list), so it reads as clickable.
+.kn-note-open [data-tag]:hover {
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+// Group labels of every data list (`tui-opt-group` draws its label in `::before` and breaks it
+// mid-word): one line with an ellipsis, without widening the list past its dropdown. There is no
+// element to hang a hint on (`kn-sprint-group-list` draws its own label to get one).
+tui-data-list tui-opt-group::before {
+  contain: inline-size;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  word-break: normal;
+}
+
+// Move menus: bounded width, one-line options (the template wraps the text in a `tuiHintOverflow`
+// span) and a gutter from the viewport edge, which the anchored dropdown otherwise touches.
+tui-data-list.kn-move-menu {
+  min-inline-size: 12rem;
+  max-inline-size: min(22rem, calc(100vw - 1rem));
+}
+
+tui-dropdown:has(.kn-move-menu) {
+  margin-inline: 0.5rem;
+}
+
+// Delete closes the card menu and stays in sight however long its move lists are: the dropdown
+// scrolls under it (at 1280x800 it was below the fold of the menu). It spans the list's padding,
+// on the dropdown's own background, and an option reached with the keyboard stops above it.
+tui-dropdown:has(.kn-move-menu-end) {
+  scroll-padding-block-end: 3.5rem;
+}
+
+tui-dropdown .kn-move-menu .kn-move-menu-end {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+  background: var(--tui-background-elevation-1);
+  box-shadow: 0 -1px var(--tui-border-normal);
+}
+
+// Dates that show their exact value as a hint are focusable: same focus ring as the controls around them.
+time[tabindex]:focus-visible {
+  outline: 2px solid var(--tui-border-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+// Taiga's range calendar lays its presets beside the calendar, at least 30rem wide: cut on a phone.
+// There the presets go under the calendar, in the dropdown's width. `:not(._mobile)` matches the
+// component's own selector, which outweighed a class alone (the dropdown stayed 30rem wide).
+// Taiga caps it at 20.25rem, 6px short of a six-week month: the dropdown scrolled for nothing.
+tui-calendar-range.kn-range-calendar:not(._mobile) {
+  max-block-size: none;
+}
+
+@media #{breakpoints.$phone} {
+  tui-calendar-range.kn-range-calendar:not(._mobile) {
+    flex-direction: column;
+    align-items: stretch;
+    min-inline-size: 0;
+
+    .t-calendar {
+      position: static;
+      border-inline-end: 0;
+    }
+  }
+}
+
+// Printing the cards page (`kn-print-cards`): A4 landscape for its sheet only, and nothing of the
+// shell around it (header, sidebars, page header, assistant), so the cards alone reach the paper.
+@page kn-print-cards {
+  size: A4 landscape;
+  margin: 10mm;
+}
+
+@media print {
+  body:has(.kn-print-sheet) {
+    page: kn-print-cards;
+    background: #fff;
+
+    :is(
+      [tuiNavigationHeader],
+      kn-project-sidebar,
+      kn-account-sidebar,
+      kn-sidebar,
+      kn-page-header,
+      .skip-link,
+      [data-kn-assistant-column]
+    ) {
+      display: none !important;
+    }
+
+    :is([tuiNavigationMain], [data-testid='kn-project-layout'], .kn-print-page) {
+      padding: 0 !important;
+      border: 0 !important;
+    }
+
+    // The shell fills the viewport on screen; on paper that height alone would add a blank sheet.
+    :is(tui-root, kn-shell, kn-shell .body, [tuiNavigationMain]) {
+      min-block-size: 0 !important;
+    }
+  }
+}

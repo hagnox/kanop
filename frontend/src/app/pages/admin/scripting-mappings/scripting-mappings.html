@@ -1,0 +1,119 @@
+<ng-template #fileTable let-files let-kind="kind">
+  <div class="scroll">
+    <table
+      tuiTable
+      class="table"
+      [attr.data-testid]="'kn-scripting-' + kind + '-table'"
+      [columns]="columns"
+    >
+      <thead>
+        <tr>
+          <th tuiTh>{{ 'admin.scripting.columns.name' | transloco }}</th>
+          <th tuiTh>{{ 'admin.scripting.columns.file' | transloco }}</th>
+          <th tuiTh>{{ 'admin.scripting.columns.status' | transloco }}</th>
+          <th tuiTh>{{ 'admin.scripting.columns.message' | transloco }}</th>
+          <th tuiTh>
+            <span class="kn-visually-hidden">{{ 'project.members.actions' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody tuiTbody [data]="files">
+        @for (file of files; track file.name) {
+          <tr [attr.data-testid]="'kn-scripting-' + kind + '-row-' + file.name">
+            <td tuiTd class="strong">{{ file.name }}</td>
+            <td tuiTd class="mono">{{ file.file }}</td>
+            <td tuiTd><kn-script-status-badge [status]="file.status" /></td>
+            <td tuiTd>
+              <span class="text" tuiHintOverflow [class.error]="!!file.message">{{
+                file.message ?? file.summary
+              }}</span>
+            </td>
+            <td tuiTd>
+              <div class="actions">
+                @if (kind === 'mappings') {
+                  <button
+                    tuiButton
+                    appearance="secondary"
+                    iconStart="@tui.flask-conical"
+                    size="s"
+                    type="button"
+                    [attr.data-testid]="'kn-scripting-mappings-dry-run-button-' + file.name"
+                    [disabled]="file.status !== 'OK' || !!busy()"
+                    [loading]="busy() === 'dry-' + file.name"
+                    (click)="dryRun(file)"
+                  >
+                    {{ 'admin.scripting.dryRun' | transloco }}
+                  </button>
+                  <button
+                    tuiButton
+                    appearance="primary"
+                    iconStart="@tui.play"
+                    size="s"
+                    type="button"
+                    [attr.data-testid]="'kn-scripting-mappings-apply-button-' + file.name"
+                    [disabled]="file.status !== 'OK' || !!busy()"
+                    [loading]="busy() === 'apply-' + file.name"
+                    (click)="apply(file)"
+                  >
+                    {{ 'admin.scripting.apply' | transloco }}
+                  </button>
+                } @else {
+                  <button
+                    tuiButton
+                    appearance="secondary"
+                    iconStart="@tui.play"
+                    size="s"
+                    type="button"
+                    [attr.data-testid]="'kn-scripting-schedules-run-button-' + file.name"
+                    [disabled]="file.status !== 'OK' || !!busy()"
+                    [loading]="busy() === 'run-' + file.name"
+                    (click)="runNow(file)"
+                  >
+                    {{ 'admin.scripting.runNow' | transloco }}
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</ng-template>
+
+@if (mappings().length) {
+  <ng-container
+    [ngTemplateOutlet]="fileTable"
+    [ngTemplateOutletContext]="{ $implicit: mappings(), kind: 'mappings' }"
+  />
+} @else {
+  <tui-block-status size="m" data-testid="kn-scripting-mappings-empty">
+    <h4>{{ 'admin.scripting.noFiles' | transloco }}</h4>
+  </tui-block-status>
+}
+
+@if (shown(); as shown) {
+  <section
+    class="report"
+    data-testid="kn-scripting-mappings-report"
+    [attr.data-applied]="shown.applied"
+  >
+    <header tuiHeader="h6">
+      <h3 tuiTitle>
+        {{ (shown.applied ? 'admin.scripting.apply' : 'admin.scripting.dryRun') | transloco }}:
+        {{ shown.name }}
+      </h3>
+    </header>
+    <kn-mapping-report [report]="shown.report" />
+  </section>
+}
+
+@if (schedules().length) {
+  <header tuiHeader="h6">
+    <h3 tuiTitle>{{ 'admin.scripting.schedules' | transloco }}</h3>
+  </header>
+  <ng-container
+    [ngTemplateOutlet]="fileTable"
+    [ngTemplateOutletContext]="{ $implicit: schedules(), kind: 'schedules' }"
+  />
+}

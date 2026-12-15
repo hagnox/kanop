@@ -1,0 +1,151 @@
+<div class="head">
+  <h2 class="title" id="kn-scm-connections-title">{{ 'scm.connections.title' | transloco }}</h2>
+  @if (editable() && editing() === null) {
+    <button
+      tuiButton
+      size="s"
+      appearance="secondary"
+      type="button"
+      iconStart="@tui.plus"
+      data-testid="kn-scm-new"
+      (click)="startNew()"
+    >
+      {{ 'scm.connections.new' | transloco }}
+    </button>
+  }
+</div>
+<p class="kn-section-hint">{{ 'scm.connections.hint' | transloco }}</p>
+
+@if (editing()?.kind === 'new') {
+  <kn-scm-connection-form
+    [projectId]="projectId()"
+    (saved)="onSaved($event)"
+    (cancelled)="onCancelled()"
+    (sectionError)="sectionError.emit($event)"
+  />
+}
+
+@if (connections().length === 0) {
+  <p class="kn-section-hint" data-testid="kn-scm-connections-empty">
+    {{ (editable() ? 'scm.connections.emptyEditable' : 'scm.connections.empty') | transloco }}
+  </p>
+} @else {
+  <ul class="connections" data-testid="kn-scm-connections-list">
+    @for (connection of connections(); track connection.id) {
+      <li class="connection" [attr.data-testid]="'kn-scm-connection-' + connection.id">
+        <div class="summary">
+          <tui-icon [icon]="icon[connection.type]" aria-hidden="true" />
+          <span
+            class="name"
+            tuiHintOverflow
+            [attr.data-testid]="'kn-scm-connection-' + connection.id + '-name'"
+            >{{ connection.name }}</span
+          >
+          <span tuiBadge size="s" appearance="neutral">{{
+            'scm.type.' + connection.type | transloco
+          }}</span>
+          <span class="spacer"></span>
+          <button
+            tuiButton
+            size="xs"
+            appearance="flat"
+            type="button"
+            iconStart="@tui.webhook"
+            [attr.aria-expanded]="setupId() === connection.id"
+            [attr.data-testid]="'kn-scm-connection-' + connection.id + '-setup'"
+            (click)="toggleSetup(connection)"
+          >
+            {{ 'scm.connections.setup' | transloco }}
+          </button>
+          <button
+            tuiButton
+            size="xs"
+            appearance="flat"
+            type="button"
+            iconStart="@tui.users"
+            [attr.aria-expanded]="accountsId() === connection.id"
+            [attr.data-testid]="'kn-scm-connection-' + connection.id + '-accounts'"
+            (click)="toggleAccounts(connection)"
+          >
+            {{ 'scm.accounts.toggle' | transloco }}
+          </button>
+          @if (editable()) {
+            @if (!isEdited(connection)) {
+              <button
+                tuiIconButton
+                size="xs"
+                appearance="flat"
+                type="button"
+                iconStart="@tui.pencil"
+                [attr.aria-label]="'scm.connections.edit' | transloco: { name: connection.name }"
+                [attr.data-testid]="'kn-scm-connection-' + connection.id + '-edit'"
+                (click)="editing.set({ kind: 'edit', connection })"
+              ></button>
+            }
+            <button
+              tuiIconButton
+              size="xs"
+              appearance="action-destructive"
+              type="button"
+              iconStart="@tui.trash"
+              [attr.aria-label]="'scm.connections.delete' | transloco: { name: connection.name }"
+              [attr.data-testid]="'kn-scm-connection-' + connection.id + '-delete'"
+              (click)="remove(connection)"
+            ></button>
+          }
+        </div>
+        <div class="meta">
+          <span
+            class="url"
+            tuiHintOverflow
+            [attr.data-testid]="'kn-scm-connection-' + connection.id + '-base-url'"
+            >{{ connection.baseUrl }}</span
+          >
+          <span
+            tuiBadge
+            size="s"
+            [appearance]="connection.hasApiCredential ? 'positive' : 'neutral'"
+            [attr.data-testid]="'kn-scm-connection-' + connection.id + '-credential'"
+            >{{
+              (connection.hasApiCredential
+                ? 'scm.connections.tokenSet'
+                : 'scm.connections.tokenNotSet'
+              ) | transloco
+            }}</span
+          >
+          <span
+            tuiBadge
+            size="s"
+            [appearance]="connection.hasWebhookSecret ? 'positive' : 'warning'"
+            [attr.data-testid]="'kn-scm-connection-' + connection.id + '-secret'"
+            >{{
+              (connection.hasWebhookSecret
+                ? 'scm.connections.secretSet'
+                : 'scm.connections.secretNotSet'
+              ) | transloco
+            }}</span
+          >
+        </div>
+        @if (isEdited(connection)) {
+          <kn-scm-connection-form
+            [projectId]="projectId()"
+            [connection]="edited(connection)"
+            (saved)="onSaved($event)"
+            (cancelled)="onCancelled()"
+            (sectionError)="sectionError.emit($event)"
+          />
+        }
+        @if (setupId() === connection.id) {
+          <kn-scm-webhook-setup [connection]="connection" />
+        }
+        @if (accountsId() === connection.id) {
+          <kn-scm-accounts
+            [projectId]="projectId()"
+            [connection]="connection"
+            [editable]="editable()"
+          />
+        }
+      </li>
+    }
+  </ul>
+}

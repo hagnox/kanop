@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Hand-written test fixture in the shape iceScrum 7 writes (Project.xml() and the domain xml() methods); every name is made up. -->
+<export version="7.55">
+  <project id="1">
+    <pkey>ICE</pkey>
+    <endDate>2024-03-29 00:00:00.0</endDate>
+    <todoDate>2024-01-02 09:00:00.0</todoDate>
+    <startDate>2024-01-08 00:00:00.0</startDate>
+    <lastUpdated>2024-01-20 10:00:00.0</lastUpdated>
+    <dateCreated>2024-01-02 09:00:00.0</dateCreated>
+    <planningPokerGameType>1</planningPokerGameType>
+    <name><![CDATA[Ice demo]]></name>
+    <description><![CDATA[p. A made-up project for the import tests.]]></description>
+    <preferences id="1">
+      <hidden>true</hidden>
+      <timezone>Europe/Paris</timezone>
+      <hideWeekend>false</hideWeekend>
+      <noEstimation>false</noEstimation>
+      <autoDoneStory>false</autoDoneStory>
+      <autoDoneFeature>false</autoDoneFeature>
+      <sprintReviewHour>14:00</sprintReviewHour>
+      <dailyMeetingHour>11:00</dailyMeetingHour>
+      <limitUrgentTasks>2</limitUrgentTasks>
+      <autoInReviewStory>false</autoInReviewStory>
+      <displaySprintGoal>false</displaySprintGoal>
+      <assignOnBeginTask>true</assignOnBeginTask>
+      <displayUrgentTasks>true</displayUrgentTasks>
+      <assignOnCreateTask>false</assignOnCreateTask>
+      <sprintPlanningHour>09:00</sprintPlanningHour>
+      <releasePlanningHour>09:00</releasePlanningHour>
+      <displayRecurrentTasks>false</displayRecurrentTasks>
+      <sprintRetrospectiveHour>14:30</sprintRetrospectiveHour>
+      <estimatedSprintsDuration>14</estimatedSprintsDuration>
+      <autoCreateTaskOnEmptyStory>false</autoCreateTaskOnEmptyStory>
+      <stakeHolderRestrictedViews>false</stakeHolderRestrictedViews>
+    </preferences>
+    <teams>
+      <team uid="7f3c0a1e">
+        <velocity>0</velocity>
+        <dateCreated>2024-01-02 09:00:00.0</dateCreated>
+        <lastUpdated>2024-01-02 09:00:00.0</lastUpdated>
+        <name><![CDATA[Ice team]]></name>
+        <description><![CDATA[Made-up team]]></description>
+        <scrumMasters><user uid="u-ada"/></scrumMasters>
+        <members>
+          <user uid="u-ada">
+            <id>11</id>
+            <email>ada.frost@example.invalid</email>
+            <enabled>true</enabled>
+            <username>ada.frost</username>
+            <password>not-a-real-hash</password>
+            <lastLogin/>
+            <dateCreated>2024-01-02 09:00:00.0</dateCreated>
+            <lastUpdated>2024-01-02 09:00:00.0</lastUpdated>
+            <accountLocked>false</accountLocked>
+            <accountExpired>false</accountExpired>
+            <passwordExpired>false</passwordExpired>
+            <accountExternal>false</accountExternal>
+            <lastName><![CDATA[Frost]]></lastName>
+            <firstName><![CDATA[Ada]]></firstName>
+            <preferences id="11">
+              <menu project="1"/>
+              <language>en</language>
+              <activity/>
+              <filterTask/>
+              <colorScheme/>
+              <widgets/>
+            </preferences>
+            <teams><team uid="7f3c0a1e"/></teams>
+          </user>
+          <user uid="u-bo">
+            <id>12</id>
+            <email>bo.snow@example.invalid</email>
+            <enabled>true</enabled>
+            <username>bo.snow</username>
+            <password>not-a-real-hash</password>
+            <lastLogin/>
+            <dateCreated>2024-01-02 09:00:00.0</dateCreated>
+            <lastUpdated>2024-01-02 09:00:00.0</lastUpdated>
+            <accountLocked>false</accountLocked>
+            <accountExpired>false</accountExpired>
+            <passwordExpired>false</passwordExpired>
+            <accountExternal>false</accountExternal>
+            <lastName><![CDATA[Snow]]></lastName>
+            <firstName><![CDATA[Bo]]></firstName>
+            <preferences id="12"><language>fr</language><widgets/></preferences>
+            <teams><team uid="7f3c0a1e"/></teams>
+          </user>
+        </members>
+        <owner>
+          <user uid="u-ada">
+            <id>11</id>
+            <email>ada.frost@example.invalid</email>
+            <enabled>true</enabled>
+            <username>ada.frost</username>
+            <password>not-a-real-hash</password>
+            <accountLocked>false</accountLocked>
+            <accountExpired>false</accountExpired>
+            <passwordExpired>false</passwordExpired>
+            <accountExternal>false</accountExternal>
+            <lastName><![CDATA[Frost]]></lastName>
+            <firstName><![CDATA[Ada]]></firstName>
+            <preferences id="11"><language>en</language><widgets/></preferences>
+            <teams><team uid="7f3c0a1e"/></teams>
+          </user>
+        </owner>
+      </team>
+    </teams>
+    <productOwners>
+      <user uid="u-cy">
+        <id>13</id>
+        <email>cy.hail@example.invalid</email>
+        <enabled>true</enabled>
+        <username>cy.hail</username>
+        <password>not-a-real-hash</password>
+        <accountLocked>false</accountLocked>
+        <accountExpired>false</accountExpired>
+        <passwordExpired>false</passwordExpired>
+        <accountExternal>false</accountExternal>
+        <lastName><![CDATA[Hail]]></lastName>
+        <firstName><![CDATA[Cy]]></firstName>
+        <preferences id="13"><language>en</language><widgets/></preferences>
+        <teams/>
+      </user>
+    </productOwners>
+    <stakeHolders>
+      <user uid="u-di">
+        <id>14</id>
+        <email>di.sleet@example.invalid</email>
+        <enabled>true</enabled>
+        <username>di.sleet</username>
+        <password>not-a-real-hash</password>
+        <accountLocked>false</accountLocked>
+        <accountExpired>false</accountExpired>
+        <passwordExpired>false</passwordExpired>
+        <accountExternal>false</accountExternal>
+        <lastName><![CDATA[Sleet]]></lastName>
+        <firstName><![CDATA[Di]]></firstName>
+        <preferences id="14"><language>en</language><widgets/></preferences>
+        <teams/>
+      </user>
+    </stakeHolders>
+    <features>
+      <feature uid="1">
+        <type>0</type>
+        <rank>1</rank>
+        <color>#0067e8</color>
+        <value>5</value>
+        <todoDate>2024-01-02 09:00:00.0</todoDate>
+        <doneDate/>
+        <tags><![CDATA[[ui, demo]]]></tags>
+        <name><![CDATA[Sign-up]]></name>
+        <notes><![CDATA[]]></notes>
+        <description><![CDATA[p. Everything about joining.]]></description>
+        <stories><story uid="1"/></stories>
+        <comments>
+          <comment>
+            <dateCreated>2024-01-03 10:00:00.0</dateCreated>
+            <posterId>13</posterId>
+            <posterClass>User</posterClass>
+            <body><![CDATA[Keep it short.]]></body>
+          </comment>
+        </comments>
+        <activities/>
+        <attachments/>
+      </feature>
+    </features>
+    <actors>
+      <actor uid="1"><name><![CDATA[Visitor]]></name></actor>
+      <actor uid="2"><name><![CDATA[Member]]></name></actor>
+    </actors>
+    <stories>
+      <story uid="2">
+        <type>0</type>
+        <rank>1</rank>
+        <state>3</state>
+        <value>8</value>
+        <effort>3</effort>
+        <doneDate/>
+        <plannedDate/>
+        <acceptedDate>2024-01-03 10:00:00.0</acceptedDate>
+        <todoDate>2024-01-02 09:00:00.0</todoDate>
+        <lastUpdated>2024-01-04 10:00:00.0</lastUpdated>
+        <dateCreated>2024-01-02 09:00:00.0</dateCreated>
+        <affectVersion/>
+        <frozenDate/>
+        <suggestedDate>2024-01-02 09:00:00.0</suggestedDate>
+        <estimatedDate>2024-01-04 10:00:00.0</estimatedDate>
+        <inProgressDate/>
+        <inReviewDate/>
+        <tags><![CDATA[]]></tags>
+        <name><![CDATA[Reset a password]]></name>
+        <notes><![CDATA[]]></notes>
+        <origin><![CDATA[]]></origin>
+        <description><![CDATA[As a A[2-Member], I can reset my password.]]></description>
+        <creator uid="u-cy"/>
+        <feature uid="1"/>
+        <comments/>
+        <activities/>
+        <acceptanceTests/>
+        <actors><actor uid="2"/></actors>
+        <followers/>
+        <tasks/>
+        <attachments/>
+      </story>
+      <story uid="3">
+        <type>2</type>
+        <rank>1</rank>
+        <state>1</state>
+        <value>0</value>
+        <effort/>
+        <doneDate/>
+        <plannedDate/>
+        <acceptedDate/>
+        <todoDate>2024-01-05 09:00:00.0</todoDate>
+        <lastUpdated>2024-01-05 09:00:00.0</lastUpdated>
+        <dateCreated>2024-01-05 09:00:00.0</dateCreated>
+        <affectVersion>1.0</affectVersion>
+        <frozenDate/>
+        <suggestedDate>2024-01-05 09:00:00.0</suggestedDate>
+        <estimatedDate/>
+        <inProgressDate/>
+        <inReviewDate/>
+        <tags><![CDATA[[bug]]]></tags>
+        <name><![CDATA[Error page shows a stack trace]]></name>
+        <notes><![CDATA[]]></notes>
+        <origin><![CDATA[Support]]></origin>
+        <description><![CDATA[]]></description>
+        <creator uid="u-di"/>
+        <dependsOn uid="2"/>
+        <comments/>
+        <activities/>
+        <acceptanceTests/>
+        <actors/>
+        <followers/>
+        <tasks/>
+        <attachments/>
+      </story>
+    </stories>
+    <releases>
+      <release id="10">
+        <state>2</state>
+        <endDate>2024-03-29 00:00:00.0</endDate>
+        <todoDate>2024-01-02 09:00:00.0</todoDate>
+        <doneDate/>
+        <startDate>2024-01-08 00:00:00.0</startDate>
+        <orderNumber>1</orderNumber>
+        <lastUpdated>2024-01-08 09:00:00.0</lastUpdated>
+        <dateCreated>2024-01-02 09:00:00.0</dateCreated>
+        <inProgressDate>2024-01-08 09:00:00.0</inProgressDate>
+        <firstSprintIndex>1</firstSprintIndex>
+        <name><![CDATA[First release]]></name>
+        <goal><![CDATA[]]></goal>
+        <vision><![CDATA[p. People can join on their own.]]></vision>
+        <description><![CDATA[]]></description>
+        <sprints>
+          <sprint id="20">
+            <state>2</state>
+            <endDate>2024-01-19 00:00:00.0</endDate>
+            <velocity>0.0</velocity>
+            <capacity>5.0</capacity>
+            <todoDate>2024-01-02 09:00:00.0</todoDate>
+            <doneDate/>
+            <startDate>2024-01-08 00:00:00.0</startDate>
+            <orderNumber>1</orderNumber>
+            <lastUpdated>2024-01-08 09:00:00.0</lastUpdated>
+            <dateCreated>2024-01-02 09:00:00.0</dateCreated>
+            <dailyWorkTime>8.0</dailyWorkTime>
+            <inProgressDate>2024-01-08 09:00:00.0</inProgressDate>
+            <deliveredVersion/>
+            <initialRemainingTime>12.0</initialRemainingTime>
+            <goal><![CDATA[Sign-up works]]></goal>
+            <description><![CDATA[]]></description>
+            <retrospective><![CDATA[]]></retrospective>
+            <doneDefinition><![CDATA[Tested and reviewed]]></doneDefinition>
+            <attachments/>
+            <stories>
+              <story uid="1">
+                <type>0</type>
+                <rank>1</rank>
+                <state>5</state>
+                <value>3</value>
+                <effort>5</effort>
+                <doneDate/>
+                <plannedDate>2024-01-05 10:00:00.0</plannedDate>
+                <acceptedDate>2024-01-03 10:00:00.0</acceptedDate>
+                <todoDate>2024-01-02 09:00:00.0</todoDate>
+                <lastUpdated>2024-01-09 09:00:00.0</lastUpdated>
+                <dateCreated>2024-01-02 09:00:00.0</dateCreated>
+                <affectVersion/>
+                <frozenDate/>
+                <suggestedDate>2024-01-02 09:00:00.0</suggestedDate>
+                <estimatedDate>2024-01-04 10:00:00.0</estimatedDate>
+                <inProgressDate>2024-01-09 09:00:00.0</inProgressDate>
+                <inReviewDate/>
+                <tags><![CDATA[[ui, demo]]]></tags>
+                <name><![CDATA[Sign up with an email]]></name>
+                <notes><![CDATA[]]></notes>
+                <origin><![CDATA[]]></origin>
+                <description><![CDATA[As a A[1-Visitor], I can sign up with my email.]]></description>
+                <creator uid="u-cy"/>
+                <feature uid="1"/>
+                <comments>
+                  <comment>
+                    <dateCreated>2024-01-09 11:00:00.0</dateCreated>
+                    <posterId>11</posterId>
+                    <posterClass>User</posterClass>
+                    <body><![CDATA[p. Looks good.]]></body>
+                  </comment>
+                </comments>
+                <activities/>
+                <acceptanceTests>
+                  <acceptanceTest uid="1">
+                    <state>1</state>
+                    <rank>1</rank>
+                    <creator uid="u-cy"/>
+                    <name><![CDATA[Unknown email signs up]]></name>
+                    <description><![CDATA[Given a new email, the account is created.]]></description>
+                    <activities/>
+                  </acceptanceTest>
+                </acceptanceTests>
+                <actors><actor uid="1"/></actors>
+                <followers><user uid="u-ada"/></followers>
+                <tasks>
+                  <task uid="1">
+                    <type/>
+                    <rank>1</rank>
+                    <color>#f9f157</color>
+                    <state>1</state>
+                    <blocked>false</blocked>
+                    <spent>2.0</spent>
+                    <initial>8.0</initial>
+                    <doneDate/>
+                    <estimation>6.0</estimation>
+                    <todoDate>2024-01-08 09:00:00.0</todoDate>
+                    <inProgressDate>2024-01-09 09:00:00.0</inProgressDate>
+                    <creator uid="u-ada"/>
+                    <sprint id="20"/>
+                    <responsible uid="u-ada"/>
+                    <tags><![CDATA[]]></tags>
+                    <name><![CDATA[Build the form]]></name>
+                    <notes><![CDATA[]]></notes>
+                    <description><![CDATA[]]></description>
+                    <attachments/>
+                    <comments/>
+                    <activities/>
+                  </task>
+                  <task uid="2">
+                    <type/>
+                    <rank>2</rank>
+                    <color>#ffcc01</color>
+                    <state>0</state>
+                    <blocked>true</blocked>
+                    <spent/>
+                    <initial>4.0</initial>
+                    <doneDate/>
+                    <estimation>4.0</estimation>
+                    <todoDate>2024-01-08 09:00:00.0</todoDate>
+                    <inProgressDate/>
+                    <creator uid="u-bo"/>
+                    <sprint id="20"/>
+                    <tags><![CDATA[]]></tags>
+                    <name><![CDATA[Send the welcome email]]></name>
+                    <notes><![CDATA[]]></notes>
+                    <description><![CDATA[]]></description>
+                    <attachments/>
+                    <comments/>
+                    <activities/>
+                  </task>
+                </tasks>
+                <attachments>
+                  <attachment id="101">
+                    <ext>txt</ext>
+                    <url/>
+                    <name>spec</name>
+                    <length>11</length>
+                    <provider/>
+                    <posterId>11</posterId>
+                    <inputName>spec.txt</inputName>
+                    <dateCreated>2024-01-09 11:30:00.0</dateCreated>
+                  </attachment>
+                  <attachment id="102">
+                    <ext/>
+                    <url>https://example.invalid/mockup</url>
+                    <name>mockup</name>
+                    <length>0</length>
+                    <provider>link</provider>
+                    <posterId>12</posterId>
+                    <inputName>Mockup</inputName>
+                    <dateCreated>2024-01-09 11:40:00.0</dateCreated>
+                  </attachment>
+                </attachments>
+              </story>
+            </stories>
+            <tasks>
+              <task uid="3">
+                <type>11</type>
+                <rank>1</rank>
+                <color>#ffcc01</color>
+                <state>0</state>
+                <blocked>false</blocked>
+                <spent/>
+                <initial>1.0</initial>
+                <doneDate/>
+                <estimation>1.0</estimation>
+                <todoDate>2024-01-10 09:00:00.0</todoDate>
+                <inProgressDate/>
+                <creator uid="u-bo"/>
+                <sprint id="20"/>
+                <tags><![CDATA[]]></tags>
+                <name><![CDATA[Fix the staging certificate]]></name>
+                <notes><![CDATA[]]></notes>
+                <description><![CDATA[]]></description>
+                <attachments/>
+                <comments/>
+                <activities/>
+              </task>
+            </tasks>
+            <cliches/>
+          </sprint>
+        </sprints>
+        <features><feature uid="1"/></features>
+        <attachments/>
+        <cliches/>
+      </release>
+    </releases>
+    <attachments/>
+    <cliches/>
+    <activities/>
+    <simpleProjectApps/>
+    <timeBoxNotesTemplates/>
+    <hooks/>
+  </project>
+</export>

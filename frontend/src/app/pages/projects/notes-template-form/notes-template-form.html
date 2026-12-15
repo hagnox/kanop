@@ -1,0 +1,246 @@
+<form
+  tuiForm="m"
+  novalidate
+  data-testid="kn-notes-template-form"
+  [formGroup]="form"
+  (ngSubmit)="save()"
+>
+  <div class="row">
+    <div class="cell">
+      <tui-textfield [invalid]="!!nameError()">
+        <label tuiLabel
+          >{{ 'notes.templates.name' | transloco }}<span aria-hidden="true"> *</span></label
+        >
+        <input
+          tuiInput
+          autocomplete="off"
+          formControlName="name"
+          required
+          [maxlength]="limits.name"
+          data-testid="kn-notes-template-name-input"
+          (input)="clearNameTaken()"
+        />
+      </tui-textfield>
+      <tui-error [error]="nameError()" data-testid="kn-notes-template-name-error" />
+    </div>
+    <tui-textfield tuiChevron [tuiTextfieldCleaner]="false" [stringify]="formatLabel()">
+      <label tuiLabel>{{ 'notes.templates.format' | transloco }}</label>
+      <input tuiSelect formControlName="format" data-testid="kn-notes-template-format-select" />
+      <tui-data-list-wrapper *tuiDropdown [items]="formats" />
+    </tui-textfield>
+  </div>
+
+  <tui-textfield>
+    <label tuiLabel>{{ 'notes.templates.header' | transloco }}</label>
+    <textarea
+      tuiTextarea
+      class="code"
+      formControlName="header"
+      [maxlength]="limits.text"
+      [minRows]="1"
+      [maxRows]="6"
+      data-testid="kn-notes-template-header-input"
+    ></textarea>
+  </tui-textfield>
+  <tui-error [error]="fieldError('header')" />
+
+  <h4 class="list-title">
+    {{ 'notes.templates.sections' | transloco: { count: sections.length } }}
+  </h4>
+  @if (sections.length === 0) {
+    <p class="muted" data-testid="kn-notes-template-sections-empty">
+      {{ 'notes.templates.noSection' | transloco }}
+    </p>
+  }
+  <ol
+    cdkDropList
+    knDropList
+    class="rows"
+    formArrayName="sections"
+    data-testid="kn-notes-template-sections"
+    (knDropped)="drop($event)"
+  >
+    @for (row of sections.controls; track row; let i = $index) {
+      <li
+        cdkDrag
+        class="item"
+        [formGroupName]="i"
+        [attr.data-testid]="'kn-notes-template-section-' + i"
+      >
+        <div class="line">
+          <tui-icon
+            cdkDragHandle
+            icon="@tui.grip-vertical"
+            class="grip"
+            role="img"
+            [attr.aria-label]="'notes.templates.dragSection' | transloco"
+            [attr.data-testid]="'kn-notes-template-section-' + i + '-handle'"
+          />
+          <span class="position">{{ i + 1 }}</span>
+          <tui-textfield
+            tuiChevron
+            tuiTextfieldSize="m"
+            class="type"
+            [tuiTextfieldCleaner]="false"
+            [stringify]="typeLabel()"
+          >
+            <label tuiLabel>{{ 'notes.templates.storyType' | transloco }}</label>
+            <input
+              tuiSelect
+              formControlName="storyType"
+              [attr.data-testid]="'kn-notes-template-section-' + i + '-type'"
+            />
+            <tui-data-list-wrapper *tuiDropdown [items]="types" />
+          </tui-textfield>
+          <div class="tags">
+            <kn-tag-field
+              [control]="row.controls.tags"
+              [projectId]="projectId()"
+              [testId]="'kn-notes-template-section-' + i + '-tags'"
+            />
+          </div>
+          <div class="tools">
+            <button
+              tuiIconButton
+              size="xs"
+              appearance="flat"
+              type="button"
+              iconStart="@tui.arrow-up"
+              [disabled]="i === 0"
+              [attr.aria-label]="'notes.templates.moveUp' | transloco: { position: i + 1 }"
+              [attr.data-testid]="'kn-notes-template-section-' + i + '-up'"
+              (click)="moveBy(i, -1)"
+            ></button>
+            <button
+              tuiIconButton
+              size="xs"
+              appearance="flat"
+              type="button"
+              iconStart="@tui.arrow-down"
+              [disabled]="i === sections.length - 1"
+              [attr.aria-label]="'notes.templates.moveDown' | transloco: { position: i + 1 }"
+              [attr.data-testid]="'kn-notes-template-section-' + i + '-down'"
+              (click)="moveBy(i, 1)"
+            ></button>
+            <button
+              tuiIconButton
+              size="xs"
+              appearance="action-destructive"
+              type="button"
+              iconStart="@tui.trash"
+              [attr.aria-label]="'notes.templates.removeSection' | transloco: { position: i + 1 }"
+              [attr.data-testid]="'kn-notes-template-section-' + i + '-remove'"
+              (click)="removeSection(i)"
+            ></button>
+          </div>
+        </div>
+        <div class="section-texts indent">
+          <tui-textfield tuiTextfieldSize="m">
+            <label tuiLabel>{{ 'notes.templates.sectionHeader' | transloco }}</label>
+            <textarea
+              tuiTextarea
+              class="code"
+              formControlName="header"
+              [maxlength]="limits.sectionText"
+              [minRows]="1"
+              [maxRows]="4"
+              [attr.data-testid]="'kn-notes-template-section-' + i + '-header'"
+            ></textarea>
+          </tui-textfield>
+          <tui-error [error]="sectionError(row, 'header')" />
+          <tui-textfield tuiTextfieldSize="m" [invalid]="!!sectionError(row, 'lineTemplate')">
+            <label tuiLabel
+              >{{ 'notes.templates.lineTemplate' | transloco
+              }}<span aria-hidden="true"> *</span></label
+            >
+            <input
+              tuiInput
+              class="code"
+              autocomplete="off"
+              formControlName="lineTemplate"
+              required
+              [maxlength]="limits.sectionText"
+              [attr.data-testid]="'kn-notes-template-section-' + i + '-line'"
+            />
+          </tui-textfield>
+          <tui-error [error]="sectionError(row, 'lineTemplate')" />
+          <tui-textfield tuiTextfieldSize="m">
+            <label tuiLabel>{{ 'notes.templates.sectionFooter' | transloco }}</label>
+            <textarea
+              tuiTextarea
+              class="code"
+              formControlName="footer"
+              [maxlength]="limits.sectionText"
+              [minRows]="1"
+              [maxRows]="4"
+              [attr.data-testid]="'kn-notes-template-section-' + i + '-footer'"
+            ></textarea>
+          </tui-textfield>
+          <tui-error [error]="sectionError(row, 'footer')" />
+        </div>
+      </li>
+    }
+  </ol>
+  <div class="kn-visually-hidden" aria-live="polite" data-testid="kn-notes-template-announcer">
+    {{ announcement() }}
+  </div>
+
+  <tui-textfield>
+    <label tuiLabel>{{ 'notes.templates.footer' | transloco }}</label>
+    <textarea
+      tuiTextarea
+      class="code"
+      formControlName="footer"
+      [maxlength]="limits.text"
+      [minRows]="1"
+      [maxRows]="6"
+      data-testid="kn-notes-template-footer-input"
+    ></textarea>
+  </tui-textfield>
+  <tui-error [error]="fieldError('footer')" />
+
+  <div class="help" data-testid="kn-notes-template-help">
+    <p class="muted hint">{{ 'notes.templates.placeholdersHint' | transloco }}</p>
+    <p class="muted hint">
+      {{ 'notes.templates.placeholders' | transloco }} <code>{{ placeholders }}</code>
+    </p>
+    <p class="muted hint">
+      {{ 'notes.templates.storyPlaceholders' | transloco }} <code>{{ storyPlaceholders }}</code>
+    </p>
+  </div>
+
+  <footer class="actions">
+    <button
+      tuiButton
+      size="s"
+      appearance="secondary"
+      type="button"
+      iconStart="@tui.plus"
+      data-testid="kn-notes-template-add-section"
+      [disabled]="sections.length >= limits.sections"
+      (click)="addSection()"
+    >
+      {{ 'notes.templates.addSection' | transloco }}
+    </button>
+    <span class="spacer"></span>
+    <button
+      tuiButton
+      size="s"
+      appearance="secondary"
+      type="button"
+      data-testid="kn-notes-template-cancel"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      size="s"
+      type="submit"
+      data-testid="kn-notes-template-save"
+      [loading]="saving()"
+    >
+      {{ 'common.save' | transloco }}
+    </button>
+  </footer>
+</form>

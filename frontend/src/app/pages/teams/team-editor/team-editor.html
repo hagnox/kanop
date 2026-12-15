@@ -1,0 +1,175 @@
+@if (loading()) {
+  <div class="kn-skeleton-list" role="status" data-testid="kn-team-editor-loading">
+    <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+    @for (item of placeholders; track item) {
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+    }
+  </div>
+} @else if (notFound()) {
+  <kn-not-found-state
+    titleKey="teams.notFound.title"
+    messageKey="teams.notFound.message"
+    messageTestId="kn-team-editor-not-found"
+    backLink="/teams"
+    backLabelKey="teams.notFound.back"
+  />
+} @else if (failureCode(); as code) {
+  <tui-block-status size="m" role="alert" data-testid="kn-team-editor-error">
+    <h4>{{ 'teams.loadTeamFailed' | transloco }}</h4>
+    {{ 'errors.' + code | transloco }}
+    <button
+      tuiButton
+      appearance="secondary"
+      size="s"
+      type="button"
+      data-testid="kn-team-editor-retry-button"
+      (click)="load()"
+    >
+      {{ 'common.retry' | transloco }}
+    </button>
+  </tui-block-status>
+} @else if (team(); as team) {
+  @let can = access()!;
+  <section
+    tuiCardLarge="compact"
+    appearance="outline-grayscale"
+    class="card"
+    aria-labelledby="kn-team-editor-title"
+    data-testid="kn-team-editor"
+  >
+    <header tuiHeader="h6">
+      <h2 tuiTitle id="kn-team-editor-title">
+        <span class="title" tuiHintOverflow data-testid="kn-team-editor-name">{{ team.name }}</span>
+        <span tuiSubtitle>{{ 'teams.editor.subtitle' | transloco }}</span>
+      </h2>
+    </header>
+
+    <dl class="kn-facts">
+      <div class="kn-fact">
+        <dt>{{ 'teams.editor.owner' | transloco }}</dt>
+        <dd data-testid="kn-team-editor-owner">{{ ownerName() }}</dd>
+      </div>
+      <div class="kn-fact">
+        <dt>{{ 'teams.editor.velocity' | transloco }}</dt>
+        <dd data-testid="kn-team-editor-velocity">
+          <kn-team-velocity [velocity]="team.velocity" />
+        </dd>
+      </div>
+      <div class="kn-fact">
+        <dt>{{ 'teams.editor.projects' | transloco }}</dt>
+        <dd>
+          @if (team.projects.length) {
+            <ul class="projects" data-testid="kn-team-editor-projects">
+              @for (project of team.projects; track project.id) {
+                <li>
+                  <a
+                    tuiLink
+                    class="project"
+                    [routerLink]="['/projects', project.pkey]"
+                    [attr.data-testid]="'kn-team-editor-project-' + project.pkey"
+                  >
+                    <span tuiBadge appearance="neutral" size="s">{{ project.pkey }}</span>
+                    <span class="project-name" tuiHintOverflow>{{ project.name }}</span>
+                  </a>
+                  @if (project.archived) {
+                    <span tuiBadge appearance="warning" size="s">{{
+                      'teams.editor.archived' | transloco
+                    }}</span>
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <span class="secondary" data-testid="kn-team-editor-no-project">{{
+              'teams.editor.noProject' | transloco
+            }}</span>
+          }
+        </dd>
+      </div>
+    </dl>
+
+    @if (can.manage) {
+      <kn-team-form [team]="team" (saved)="show($event)" />
+    }
+  </section>
+
+  @if (can.changeOwner) {
+    <section
+      tuiCardLarge="compact"
+      appearance="outline-grayscale"
+      class="card"
+      aria-labelledby="kn-team-editor-owner-title"
+      data-testid="kn-team-editor-owner-card"
+    >
+      <header tuiHeader="h6">
+        <h3 tuiTitle id="kn-team-editor-owner-title">
+          {{ 'teams.owner.title' | transloco }}
+          <span tuiSubtitle>{{ 'teams.owner.help' | transloco }}</span>
+        </h3>
+      </header>
+      <div class="owner-row">
+        <tui-textfield
+          tuiChevron
+          tuiTextfieldSize="m"
+          class="owner-select"
+          [tuiTextfieldCleaner]="false"
+          [stringify]="ownerLabel()"
+        >
+          <label tuiLabel>{{ 'teams.owner.label' | transloco }}</label>
+          <input
+            tuiSelect
+            data-testid="kn-team-editor-owner-select"
+            [ngModel]="newOwner()"
+            (ngModelChange)="newOwner.set($event)"
+          />
+          <tui-data-list-wrapper *tuiDropdown [items]="ownerCandidates()" />
+        </tui-textfield>
+        <button
+          tuiButton
+          appearance="secondary"
+          size="m"
+          type="button"
+          data-testid="kn-team-editor-owner-button"
+          [disabled]="newOwner() === team.owner.id"
+          [loading]="busy()"
+          (click)="changeOwner()"
+        >
+          {{ 'teams.owner.change' | transloco }}
+        </button>
+      </div>
+    </section>
+  }
+
+  <kn-team-members [team]="team" [access]="can" (changed)="show($event)" (left)="left()" />
+
+  @if (can.delete) {
+    <section
+      appearance="outline-destructive"
+      tuiCardLarge="compact"
+      class="card"
+      aria-labelledby="kn-team-editor-danger-title"
+      data-testid="kn-team-editor-danger-zone"
+    >
+      <header tuiHeader="h6">
+        <h3 tuiTitle id="kn-team-editor-danger-title">{{ 'teams.delete.zone' | transloco }}</h3>
+      </header>
+      <p class="kn-section-hint" data-testid="kn-team-editor-delete-hint">
+        {{ (hasProjects() ? 'teams.delete.hasProjects' : 'teams.delete.hint') | transloco }}
+      </p>
+      <footer class="actions">
+        <button
+          tuiButton
+          appearance="secondary-destructive"
+          size="m"
+          type="button"
+          data-testid="kn-team-editor-delete-button"
+          [disabled]="hasProjects()"
+          [loading]="busy()"
+          (click)="remove()"
+        >
+          {{ 'teams.delete.action' | transloco }}
+        </button>
+      </footer>
+    </section>
+  }
+}

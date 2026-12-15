@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/breakpoints';
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+// One grid for the existing columns and the "new column" row, so their fields line up: the list
+// and each row take the tracks of this grid (subgrid), the actions track fits the widest cell.
+.grid {
+  display: grid;
+  grid-template-columns: minmax(8rem, 2fr) minmax(8rem, 1fr) 8rem auto;
+  gap: 0.5rem;
+  max-inline-size: 56rem;
+}
+
+.columns {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.column {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: start;
+  gap: 0.5rem;
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-inline-size: 0;
+}
+
+// A seeded default name ("To do") is stored in English and translated on the boards.
+.shown-as {
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}
+
+.save {
+  display: flex;
+}
+
+.actions [aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-block-size: var(--tui-height-m);
+}
+
+// Narrow: the name takes a line, category and WIP limit share the next one, the actions take the
+// last one (beside the fields they squeezed the category to a sliver at 375px), and a rule
+// separates the columns.
+@media #{breakpoints.$phone} {
+  .grid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    row-gap: 0;
+  }
+
+  .actions,
+  form.column > button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .columns {
+    row-gap: 0;
+  }
+
+  .column {
+    padding-block: 0.75rem;
+    border-block-end: 1px solid var(--tui-border-normal);
+  }
+
+  .column:first-child {
+    padding-block-start: 0;
+  }
+
+  .name,
+  form.column > tui-textfield:first-child {
+    grid-column: 1 / -1;
+  }
+
+  form.column {
+    border-block-end: none;
+  }
+}

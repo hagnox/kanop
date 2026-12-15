@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+// The level ends level with the heading field, its label above it.
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-block-end: 0.5rem;
+}
+
+.heading-field {
+  flex: 1 1 16rem;
+  max-inline-size: 40rem;
+  min-inline-size: 0;
+}
+
+.level-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-block-end: 0.5rem;
+}
+
+.level-label {
+  margin: 0;
+  font: var(--tui-typography-body-s);
+  color: var(--tui-text-secondary);
+}

@@ -1,0 +1,11 @@
+<tui-textfield iconStart="@tui.search" tuiTextfieldSize="s">
+  <input
+    tuiInput
+    autocomplete="off"
+    [attr.aria-label]="label()"
+    [attr.data-testid]="testId()"
+    [placeholder]="label()"
+    [ngModel]="value()"
+    (ngModelChange)="value.set($event ?? '')"
+  />
+</tui-textfield>

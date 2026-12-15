@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The content under report tabs (kn-report-tabs), shared by the release charts dialog and the reports pages.
+
+// Every tab gets at least the same height, so switching tabs does not resize the dialog or move the
+// page. Every chart gets the same height too (report-chart reads `--kn-report-chart-height` as its
+// flex basis and does not grow): the room left for what sits above it (legend row, the cumulative
+// flow's scope line) is reserved on every tab, so a tab with a line more does not get a shorter chart.
+@use 'breakpoints';
+
+// Legend row (--tui-height-s), the scope line and two gaps; on a narrow phone the scope line takes
+// two lines.
+$above-chart: 5.5rem;
+$above-chart-narrow: 7rem;
+
+@mixin panel($min-height) {
+  display: flex;
+  flex-direction: column;
+  min-block-size: $min-height;
+  --kn-report-chart-height: calc(#{$min-height} - #{$above-chart});
+  --kn-report-chart-grow: 0;
+
+  @media #{breakpoints.$narrow-phone} {
+    --kn-report-chart-height: calc(#{$min-height} - #{$above-chart-narrow});
+  }
+}

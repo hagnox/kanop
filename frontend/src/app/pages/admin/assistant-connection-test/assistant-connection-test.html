@@ -1,0 +1,33 @@
+<div class="test">
+  <button
+    tuiButton
+    appearance="secondary"
+    size="m"
+    type="button"
+    iconStart="@tui.plug-zap"
+    data-testid="kn-assistant-test-button"
+    [disabled]="!!blocked()"
+    [loading]="testing()"
+    [attr.aria-describedby]="blocked() ? 'kn-assistant-test-blocked' : null"
+    (click)="run()"
+  >
+    {{ 'admin.assistant.test.button' | transloco }}
+  </button>
+  <p class="result" role="status" aria-live="polite" data-testid="kn-assistant-test-result">
+    @if (result(); as result) {
+      <span
+        class="outcome"
+        [class.ok]="result.ok"
+        [attr.data-ok]="result.ok"
+        data-testid="kn-assistant-test-outcome"
+      >
+        <tui-icon [icon]="result.ok ? '@tui.circle-check' : '@tui.circle-x'" />
+        <span>{{ result.text }}</span>
+      </span>
+    } @else if (blocked(); as key) {
+      <span class="hint" id="kn-assistant-test-blocked" data-testid="kn-assistant-test-blocked">{{
+        key | transloco
+      }}</span>
+    }
+  </p>
+</div>

@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/breakpoints';
+
+.filters .search {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  inline-size: 20rem;
+  max-inline-size: 100%;
+
+  tui-textfield {
+    inline-size: 100%;
+  }
+}
+
+// Kept in the DOM, empty, so the live region exists before its text appears (screen readers skip
+// regions inserted with their content), and its height reserved so the filters do not shift.
+.hint {
+  min-block-size: 1rem;
+  margin: 0;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+// One line per row at 1280 px: texts are cut with their hint and the date never wraps. The state
+// badges may wrap: with "No password" on one line the actions went out of the box in French.
+.cell {
+  flex-wrap: nowrap;
+}
+
+.state {
+  flex-wrap: wrap;
+}
+
+// As a table, the username, name and e-mail columns share what the other columns leave: a zero
+// maximum lets an auto-layout cell shrink below its text, which is then cut with its hint.
+@media not all and #{breakpoints.$phone} {
+  .fill {
+    inline-size: 33%;
+    max-inline-size: 0;
+  }
+}
+
+.text {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.username {
+  font: var(--tui-typography-body-m);
+  font-weight: 600;
+}
+
+.date {
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.filters {
+  align-items: flex-start;
+}
+
+// Stacked under 48rem (`.kn-stacked-table`): each value has the card's width, the state badges may
+// wrap and the actions go to the end of their own line.
+@media #{breakpoints.$phone} {
+  // admin-table.scss gives the table a 48rem minimum, wider than the stacked cards' box.
+  .table {
+    min-inline-size: 0;
+  }
+
+  .cell {
+    flex-wrap: wrap;
+  }
+}

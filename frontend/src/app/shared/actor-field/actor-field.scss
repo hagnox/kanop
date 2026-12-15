@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+}
+
+.as-a {
+  align-self: flex-start;
+}
+
+.menu {
+  max-inline-size: min(22rem, calc(100vw - 2rem));
+}
+
+.option-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

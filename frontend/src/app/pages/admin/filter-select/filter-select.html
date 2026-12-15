@@ -1,0 +1,17 @@
+<tui-textfield
+  tuiChevron
+  tuiDropdownLimitWidth="min"
+  tuiTextfieldSize="m"
+  [tuiTextfieldCleaner]="false"
+  [stringify]="stringify()"
+>
+  <label tuiLabel>{{ label() | transloco }}</label>
+  <input
+    tuiSelect
+    [attr.data-testid]="testId()"
+    [ngModel]="selected()"
+    [ngModelOptions]="{ standalone: true }"
+    (ngModelChange)="select($event)"
+  />
+  <tui-data-list-wrapper *tuiDropdown [items]="items()" />
+</tui-textfield>

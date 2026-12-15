@@ -1,0 +1,44 @@
+<div
+  class="swatches"
+  role="radiogroup"
+  [attr.aria-labelledby]="labelledBy()"
+  [attr.aria-required]="required()"
+  [attr.data-testid]="testId() + '-palette'"
+>
+  @if (noneLabel(); as label) {
+    <label appearance="" tuiBlock="s" class="swatch">
+      <input
+        tuiBlock
+        type="radio"
+        value=""
+        [name]="name"
+        [attr.name]="name"
+        [ngModel]="selected()"
+        [ngModelOptions]="{ standalone: true }"
+        [disabled]="disabled()"
+        [attr.data-testid]="testId() + '-swatch-none'"
+        (ngModelChange)="picked.emit($event)"
+      />
+      <span class="none">{{ label }}</span>
+    </label>
+  }
+  @for (color of palette(); track color.value) {
+    <label appearance="" tuiBlock="s" class="swatch">
+      <input
+        tuiBlock
+        type="radio"
+        [name]="name"
+        [attr.name]="name"
+        [value]="color.value"
+        [ngModel]="selected()"
+        [ngModelOptions]="{ standalone: true }"
+        [disabled]="disabled()"
+        [attr.aria-label]="'common.colorNames.' + color.name | transloco"
+        [attr.data-testid]="testId() + '-swatch-' + color.name"
+        (ngModelChange)="picked.emit($event)"
+      />
+      <span class="chip" aria-hidden="true" [style.background]="color.value"></span>
+    </label>
+  }
+  <ng-content />
+</div>

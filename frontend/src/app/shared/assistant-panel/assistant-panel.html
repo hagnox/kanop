@@ -1,0 +1,306 @@
+<header class="head">
+  <div class="heading">
+    <h2 class="title" [id]="titleId" data-testid="kn-assistant-panel-title">
+      {{ 'assistant.title' | transloco }}
+    </h2>
+    <p class="rights" data-testid="kn-assistant-panel-rights">
+      {{ 'assistant.rights' | transloco }}
+    </p>
+  </div>
+  <div class="head-actions">
+    <button
+      tuiIconButton
+      type="button"
+      size="s"
+      appearance="flat-grayscale"
+      iconStart="@tui.square-pen"
+      data-testid="kn-assistant-panel-new-button"
+      [disabled]="chat.streaming()"
+      [tuiHint]="'assistant.newConversation' | transloco"
+      (click)="newConversation()"
+    >
+      {{ 'assistant.newConversation' | transloco }}
+    </button>
+    @if (chat.conversation()) {
+      <button
+        tuiIconButton
+        type="button"
+        size="s"
+        appearance="flat-grayscale"
+        iconStart="@tui.trash-2"
+        data-testid="kn-assistant-panel-delete-button"
+        [disabled]="chat.streaming() || chat.waiting()"
+        [tuiHint]="
+          (chat.waiting() ? 'assistant.delete.waiting' : 'assistant.delete.button') | transloco
+        "
+        (click)="deleteConversation()"
+      >
+        {{ 'assistant.delete.button' | transloco }}
+      </button>
+    }
+    <button
+      tuiIconButton
+      type="button"
+      size="s"
+      appearance="flat-grayscale"
+      iconStart="@tui.x"
+      data-testid="kn-assistant-panel-close-button"
+      [tuiHint]="'assistant.close' | transloco"
+      (click)="closed.emit()"
+    >
+      {{ 'assistant.close' | transloco }}
+    </button>
+  </div>
+</header>
+
+@if (context.project() || context.sprint()) {
+  <ul class="chips" [attr.aria-label]="'assistant.context.label' | transloco">
+    @if (context.project(); as project) {
+      <li tuiChip size="s" data-testid="kn-assistant-panel-project-chip">
+        <span class="chip-text">{{
+          'assistant.context.project' | transloco: { name: project.name }
+        }}</span>
+        <button
+          tuiIconButton
+          type="button"
+          iconStart="@tui.x"
+          data-testid="kn-assistant-panel-project-chip-remove"
+          [disabled]="chat.streaming()"
+          (click)="context.leaveOutProject()"
+        >
+          {{ 'assistant.context.leaveOut' | transloco: { name: project.name } }}
+        </button>
+      </li>
+    }
+    @if (context.sprint(); as sprint) {
+      <li tuiChip size="s" data-testid="kn-assistant-panel-sprint-chip">
+        <span class="chip-text">{{
+          'assistant.context.sprint' | transloco: { name: sprint.name }
+        }}</span>
+        <button
+          tuiIconButton
+          type="button"
+          iconStart="@tui.x"
+          data-testid="kn-assistant-panel-sprint-chip-remove"
+          [disabled]="chat.streaming()"
+          (click)="context.leaveOutSprint()"
+        >
+          {{ 'assistant.context.leaveOut' | transloco: { name: sprint.name } }}
+        </button>
+      </li>
+    }
+  </ul>
+}
+
+<div
+  #log
+  class="log"
+  role="log"
+  aria-live="polite"
+  aria-relevant="additions"
+  tabindex="0"
+  data-testid="kn-assistant-panel-log"
+  [attr.aria-labelledby]="titleId"
+  [attr.aria-busy]="chat.loading() || chat.streaming()"
+>
+  @if (chat.loading()) {
+    <div class="kn-skeleton-list" data-testid="kn-assistant-panel-loading">
+      <div class="kn-skeleton-row" [tuiSkeleton]="skeleton"></div>
+      <div class="kn-skeleton-row" [tuiSkeleton]="skeleton"></div>
+    </div>
+  } @else if (chat.loadFailed()) {
+    <div
+      tuiNotification
+      appearance="negative"
+      size="m"
+      class="failure"
+      data-testid="kn-assistant-panel-load-error"
+    >
+      {{ 'assistant.loadFailed' | transloco }}
+      <button tuiButton type="button" size="s" (click)="chat.reload()">
+        {{ 'common.retry' | transloco }}
+      </button>
+    </div>
+  } @else if (empty()) {
+    <div class="intro" data-testid="kn-assistant-panel-intro">
+      <p>
+        {{
+          (context.project() ? 'assistant.intro.project' : 'assistant.intro.noProject') | transloco
+        }}
+      </p>
+      @if (notice() === null) {
+        <p class="examples-title">{{ 'assistant.intro.examples' | transloco }}</p>
+        <div class="examples">
+          @for (example of examples; track example) {
+            <button
+              tuiButton
+              type="button"
+              size="s"
+              appearance="secondary"
+              class="example"
+              [attr.data-testid]="'kn-assistant-panel-example-' + example"
+              (click)="useExample(example)"
+            >
+              {{ 'assistant.examples.' + example | transloco }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+  @for (message of chat.messages(); track message.id) {
+    <kn-assistant-entry
+      [busy]="chat.streaming()"
+      [message]="message"
+      [project]="itemsProject()"
+      (cancelled)="cancel($event)"
+      (confirmed)="confirm($event)"
+      (opened)="followed()"
+    />
+  }
+  @if (chat.stopped()) {
+    <p class="stopped" data-testid="kn-assistant-panel-stopped">
+      {{ 'assistant.stopped' | transloco }}
+    </p>
+  }
+  @if (chat.streaming()) {
+    <p class="working" data-testid="kn-assistant-panel-working">
+      <tui-loader size="s" />
+      @if (runningLabel(); as what) {
+        <span data-testid="kn-assistant-panel-running">{{
+          'assistant.running' | transloco: { what: what }
+        }}</span>
+      } @else {
+        <span>{{ 'assistant.thinking' | transloco }}</span>
+      }
+    </p>
+  }
+  @if (chat.failure(); as failure) {
+    <div
+      tuiNotification
+      appearance="negative"
+      size="m"
+      class="failure"
+      data-testid="kn-assistant-panel-error"
+    >
+      <span data-testid="kn-assistant-panel-error-text">{{ failureText() }}</span>
+      @if (failure.resetsAt) {
+        <span>{{
+          'assistant.notice.capResets' | transloco: { date: (failure.resetsAt | dateTime) }
+        }}</span>
+      }
+      @if (failure.retry && notice() === null) {
+        <button
+          tuiButton
+          type="button"
+          size="s"
+          data-testid="kn-assistant-panel-retry-button"
+          [disabled]="chat.streaming()"
+          (click)="retry()"
+        >
+          {{ 'common.retry' | transloco }}
+        </button>
+      }
+    </div>
+  }
+</div>
+
+@switch (notice()) {
+  @case ('off') {
+    <p
+      tuiNotification
+      appearance="info"
+      size="m"
+      class="notice"
+      data-testid="kn-assistant-panel-off"
+    >
+      {{ 'assistant.notice.off' | transloco }}
+    </p>
+  }
+  @case ('notAllowed') {
+    <div
+      tuiNotification
+      appearance="warning"
+      size="m"
+      class="notice"
+      data-testid="kn-assistant-panel-not-allowed"
+    >
+      {{ 'assistant.notice.notAllowed' | transloco }}
+      <button
+        tuiButton
+        type="button"
+        size="s"
+        data-testid="kn-assistant-panel-leave-out-project"
+        (click)="context.leaveOutProject()"
+      >
+        {{ 'assistant.notice.withoutProject' | transloco }}
+      </button>
+    </div>
+  }
+  @case ('cap') {
+    <p
+      tuiNotification
+      appearance="warning"
+      size="m"
+      class="notice"
+      data-testid="kn-assistant-panel-cap"
+    >
+      {{ 'assistant.notice.cap' | transloco }}
+      @if (chat.status()?.resetsAt; as resetsAt) {
+        {{ 'assistant.notice.capResets' | transloco: { date: (resetsAt | dateTime) } }}
+      }
+    </p>
+  }
+}
+
+<form class="composer" data-testid="kn-assistant-panel-composer" (submit)="submit($event)">
+  <tui-textfield class="field" tuiTextfieldSize="m">
+    <label tuiLabel for="kn-assistant-composer">{{ 'assistant.composer.label' | transloco }}</label>
+    <textarea
+      #composer
+      id="kn-assistant-composer"
+      name="message"
+      tuiTextarea
+      aria-describedby="kn-assistant-composer-hint"
+      data-testid="kn-assistant-panel-input"
+      [max]="6"
+      [maxlength]="maxLength"
+      [min]="2"
+      [placeholder]="'assistant.composer.placeholder' | transloco"
+      [disabled]="notice() !== null"
+      [ngModel]="chat.draft()"
+      (ngModelChange)="chat.draft.set($event)"
+      (keydown)="onComposerKey($event)"
+      (keydown.enter)="onEnter($event)"
+    ></textarea>
+  </tui-textfield>
+  <div class="composer-foot">
+    <p class="composer-hint" id="kn-assistant-composer-hint">
+      {{ 'assistant.composer.hint' | transloco }}
+    </p>
+    @if (chat.streaming()) {
+      <button
+        tuiButton
+        type="button"
+        size="s"
+        appearance="secondary"
+        iconStart="@tui.square"
+        data-testid="kn-assistant-panel-stop-button"
+        (click)="stop()"
+      >
+        {{ 'assistant.stop' | transloco }}
+      </button>
+    } @else {
+      <button
+        tuiButton
+        type="submit"
+        size="s"
+        iconStart="@tui.send"
+        data-testid="kn-assistant-panel-send-button"
+        [disabled]="!canSend()"
+      >
+        {{ 'assistant.send' | transloco }}
+      </button>
+    }
+  </div>
+</form>

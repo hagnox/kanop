@@ -1,0 +1,167 @@
+<section class="page" data-testid="kn-admin-branding-page">
+  <kn-page-header
+    [heading]="heading | transloco"
+    [subtitle]="'admin.branding.intro' | transloco"
+    [crumbs]="crumbs"
+  />
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-admin-branding-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  } @else if (failureCode(); as code) {
+    <tui-block-status size="m" role="alert" data-testid="kn-admin-branding-error">
+      <h4>{{ 'common.loadFailed' | transloco }}</h4>
+      {{ 'errors.' + code | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-admin-branding-retry-button"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (setup(); as setup) {
+    @if (folderNotice(); as notice) {
+      <p
+        tuiNotification
+        size="m"
+        data-testid="kn-admin-branding-folder-notice"
+        [appearance]="notice.appearance"
+        [attr.role]="notice.appearance === 'negative' ? 'alert' : null"
+      >
+        {{ notice.key | transloco: { error: setup.folderError, count: refused() } }}
+      </p>
+    }
+    @if (setup.ignoredKeys.length) {
+      <p
+        tuiNotification
+        appearance="warning"
+        size="m"
+        class="text"
+        data-testid="kn-admin-branding-ignored-keys"
+      >
+        {{
+          'admin.branding.notice.ignoredKeys' | transloco: { keys: setup.ignoredKeys.join(', ') }
+        }}
+      </p>
+    }
+
+    <div class="layout">
+      <div class="column">
+        <section
+          appearance="outline-grayscale"
+          tuiCardLarge="compact"
+          aria-labelledby="kn-admin-branding-items-title"
+          data-testid="kn-admin-branding-items"
+        >
+          <header tuiHeader="h6">
+            <h2 id="kn-admin-branding-items-title" tuiTitle>
+              {{ 'admin.branding.items.title' | transloco }}
+              <span tuiSubtitle>{{ 'admin.branding.items.intro' | transloco }}</span>
+            </h2>
+          </header>
+          <dl class="items">
+            @for (name of itemNames; track name) {
+              @let item = setup.items[name];
+              <div class="item" [attr.data-testid]="'kn-admin-branding-item-' + name">
+                <dt>{{ 'admin.branding.items.' + name | transloco }}</dt>
+                <dd>
+                  <span
+                    tuiBadge
+                    size="m"
+                    [appearance]="appearance(item)"
+                    [attr.data-testid]="'kn-admin-branding-item-' + name + '-source'"
+                    >{{ sourceKey(item) | transloco }}</span
+                  >
+                  <code class="code">{{ item.file ?? itemFiles[name] }}</code>
+                  @if (item.error) {
+                    <span
+                      class="error text"
+                      [attr.data-testid]="'kn-admin-branding-item-' + name + '-error'"
+                      >{{ item.error }}</span
+                    >
+                  }
+                </dd>
+              </div>
+            }
+          </dl>
+        </section>
+
+        <section
+          appearance="outline-grayscale"
+          tuiCardLarge="compact"
+          aria-labelledby="kn-admin-branding-swatches-title"
+        >
+          <header tuiHeader="h6">
+            <h2 id="kn-admin-branding-swatches-title" tuiTitle>
+              {{ 'admin.branding.swatches.title' | transloco }}
+              <span tuiSubtitle>{{ 'admin.branding.swatches.intro' | transloco }}</span>
+            </h2>
+          </header>
+          <kn-branding-swatches [palette]="palette()" />
+        </section>
+
+        <section
+          appearance="outline-grayscale"
+          tuiCardLarge="compact"
+          aria-labelledby="kn-admin-branding-setup-title"
+          data-testid="kn-admin-branding-setup"
+        >
+          <header tuiHeader="h6">
+            <h2 id="kn-admin-branding-setup-title" tuiTitle>
+              {{ 'admin.branding.setup.title' | transloco }}
+            </h2>
+          </header>
+          @if (setup.folder) {
+            <p class="folder">
+              {{ 'admin.branding.setup.folder' | transloco }}
+              <code class="code" data-testid="kn-admin-branding-folder">{{ setup.folder }}</code>
+            </p>
+          }
+          <ol class="steps">
+            <li>
+              {{ 'admin.branding.setup.files' | transloco }}
+              <pre class="code block" data-testid="kn-admin-branding-example">{{ example }}</pre>
+            </li>
+            <li>
+              {{ 'admin.branding.setup.variable' | transloco }}
+              <code class="code">{{ variable }}=/etc/kanop/branding</code>
+            </li>
+            <li>{{ 'admin.branding.setup.restart' | transloco }}</li>
+          </ol>
+          <p class="hint">{{ 'admin.branding.setup.rules' | transloco }}</p>
+        </section>
+      </div>
+
+      <section
+        class="column previews"
+        aria-labelledby="kn-admin-branding-preview-title"
+        data-testid="kn-admin-branding-previews"
+      >
+        <header tuiHeader="h6">
+          <h2 id="kn-admin-branding-preview-title" tuiTitle>
+            {{ 'admin.branding.preview.title' | transloco }}
+            <span tuiSubtitle>{{ 'admin.branding.preview.intro' | transloco }}</span>
+          </h2>
+        </header>
+        @for (theme of themes; track theme) {
+          <kn-branding-preview
+            [logoDark]="setup.branding.logoDark?.url ?? null"
+            [logoLight]="setup.branding.logoLight?.url ?? null"
+            [message]="setup.branding.loginMessage"
+            [name]="setup.branding.productName"
+            [palette]="palette()"
+            [theme]="theme"
+          />
+        }
+      </section>
+    </div>
+  }
+</section>

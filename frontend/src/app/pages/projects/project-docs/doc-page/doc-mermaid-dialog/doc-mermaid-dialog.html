@@ -1,0 +1,75 @@
+<div class="kn-mermaid-dialog" data-testid="kn-doc-mermaid-dialog">
+  <div class="kn-mermaid-panes">
+    <tui-textfield class="source-field" [tuiTextfieldCleaner]="false">
+      <label tuiLabel>{{ 'docs.mermaid.source' | transloco }}</label>
+      <textarea
+        #sourceField
+        tuiAutoFocus
+        tuiTextarea
+        class="kn-mermaid-source"
+        spellcheck="false"
+        wrap="off"
+        data-testid="kn-doc-mermaid-source"
+        [minRows]="14"
+        [maxRows]="28"
+        [formControl]="control"
+      ></textarea>
+    </tui-textfield>
+    <section class="kn-mermaid-preview-pane" aria-labelledby="kn-doc-mermaid-preview-title">
+      <h3 class="kn-mermaid-preview-title" id="kn-doc-mermaid-preview-title">
+        {{ 'docs.editor.preview' | transloco }}
+      </h3>
+      @if (drawFailure(); as drawFailure) {
+        <div tuiNotification appearance="warning" size="s" data-testid="kn-doc-mermaid-invalid">
+          {{ previewMessages[drawFailure] | transloco }}
+        </div>
+      }
+      <div
+        class="kn-mermaid-preview"
+        tabindex="0"
+        role="region"
+        aria-labelledby="kn-doc-mermaid-preview-title"
+        data-testid="kn-doc-mermaid-preview"
+      >
+        @if (image(); as image) {
+          <img
+            class="kn-mermaid-image"
+            alt=""
+            [src]="image"
+            [class.kn-mermaid-image_stale]="drawFailure() !== null"
+          />
+        }
+      </div>
+    </section>
+  </div>
+
+  @if (failure(); as failure) {
+    <div tuiNotification appearance="negative" size="m" data-testid="kn-doc-mermaid-failure">
+      {{
+        (failure === 'conflict' ? 'docs.mermaid.conflict' : 'docs.mermaid.saveFailed') | transloco
+      }}
+    </div>
+  }
+
+  <footer class="kn-mermaid-footer">
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-doc-mermaid-cancel"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      appearance="primary"
+      type="button"
+      data-testid="kn-doc-mermaid-save"
+      [loading]="saving()"
+      (click)="save()"
+    >
+      {{ 'docs.mermaid.save' | transloco }}
+    </button>
+  </footer>
+</div>

@@ -1,0 +1,16 @@
+{
+  "name": "invalid-hmac-no-timestamp",
+  "path": "hooks/no-timestamp",
+  "methods": [
+    "POST"
+  ],
+  "auth": {
+    "type": "hmac",
+    "header": "X-Signature",
+    "secret": "${CRM_TOKEN}"
+  },
+  "runAs": "hookbot",
+  "script": {
+    "source": "export default function () { return { status: 200 }; }"
+  }
+}

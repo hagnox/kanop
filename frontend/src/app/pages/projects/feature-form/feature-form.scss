@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+// Legacy details form: two columns, long fields across both.
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+@container (width < 28rem) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

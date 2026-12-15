@@ -1,0 +1,71 @@
+<span
+  knAppTheme
+  class="anchor"
+  tuiDropdownRole="dialog"
+  [tuiDropdown]="list"
+  [tuiDropdownOpen]="open()"
+  (tuiDropdownOpenChange)="toggle($event)"
+>
+  <button
+    tuiButton
+    tuiChevron
+    tuiTheme="dark"
+    type="button"
+    appearance="flat-grayscale"
+    size="s"
+    data-testid="kn-team-switcher-button"
+  >
+    {{ 'shell.teams.label' | transloco }}
+  </button>
+</span>
+
+<ng-template #list>
+  <div class="panel" data-testid="kn-team-switcher-panel">
+    <p #label="knPopupLabel" knPopupLabel class="header">
+      {{ 'shell.teams.header' | transloco }}
+    </p>
+    @if (teams(); as teams) {
+      <tui-data-list size="l" [attr.aria-labelledby]="label.id">
+        @for (team of teams; track team.id) {
+          <button
+            tuiOption
+            type="button"
+            [attr.data-testid]="'kn-team-switcher-option-' + team.id"
+            (click)="choose(team)"
+          >
+            <span class="name" tuiHintOverflow>{{ team.name }}</span>
+          </button>
+        } @empty {
+          <p class="state" data-testid="kn-team-switcher-empty">
+            {{ 'shell.teams.none' | transloco }}
+          </p>
+        }
+        <hr />
+        <a
+          tuiOption
+          routerLink="/teams"
+          data-testid="kn-team-switcher-all"
+          (click)="open.set(false)"
+        >
+          {{ 'shell.teams.all' | transloco }}
+        </a>
+      </tui-data-list>
+    } @else if (failed()) {
+      <div class="state" role="alert" data-testid="kn-team-switcher-error">
+        <p>{{ 'common.loadFailed' | transloco }}</p>
+        <button
+          appearance="secondary"
+          size="s"
+          tuiButton
+          type="button"
+          data-testid="kn-team-switcher-retry-button"
+          (click)="load()"
+        >
+          {{ 'common.retry' | transloco }}
+        </button>
+      </div>
+    } @else {
+      <tui-loader class="state" size="m" data-testid="kn-team-switcher-loading" />
+    }
+  </div>
+</ng-template>

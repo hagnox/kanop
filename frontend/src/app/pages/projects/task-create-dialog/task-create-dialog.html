@@ -1,0 +1,71 @@
+<form
+  tuiForm="m"
+  novalidate
+  data-testid="kn-task-create-form"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+  <tui-textfield [invalid]="!!nameError()">
+    <label tuiLabel>{{ 'board.fields.name' | transloco }}<span aria-hidden="true"> *</span></label>
+    <input
+      tuiAutoFocus
+      tuiInput
+      autocomplete="off"
+      formControlName="name"
+      required
+      data-testid="kn-task-create-name-input"
+    />
+  </tui-textfield>
+  <tui-error [error]="nameError()" data-testid="kn-task-create-name-error" />
+
+  <tui-textfield>
+    <label tuiLabel>{{ 'board.fields.description' | transloco }}</label>
+    <textarea
+      tuiTextarea
+      formControlName="description"
+      [minRows]="2"
+      [maxRows]="8"
+      data-testid="kn-task-create-description-input"
+    ></textarea>
+  </tui-textfield>
+  <tui-error [error]="descriptionError()" />
+
+  <tui-textfield>
+    <label tuiLabel>{{ 'board.fields.estimation' | transloco }}</label>
+    <input
+      tuiInputNumber
+      formControlName="estimation"
+      [min]="0"
+      [tuiNumberFormat]="numberFormat().input"
+      data-testid="kn-task-create-estimation-input"
+    />
+  </tui-textfield>
+
+  <kn-color-picker
+    testId="kn-task-create-color"
+    [optional]="true"
+    [control]="form.controls.color"
+    [label]="'board.fields.color' | transloco"
+    [error]="colorError()"
+  />
+
+  <footer>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-task-create-cancel-button"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      type="submit"
+      data-testid="kn-task-create-submit-button"
+      [loading]="loading()"
+    >
+      {{ 'board.create.submit' | transloco }}
+    </button>
+  </footer>
+</form>

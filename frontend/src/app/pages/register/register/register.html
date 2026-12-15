@@ -1,0 +1,198 @@
+<main class="page">
+  <kn-preferences-switch floating />
+  <form
+    appearance="floating"
+    tuiCardLarge
+    tuiForm="m"
+    novalidate
+    data-testid="kn-register-form"
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+  >
+    <header tuiHeader>
+      <h1 tuiTitle>
+        @if (joined() && !invitation()?.approvalNeeded) {
+          {{ 'register.joinedTitle' | transloco }}
+        } @else {
+          {{ 'register.title' | transloco }}
+          <span tuiSubtitle data-testid="kn-register-welcome">{{
+            'register.subtitle' | transloco: { name: productName() }
+          }}</span>
+        }
+      </h1>
+    </header>
+
+    @if (registeredEmail(); as email) {
+      @if (joined() && invitation()?.approvalNeeded) {
+        <div appearance="info" tuiNotification role="status" data-testid="kn-register-confirmation">
+          {{
+            'register.invitationAwaitsApproval'
+              | transloco: { name: invitation()?.targetName ?? '' }
+          }}
+        </div>
+      } @else if (joined()) {
+        <div
+          appearance="positive"
+          tuiNotification
+          role="status"
+          data-testid="kn-register-confirmation"
+        >
+          {{ 'register.invitationJoined' | transloco: { name: invitation()?.targetName ?? '' } }}
+        </div>
+        <footer>
+          <a tuiButton routerLink="/login" data-testid="kn-register-joined-login">{{
+            'register.login' | transloco
+          }}</a>
+        </footer>
+      } @else if (needsApproval()) {
+        <div appearance="info" tuiNotification role="status" data-testid="kn-register-confirmation">
+          {{ 'register.awaitsApproval' | transloco }}
+        </div>
+      } @else {
+        <div
+          appearance="positive"
+          tuiNotification
+          role="status"
+          data-testid="kn-register-confirmation"
+        >
+          {{ 'register.checkMailbox' | transloco: { email } }}
+        </div>
+        @if (resent()) {
+          <p class="resent" role="status" data-testid="kn-register-resent">
+            {{ 'register.resent' | transloco }}
+          </p>
+        } @else {
+          <footer>
+            <button
+              appearance="secondary"
+              tuiButton
+              type="button"
+              data-testid="kn-register-resend-button"
+              [loading]="resending()"
+              (click)="resend()"
+            >
+              {{ 'register.resend' | transloco }}
+            </button>
+          </footer>
+        }
+      }
+    } @else if (!registrationEnabled()) {
+      @if (invitationInvalid()) {
+        <div appearance="warning" tuiNotification data-testid="kn-register-invitation-invalid">
+          {{ 'register.invitationInvalid' | transloco }}
+        </div>
+      }
+      <div appearance="warning" tuiNotification data-testid="kn-register-disabled-notice">
+        {{ 'errors.REGISTRATION_DISABLED' | transloco }}
+      </div>
+    } @else {
+      @if (invitation(); as invited) {
+        <div appearance="info" tuiNotification data-testid="kn-register-invitation">
+          {{
+            'register.invitation.' + invited.targetType
+              | transloco
+                : {
+                    inviter: invited.invitedBy ?? '',
+                    name: invited.targetName,
+                    role: ('roles.' + invited.role | transloco),
+                  }
+          }}
+        </div>
+      } @else if (invitationInvalid()) {
+        <div appearance="warning" tuiNotification data-testid="kn-register-invitation-invalid">
+          {{ 'register.invitationInvalid' | transloco }}
+        </div>
+      }
+      <tui-textfield>
+        <label tuiLabel
+          >{{ 'register.username' | transloco }}<span aria-hidden="true"> *</span></label
+        >
+        <input
+          autocomplete="username"
+          formControlName="username"
+          required
+          tuiInput
+          data-testid="kn-register-username-input"
+        />
+      </tui-textfield>
+      <tui-error [error]="errors().username" />
+
+      <tui-textfield>
+        <label tuiLabel
+          >{{ 'register.firstName' | transloco }}<span aria-hidden="true"> *</span></label
+        >
+        <input
+          autocomplete="given-name"
+          formControlName="firstName"
+          required
+          tuiInput
+          data-testid="kn-register-firstname-input"
+        />
+      </tui-textfield>
+      <tui-error [error]="errors().firstName" />
+
+      <tui-textfield>
+        <label tuiLabel
+          >{{ 'register.lastName' | transloco }}<span aria-hidden="true"> *</span></label
+        >
+        <input
+          autocomplete="family-name"
+          formControlName="lastName"
+          required
+          tuiInput
+          data-testid="kn-register-lastname-input"
+        />
+      </tui-textfield>
+      <tui-error [error]="errors().lastName" />
+
+      <tui-textfield>
+        <label tuiLabel>{{ 'register.email' | transloco }}<span aria-hidden="true"> *</span></label>
+        <input
+          autocomplete="email"
+          formControlName="email"
+          required
+          tuiInput
+          type="email"
+          data-testid="kn-register-email-input"
+        />
+      </tui-textfield>
+      <tui-error [error]="errors().email" />
+
+      <tui-textfield>
+        <label tuiLabel
+          >{{ 'register.password' | transloco }}<span aria-hidden="true"> *</span></label
+        >
+        <input
+          autocomplete="new-password"
+          formControlName="password"
+          required
+          tuiInput
+          type="password"
+          data-testid="kn-register-password-input"
+        />
+        <tui-icon tuiPassword />
+      </tui-textfield>
+      <tui-error [error]="errors().password" />
+
+      <footer>
+        <button
+          tuiButton
+          type="submit"
+          data-testid="kn-register-submit-button"
+          [loading]="loading()"
+        >
+          {{ 'register.submit' | transloco }}
+        </button>
+      </footer>
+    }
+
+    @if (!joined()) {
+      <p class="alt">
+        {{ 'register.haveAccount' | transloco }}
+        <a routerLink="/login" tuiLink data-testid="kn-register-login-link">{{
+          'register.login' | transloco
+        }}</a>
+      </p>
+    }
+  </form>
+</main>

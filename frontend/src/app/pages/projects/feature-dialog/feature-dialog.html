@@ -1,0 +1,31 @@
+<kn-feature-form
+  prefix="kn-feature-dialog"
+  [form]="form"
+  [projectId]="data.projectId"
+  [submitted]="submitted()"
+  [nameTaken]="nameTaken()"
+  [autoFocus]="true"
+  (submitForm)="submit()"
+  (nameEdited)="nameTaken.set(false)"
+/>
+
+<footer class="footer">
+  <button
+    tuiButton
+    appearance="secondary"
+    type="button"
+    data-testid="kn-feature-dialog-cancel-button"
+    (click)="cancel()"
+  >
+    {{ 'common.cancel' | transloco }}
+  </button>
+  <button
+    tuiButton
+    type="submit"
+    form="kn-feature-dialog-form"
+    data-testid="kn-feature-dialog-submit-button"
+    [loading]="loading()"
+  >
+    {{ 'backlog.features.submit' | transloco }}
+  </button>
+</footer>

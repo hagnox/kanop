@@ -1,0 +1,200 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/breakpoints';
+
+:host {
+  display: block;
+}
+
+// Taiga fixes the header at 3rem with `header[tuiNavigationHeader][tuiNavigationHeader]:where()`
+// (0-2-1), which a single attribute here (0-2-0 with the emulated one) loses to: the doubled
+// attribute lets --kn-header-height (styles.scss) set the real bar, the one every sticky panel and
+// the toast offset sit below. The ground goes through Taiga's own --tui-theme-color so the rounded
+// edge Taiga draws under the bar keeps the same colour.
+[tuiNavigationHeader][tuiNavigationHeader] {
+  --tui-theme-color: var(--kn-header-background);
+
+  block-size: var(--kn-header-height);
+  gap: 0.5rem;
+  padding-block: 0;
+  padding-inline: 0.75rem 1rem;
+
+  // Taiga draws a rounded edge of the bar over the page; the sidebar meets the bar at a square
+  // corner instead.
+  &::before {
+    content: none;
+  }
+
+  // Taiga's logo margin and padding (0 1rem, 0 0.5rem) come from the same rule; the logo is a
+  // hit area of its own (min size below), the mark centred in it.
+  .logo {
+    margin: 0;
+    padding: 0;
+  }
+}
+
+// flex: none because Taiga's overflow hidden lets the flex row squeeze (clip) the logo.
+[tuiNavigationLogo].logo {
+  flex: none;
+  justify-content: center;
+  min-inline-size: var(--kn-hit-area);
+  min-block-size: var(--kn-hit-area);
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--tui-radius-s);
+
+  &:focus-visible {
+    outline: 2px solid var(--kn-accent-text);
+    outline-offset: -2px;
+  }
+}
+
+.separator {
+  flex: none;
+  inline-size: 1px;
+  block-size: var(--kn-icon-l);
+  background: var(--tui-border-normal);
+}
+
+.back {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: 14rem;
+}
+
+.back-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The wrapper carries the app theme for the menu (knAppTheme); the button keeps the header's.
+.user-trigger {
+  display: inline-flex;
+  flex: none;
+}
+
+// Avatar only (36px, Taiga size m) in a hit area of --kn-hit-area; the name is in the hint, the
+// aria-label and the menu.
+.user {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--kn-hit-area);
+  block-size: var(--kn-hit-area);
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--kn-accent-text);
+    outline-offset: 0;
+  }
+}
+
+.identity {
+  padding: 0.5rem 0.75rem;
+  gap: 0.75rem;
+  max-inline-size: 20rem;
+}
+
+.identity-name,
+.identity-meta {
+  overflow-wrap: anywhere;
+}
+
+// Way back outside a project: its name down to 48rem, then its arrow (aria-label "Back to <project>").
+@media #{breakpoints.$phone} {
+  .back-name {
+    display: none;
+  }
+}
+
+// Pushes the search, the bell and the user menu to the end of the bar.
+.spacer {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.menu {
+  flex: none;
+}
+
+// The project sidebar beside the page; Taiga's main keeps its own grid inside the free width.
+.body {
+  display: flex;
+  align-items: flex-start;
+  min-block-size: calc(100dvh - var(--kn-header-height));
+}
+
+// Taiga caps its 12 columns at 8.5625rem each and centres them (about 1820 px): on an ultrawide
+// screen every page sat in the middle. The columns share the whole free width instead.
+[tuiNavigationMain] {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  min-inline-size: 0;
+  align-self: stretch;
+
+  // Focused by the skip link only, to move the keyboard there; not a control of its own.
+  &:focus {
+    outline: none;
+  }
+}
+
+// Out of sight until a keyboard user tabs onto it, then over the start of the top bar.
+.skip-link {
+  position: fixed;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  border-radius: var(--tui-radius-m);
+  background: var(--tui-background-base);
+  color: var(--tui-text-primary);
+  font: var(--tui-typography-ui-m);
+  box-shadow: var(--tui-shadow-medium);
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+    outline: 2px solid var(--kn-accent-text);
+    outline-offset: 2px;
+  }
+}
+
+.drawer {
+  inline-size: min(18rem, 85vw);
+}
+
+.assistant-button {
+  flex: none;
+}
+
+// Outermost column on the right, as tall as the window under the header: the page beside it
+// keeps the rest of the width (the details drawer opens at its left).
+.assistant {
+  position: sticky;
+  inset-block-start: var(--kn-header-height);
+  z-index: 4;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--kn-assistant-panel-width);
+  block-size: calc(100dvh - var(--kn-header-height));
+  border-inline-start: 1px solid var(--tui-border-normal);
+}
+
+.assistant-dialog {
+  inline-size: var(--kn-assistant-panel-width);
+  border-radius: 0;
+}
+
+.assistant-dialog_full {
+  inline-size: 100vw;
+  max-inline-size: 100vw;
+}
+
+.assistant-dialog ::ng-deep .t-content {
+  padding: 0;
+  block-size: 100%;
+}

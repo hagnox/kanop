@@ -1,0 +1,36 @@
+<tui-segmented
+  size="s"
+  data-testid="kn-preferences-language-switch"
+  [attr.aria-label]="'shell.language' | transloco"
+  [activeItemIndex]="activeLanguage()"
+  (activeItemIndexChange)="selectLanguage($event)"
+>
+  @for (lang of languages; track lang) {
+    <button
+      type="button"
+      [attr.data-testid]="'kn-preferences-language-' + lang + '-button'"
+      [attr.lang]="lang"
+    >
+      {{ lang.toUpperCase() }}
+    </button>
+  }
+</tui-segmented>
+
+<tui-segmented
+  size="s"
+  data-testid="kn-preferences-theme-switch"
+  [attr.aria-label]="'shell.theme.label' | transloco"
+  [activeItemIndex]="activeTheme()"
+  (activeItemIndexChange)="selectTheme($event)"
+>
+  @for (mode of themes; track mode) {
+    <button
+      type="button"
+      [attr.data-testid]="'kn-preferences-theme-' + mode + '-button'"
+      [attr.aria-label]="'shell.theme.' + mode | transloco"
+      [title]="'shell.theme.' + mode | transloco"
+    >
+      <tui-icon [icon]="themeIcons[mode]" />
+    </button>
+  }
+</tui-segmented>

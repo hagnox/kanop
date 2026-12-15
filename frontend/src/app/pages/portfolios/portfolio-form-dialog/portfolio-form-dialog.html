@@ -1,0 +1,89 @@
+<form
+  tuiForm="m"
+  novalidate
+  data-testid="kn-portfolio-form"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+  <tui-textfield [invalid]="!!keyError()">
+    <label tuiLabel
+      >{{ 'portfolios.form.key' | transloco }}<span aria-hidden="true"> *</span></label
+    >
+    <input
+      tuiAutoFocus
+      tuiInput
+      autocomplete="off"
+      formControlName="fkey"
+      required
+      maxlength="10"
+      data-testid="kn-portfolio-form-key-input"
+      aria-describedby="kn-portfolio-form-key-hint"
+      (input)="uppercaseKey()"
+    />
+  </tui-textfield>
+  <tui-error [error]="keyError()" data-testid="kn-portfolio-form-key-error" />
+  <p class="hint" id="kn-portfolio-form-key-hint">{{ 'portfolios.form.keyHint' | transloco }}</p>
+
+  <tui-textfield [invalid]="!!nameError()">
+    <label tuiLabel
+      >{{ 'portfolios.form.name' | transloco }}<span aria-hidden="true"> *</span></label
+    >
+    <input tuiInput formControlName="name" required data-testid="kn-portfolio-form-name-input" />
+  </tui-textfield>
+  <tui-error [error]="nameError()" data-testid="kn-portfolio-form-name-error" />
+
+  <tui-textfield [invalid]="!!descriptionError()">
+    <label tuiLabel>{{ 'portfolios.form.description' | transloco }}</label>
+    <textarea
+      tuiTextarea
+      formControlName="description"
+      data-testid="kn-portfolio-form-description-input"
+    ></textarea>
+  </tui-textfield>
+  <tui-error [error]="descriptionError()" />
+
+  <tui-textfield tuiChevron [stringify]="frameworkLabel" [tuiTextfieldCleaner]="false">
+    <label tuiLabel>{{ 'portfolios.form.framework' | transloco }}</label>
+    <input tuiSelect formControlName="framework" data-testid="kn-portfolio-form-framework-select" />
+    <tui-data-list-wrapper *tuiDropdown [items]="frameworks" />
+  </tui-textfield>
+
+  <kn-project-picker
+    testId="kn-portfolio-form-projects"
+    [control]="form.controls.projectIds"
+    [projects]="projects()"
+    [label]="'portfolios.form.projects' | transloco: { max: projectMax }"
+    [allText]="'portfolios.form.projectsNone' | transloco"
+    [noneText]="'portfolios.form.projectsEmpty' | transloco"
+    [unknownText]="unknownProject"
+    [unavailable]="takenProject"
+  />
+  <tui-error [error]="projectsError()" data-testid="kn-portfolio-form-projects-error" />
+  <p class="hint">{{ 'portfolios.form.projectsHint' | transloco }}</p>
+
+  @if (!edited) {
+    <output tuiNotification appearance="info" size="s" data-testid="kn-portfolio-form-owner-note">
+      {{ 'portfolios.form.ownerNote' | transloco }}
+    </output>
+  }
+
+  <footer>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-portfolio-form-cancel-button"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      type="submit"
+      data-testid="kn-portfolio-form-submit-button"
+      [loading]="loading()"
+    >
+      {{ (edited ? 'portfolios.edit.submit' : 'portfolios.create.submit') | transloco }}
+    </button>
+  </footer>
+</form>

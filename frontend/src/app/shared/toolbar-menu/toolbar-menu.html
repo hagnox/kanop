@@ -1,0 +1,41 @@
+<button
+  tuiButton
+  size="s"
+  appearance="flat"
+  type="button"
+  iconEnd="@tui.chevron-down"
+  tuiDropdownRole="menu"
+  tuiDropdownAlign="start"
+  [attr.data-testid]="testId()"
+  [disabled]="disabled()"
+  [tuiDropdown]="menu"
+  [tuiDropdownOpen]="open()"
+  (tuiDropdownOpenChange)="open.set($event)"
+>
+  @if (prefix()) {
+    <span class="prefix">{{ prefix() }}</span>
+  }
+  <strong>{{ current()?.label }}</strong>
+  @if (current()?.count !== undefined) {
+    <span class="count">({{ current()?.count }})</span>
+  }
+</button>
+<ng-template #menu>
+  <tui-data-list class="menu">
+    @for (option of options(); track option.value) {
+      <button
+        tuiOption
+        type="button"
+        [attr.data-testid]="testId() + '-' + option.value"
+        [attr.aria-current]="option.value === value() ? 'true' : null"
+        [iconEnd]="option.value === value() ? '@tui.check' : ''"
+        (click)="pick(option.value)"
+      >
+        {{ option.label }}
+        @if (option.count !== undefined) {
+          ({{ option.count }})
+        }
+      </button>
+    }
+  </tui-data-list>
+</ng-template>

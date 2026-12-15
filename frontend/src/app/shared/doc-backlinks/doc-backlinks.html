@@ -1,0 +1,91 @@
+@if (loading()) {
+  <div class="kn-skeleton-list" role="status" data-testid="kn-doc-backlinks-loading">
+    <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+    @for (item of placeholders; track item) {
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(50)"></div>
+    }
+  </div>
+} @else if (failed()) {
+  <p class="muted" role="alert" data-testid="kn-doc-backlinks-error">
+    {{ 'common.loadFailed' | transloco }}
+    <button
+      tuiButton
+      size="xs"
+      appearance="flat"
+      type="button"
+      data-testid="kn-doc-backlinks-retry"
+      (click)="reload()"
+    >
+      {{ 'common.retry' | transloco }}
+    </button>
+  </p>
+} @else if (pages().length === 0) {
+  <div class="empty" data-testid="kn-doc-backlinks-empty">
+    <p class="muted">{{ 'docs.backlinks.empty.' + source() | transloco }}</p>
+    <p class="muted" data-testid="kn-doc-backlinks-empty-reference">
+      {{ 'docs.backlinks.emptyHint' | transloco }} <code>{{ reference() }}</code>
+    </p>
+    <a
+      tuiButton
+      size="s"
+      appearance="secondary"
+      iconStart="@tui.book-open"
+      class="open-docs"
+      data-testid="kn-doc-backlinks-open-docs"
+      [routerLink]="['/projects', projectRef(), 'docs']"
+      >{{ 'docs.backlinks.openDocs' | transloco }}</a
+    >
+  </div>
+} @else {
+  <h3 class="title" id="kn-doc-backlinks-title">
+    {{ 'docs.backlinks.title' | transloco: { reference: reference() } }}
+  </h3>
+  <ul class="pages" aria-labelledby="kn-doc-backlinks-title" data-testid="kn-doc-backlinks-list">
+    @for (page of pages(); track page.id) {
+      <li class="page" [attr.data-testid]="'kn-doc-backlink-' + page.id">
+        <tui-icon class="icon" icon="@tui.file-text" aria-hidden="true" />
+        <span class="main">
+          <a
+            class="name"
+            knClampHint
+            [routerLink]="pageLink(page)"
+            [attr.data-testid]="'kn-doc-backlink-' + page.id + '-link'"
+            >{{ page.title }}</a
+          >
+          <span
+            tuiBadge
+            size="s"
+            appearance="neutral"
+            [attr.data-testid]="'kn-doc-backlink-' + page.id + '-reference'"
+            >{{ page.reference }}</span
+          >
+        </span>
+        <span class="meta">
+          @if (page.spaceKey) {
+            <span class="project" [attr.data-testid]="'kn-doc-backlink-' + page.id + '-project'">
+              <tui-icon icon="@tui.library" aria-hidden="true" />
+              {{ 'docs.backlinks.inSpace' | transloco: { key: page.spaceKey } }}
+            </span>
+          } @else if (otherProject(page)) {
+            <span class="project" [attr.data-testid]="'kn-doc-backlink-' + page.id + '-project'">
+              <tui-icon icon="@tui.folder-output" aria-hidden="true" />
+              {{ 'docs.backlinks.otherProject' | transloco: { key: page.projectKey } }}
+            </span>
+          }
+          @if (page.updatedBy; as author) {
+            <span class="author" [attr.data-testid]="'kn-doc-backlink-' + page.id + '-author'">{{
+              userName(author)
+            }}</span>
+          }
+          <time
+            class="date"
+            [attr.datetime]="page.updatedAt"
+            [tuiHint]="absolute(page.updatedAt)"
+            [attr.data-testid]="'kn-doc-backlink-' + page.id + '-date'"
+            >{{ 'docs.backlinks.updated' | transloco: { when: relative(page.updatedAt) } }}</time
+          >
+        </span>
+      </li>
+    }
+  </ul>
+}

@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../breakpoints';
+
+:host {
+  display: contents;
+}
+
+// Crumbs over the title, actions beside the title's first line: a subtitle or a wrapped title grows
+// below them instead of pulling the actions down.
+.head {
+  display: grid;
+  // The title keeps 12rem before the actions take more: past that they wrap onto more rows.
+  grid-template-columns: minmax(min(12rem, 100%), 1fr) minmax(0, max-content);
+  grid-template-areas:
+    'trail trail'
+    'title actions';
+  gap: 0 1rem;
+  margin: 0;
+}
+
+.main {
+  display: contents;
+}
+
+// Projects and the last crumb always show; the middle crumbs that do not fit go into the "…" menu,
+// a long one ends with an ellipsis (its full text then shows as a hint). Taiga keeps the folded
+// crumbs in place, hidden: the trail clips them so they do not widen the page.
+.trail {
+  grid-area: trail;
+  display: flex;
+  align-items: center;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  margin-block-end: 0.25rem;
+  overflow: clip;
+  overflow-clip-margin: 0.25rem;
+  block-size: 1.5rem;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+  line-height: 1.5rem;
+  white-space: nowrap;
+
+  [tuiLink]:not(:hover, :focus-visible) {
+    text-decoration: none;
+  }
+}
+
+.more {
+  display: flex;
+  align-items: center;
+}
+
+.separator {
+  flex: none;
+  margin: 0 0.5rem;
+  font-size: 1rem;
+  transform: scaleX(var(--tui-inline));
+}
+
+.kn-crumbs-menu {
+  max-inline-size: min(20rem, calc(100vw - 2rem));
+
+  [tuiOption] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+// Inline, so that the separator after a crumb (both in one Taiga item) stays on its line.
+.crumb {
+  display: inline-block;
+  vertical-align: top;
+  min-inline-size: 0;
+  max-inline-size: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:focus-visible {
+    outline: 2px solid var(--kn-accent-text);
+    outline-offset: 2px;
+  }
+}
+
+.title {
+  grid-area: title;
+  align-self: stretch;
+  margin: 0;
+  min-inline-size: 0;
+  text-align: start;
+}
+
+.heading {
+  display: flex;
+  margin: 0;
+  font: inherit;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+// A subtitle may be a multi-line description (a portfolio's): its line breaks are kept.
+.title [tuiSubtitle] {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.count {
+  color: var(--tui-text-secondary);
+}
+
+// The zero-width space gives the row at least the heading's line height (Taiga's tuiAccessories does
+// the same); a size s button, taller than that line, is pulled up so the first row centres on the
+// title's first line and further rows grow downwards.
+.actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: start;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-block-start: min(0px, calc(0.5lh - var(--tui-height-s) / 2));
+
+  &::before {
+    content: '\200b';
+    margin-inline-end: -0.5rem;
+  }
+}
+
+// On a phone the title's 12rem left the actions too narrow for their labels ("New sprint" was cut,
+// the "…" fell under it): they get their own row under the title.
+@media #{breakpoints.$narrow-phone} {
+  .head {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'trail'
+      'title'
+      'actions';
+  }
+
+  .actions {
+    justify-content: flex-start;
+    margin-block-start: 0.5rem;
+  }
+
+  // No action: no row, the zero-width space and the margin would leave an empty band.
+  .actions:empty {
+    display: none;
+  }
+}

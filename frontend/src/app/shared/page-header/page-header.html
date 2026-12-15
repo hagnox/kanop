@@ -1,0 +1,128 @@
+<header class="head" tuiHeader="h5" data-testid="kn-page-header">
+  <div class="main">
+    @if (trail().length > 0) {
+      <nav
+        class="trail"
+        data-testid="kn-page-breadcrumbs"
+        [attr.aria-label]="'pageHeader.breadcrumb' | transloco"
+      >
+        @if (projectCrumbs().length > 0) {
+          <a
+            #projectsHint="knClampHint"
+            knClampHint
+            tuiHintDescribe
+            tuiLink
+            class="crumb"
+            routerLink="/projects"
+            data-testid="kn-page-crumb-projects"
+            (focus)="projectsHint.refresh()"
+            >{{ 'pageHeader.projects' | transloco }}</a
+          >
+          <ng-container [ngTemplateOutlet]="separator" />
+        }
+        <tui-items-with-more side="start" [required]="trail().length - 1">
+          @for (crumb of trail(); track crumb.testId) {
+            <ng-container *tuiItem>
+              <a
+                #hint="knClampHint"
+                knClampHint
+                tuiHintDescribe
+                tuiLink
+                class="crumb"
+                [attr.data-testid]="crumb.testId"
+                [routerLink]="crumb.link"
+                (focus)="hint.refresh()"
+                >{{ crumb.label }}</a
+              >
+              @if (!$last) {
+                <ng-container [ngTemplateOutlet]="separator" />
+              }
+            </ng-container>
+          }
+          <ng-template let-last tuiMore>
+            <span class="more">
+              <button
+                tuiIconButton
+                type="button"
+                appearance="flat"
+                size="xs"
+                iconStart="@tui.ellipsis"
+                tuiDropdownAlign="start"
+                tuiDropdownRole="menu"
+                data-testid="kn-page-crumbs-more"
+                [attr.aria-label]="'pageHeader.hiddenCrumbs' | transloco"
+                [tuiDropdown]="hidden"
+                [(tuiDropdownOpen)]="crumbsOpen"
+              ></button>
+              <ng-container [ngTemplateOutlet]="separator" />
+            </span>
+            <ng-template #hidden>
+              <tui-data-list
+                size="s"
+                role="presentation"
+                class="kn-crumbs-menu"
+                data-testid="kn-page-crumbs-menu"
+              >
+                @for (crumb of trail(); track crumb.testId; let i = $index) {
+                  @if (i < last) {
+                    <a
+                      tuiOption
+                      role="menuitem"
+                      [attr.data-testid]="crumb.testId + '-menu'"
+                      [routerLink]="crumb.link"
+                      (click)="crumbsOpen.set(false)"
+                      >{{ crumb.label }}</a
+                    >
+                  }
+                }
+              </tui-data-list>
+            </ng-template>
+          </ng-template>
+        </tui-items-with-more>
+        <ng-template #separator>
+          <tui-icon class="separator" icon="@tui.chevron-right" />
+        </ng-template>
+      </nav>
+    }
+    <!-- The subtitle stays outside the h1: inside it, screen readers announced the hint as the title. -->
+    <div tuiTitle class="title">
+      <h1 class="heading" [attr.data-testid]="testId()">
+        {{ heading() }}<ng-content select="[knPageTitle]" />
+        @if (count() !== null) {
+          <span class="count" [attr.data-testid]="testId() ? testId() + '-count' : null"
+            >({{ count() }})</span
+          >
+        }
+      </h1>
+      @if (subtitle(); as subtitle) {
+        <span tuiSubtitle [attr.data-testid]="testId() ? testId() + '-subtitle' : null">{{
+          subtitle
+        }}</span>
+      }
+    </div>
+  </div>
+  <div class="actions">
+    <ng-content select="[knPageActions]" />
+    @if (menu(); as menu) {
+      <button
+        #menuButton
+        tuiIconButton
+        size="s"
+        appearance="flat-grayscale"
+        type="button"
+        iconStart="@tui.ellipsis"
+        tuiDropdownRole="menu"
+        data-testid="kn-page-menu-button"
+        [attr.aria-label]="'pageHeader.more' | transloco"
+        [tuiDropdown]="menuContent"
+        [(tuiDropdownOpen)]="menuOpen"
+      ></button>
+      <ng-template #menuContent>
+        <div class="kn-page-menu" data-testid="kn-page-menu">
+          <ng-container [ngTemplateOutlet]="menu.template" />
+        </div>
+      </ng-template>
+    }
+  </div>
+</header>
+<ng-content select="kn-page-toolbar" />

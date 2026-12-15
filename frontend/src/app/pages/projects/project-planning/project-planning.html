@@ -1,0 +1,561 @@
+<kn-details-drawer
+  [open]="detailOpen()"
+  [focus]="detailFocus()"
+  [knRevealSelected]="selectedStoryId()"
+>
+  <section class="planning" data-testid="kn-project-planning-page">
+    <kn-page-header
+      testId="kn-project-planning-title"
+      [heading]="selectedRelease() ? '' : ('project.tabs.planning' | transloco)"
+      window="planning"
+    >
+      @if (selectedRelease(); as release) {
+        <button
+          knPageTitle
+          tuiLink
+          type="button"
+          class="release-link"
+          data-testid="kn-project-planning-release-name"
+          (click)="openTimebox('release', release.id)"
+        >
+          {{ release.name }}
+        </button>
+      }
+      @if (selectedRelease() && selectedActions()?.createSprint) {
+        <button
+          knPageActions
+          tuiButton
+          size="s"
+          appearance="primary"
+          type="button"
+          iconStart="@tui.plus"
+          data-testid="kn-project-planning-create-sprint-button"
+          (click)="openSprintDialog(null)"
+        >
+          {{ 'planning.sprints.create' | transloco }}
+        </button>
+      }
+      @if (canPlan() && !selectedRelease()) {
+        <button
+          knPageActions
+          tuiButton
+          size="s"
+          appearance="primary"
+          type="button"
+          iconStart="@tui.plus"
+          data-testid="kn-project-planning-create-release-button"
+          (click)="openReleaseDialog(null)"
+        >
+          {{ 'planning.releases.create' | transloco }}
+        </button>
+      }
+      @if (selectedRelease(); as release) {
+        <ng-template knPageMenu>
+          <tui-data-list>
+            @if (canPlan() && selectedActions()?.generateSprints) {
+              <button
+                tuiOption
+                type="button"
+                iconStart="@tui.calendar-plus"
+                data-testid="kn-project-planning-generate-sprints-button"
+                (click)="openGenerateDialog()"
+              >
+                {{ 'planning.sprints.generate' | transloco }}
+              </button>
+            }
+            <hr />
+            @if (selectedActions()?.autoPlan) {
+              <button
+                tuiOption
+                type="button"
+                iconStart="@tui.wand-sparkles"
+                data-testid="kn-project-planning-autoplan-button"
+                (click)="openReleaseAutoplanDialog(release)"
+              >
+                {{ 'planning.sprints.autoPlan' | transloco }}
+              </button>
+            }
+            @if (selectedActions()?.unplanAll) {
+              <button
+                tuiOption
+                type="button"
+                iconStart="@tui.list-x"
+                data-testid="kn-project-planning-unplan-all-button"
+                (click)="releaseTransition(release, 'unplanAll')"
+              >
+                {{ 'planning.sprints.unplanAll' | transloco }}
+              </button>
+            }
+            <hr />
+            <button
+              tuiOption
+              type="button"
+              iconStart="@tui.file-text"
+              data-testid="kn-project-planning-generate-notes-button"
+              (click)="openReleaseNotes(release)"
+            >
+              {{ 'notes.generate' | transloco }}
+            </button>
+            <hr />
+            @if (canPlan()) {
+              <button
+                tuiOption
+                type="button"
+                iconStart="@tui.plus"
+                data-testid="kn-project-planning-create-release-button"
+                (click)="openReleaseDialog(null)"
+              >
+                {{ 'planning.releases.create' | transloco }}
+              </button>
+            }
+          </tui-data-list>
+        </ng-template>
+      }
+      <kn-page-toolbar data-testid="kn-project-planning-bar">
+        @if (selectedRelease(); as release) {
+          <span
+            class="kn-state-dot"
+            [style.--kn-dot]="'var(--kn-state-' + release.state + ')'"
+            data-testid="kn-project-planning-release-state"
+            >{{ 'planning.state.' + release.state | transloco }}</span
+          >
+          <span class="kn-date-chips" data-testid="kn-project-planning-release-dates">{{
+            range(release)
+          }}</span>
+          <button
+            tuiButton
+            class="charts"
+            size="s"
+            appearance="secondary"
+            type="button"
+            iconStart="@tui.chart-line"
+            data-testid="kn-report-release-button"
+            (click)="openReleaseReport()"
+          >
+            {{ 'reports.open' | transloco }}
+          </button>
+        }
+        @if (selectedRelease() && pageable() && !(phone() && backlogVisible())) {
+          <div
+            class="pager"
+            role="group"
+            data-testid="kn-project-planning-pager"
+            [attr.aria-label]="'planning.pager.group' | transloco"
+          >
+            <button
+              tuiIconButton
+              size="s"
+              appearance="flat"
+              type="button"
+              iconStart="@tui.chevron-left"
+              data-testid="kn-project-planning-pager-previous"
+              [disabled]="!canPagePrevious()"
+              (click)="page(-1)"
+            >
+              {{ 'planning.pager.previous' | transloco }}
+            </button>
+            <span
+              data-testid="kn-project-planning-pager-label"
+              [attr.aria-live]="dragging() ? 'off' : 'polite'"
+              >{{
+                'planning.pager.label'
+                  | transloco
+                    : {
+                        from: start() + 1,
+                        to: start() + visibleSprints().length,
+                        total: sprints().length,
+                      }
+              }}</span
+            >
+            <button
+              tuiIconButton
+              size="s"
+              appearance="flat"
+              type="button"
+              iconStart="@tui.chevron-right"
+              data-testid="kn-project-planning-pager-next"
+              [disabled]="!canPageNext()"
+              (click)="page(1)"
+            >
+              {{ 'planning.pager.next' | transloco }}
+            </button>
+          </div>
+        }
+        <div class="kn-window-actions">
+          @if (selectedRelease() && phone()) {
+            <tui-segmented
+              size="s"
+              data-testid="kn-project-planning-view"
+              [attr.aria-label]="'planning.view.label' | transloco"
+              [activeItemIndex]="backlogVisible() ? 1 : 0"
+              (activeItemIndexChange)="showBacklogOnPhone($event === 1)"
+            >
+              <button
+                type="button"
+                data-testid="kn-project-planning-view-sprints"
+                [attr.aria-pressed]="!backlogVisible()"
+              >
+                {{ 'planning.view.sprints' | transloco }}
+              </button>
+              <button
+                type="button"
+                data-testid="kn-project-planning-view-backlog"
+                [attr.aria-pressed]="backlogVisible()"
+              >
+                {{ 'planning.backlog.title' | transloco }}
+              </button>
+            </tui-segmented>
+          } @else if (selectedRelease()) {
+            <button
+              tuiIconButton
+              size="s"
+              appearance="flat"
+              type="button"
+              data-testid="kn-project-planning-backlog-toggle"
+              [iconStart]="backlogVisible() ? '@tui.panel-left-close' : '@tui.panel-left-open'"
+              [attr.aria-pressed]="backlogVisible()"
+              [tuiHint]="
+                (backlogVisible() ? 'planning.backlog.hide' : 'planning.backlog.show') | transloco
+              "
+              (click)="toggleBacklog()"
+            >
+              {{
+                (backlogVisible() ? 'planning.backlog.hide' : 'planning.backlog.show') | transloco
+              }}
+            </button>
+          }
+          <kn-display-mode-switch
+            testId="kn-project-planning-mode"
+            [modes]="modes"
+            [(mode)]="mode"
+          />
+        </div>
+      </kn-page-toolbar>
+    </kn-page-header>
+
+    @if (archived()) {
+      <output
+        tuiNotification
+        appearance="warning"
+        size="s"
+        data-testid="kn-project-planning-archived-notice"
+      >
+        {{
+          (adminOnArchived() ? 'common.archivedAdminNotice' : 'planning.archivedNotice') | transloco
+        }}
+      </output>
+    } @else if (!canPlan()) {
+      <output
+        tuiNotification
+        appearance="info"
+        size="s"
+        data-testid="kn-project-planning-readonly-notice"
+      >
+        {{ 'planning.readOnlyNotice' | transloco }}
+      </output>
+    }
+
+    @if (loading()) {
+      <div class="kn-skeleton-list" role="status" data-testid="kn-project-planning-loading">
+        <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+        @for (item of placeholders; track item) {
+          <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+        }
+      </div>
+    } @else if (failed()) {
+      <tui-block-status size="m" role="alert" data-testid="kn-project-planning-error">
+        <h4>{{ 'common.loadFailed' | transloco }}</h4>
+        {{ failureMessage() }}
+        <button
+          tuiButton
+          appearance="secondary"
+          size="s"
+          type="button"
+          data-testid="kn-project-planning-retry-button"
+          (click)="retry()"
+        >
+          {{ 'common.retry' | transloco }}
+        </button>
+      </tui-block-status>
+    } @else {
+      <div class="layout" [class.empty]="releases().length === 0">
+        <aside class="releases" [attr.aria-label]="'planning.releases.label' | transloco">
+          <kn-release-list
+            [releases]="releases()"
+            [actions]="releaseActionMap()"
+            [selectedId]="selectedReleaseId()"
+            (select)="selectRelease($event)"
+            (edit)="openReleaseDialog($event)"
+            (remove)="releaseTransition($event, 'delete')"
+            (activate)="releaseTransition($event, 'activate')"
+            (close)="releaseTransition($event, 'close')"
+            (reopen)="releaseTransition($event, 'reopen')"
+            (details)="openTimebox('release', $event.id)"
+            (generateNotes)="openReleaseNotes($event)"
+            (createSprint)="openSprintDialog(null)"
+            (generateSprints)="openGenerateDialog()"
+            (autoPlan)="openReleaseAutoplanDialog($event)"
+            (unplanAll)="releaseTransition($event, 'unplanAll')"
+          />
+        </aside>
+
+        @if (releases().length > 0) {
+          <div class="detail">
+            @if (selectedRelease(); as release) {
+              @if (release.vision) {
+                <div class="vision-block">
+                  <p
+                    #vision
+                    class="vision"
+                    [class.expanded]="visionExpanded()"
+                    data-testid="kn-project-planning-release-vision"
+                  >
+                    {{ release.vision }}
+                  </p>
+                  @if (visionCut() || visionExpanded()) {
+                    <button
+                      tuiLink
+                      type="button"
+                      class="vision-toggle"
+                      data-testid="kn-project-planning-release-vision-toggle"
+                      [attr.aria-expanded]="visionExpanded()"
+                      (click)="visionExpanded.set(!visionExpanded())"
+                    >
+                      {{
+                        (visionExpanded() ? 'planning.vision.less' : 'planning.vision.more')
+                          | transloco
+                      }}
+                    </button>
+                  }
+                </div>
+              }
+
+              <div
+                #columns
+                class="columns"
+                cdkDropListGroup
+                [class.backlog-only]="phone() && backlogVisible()"
+                [style.--kn-backlog-width.rem]="backlogWidth()"
+                [style.--kn-planning-note-width.rem]="noteWidth()"
+              >
+                @if (backlogVisible()) {
+                  <section
+                    class="backlog"
+                    [attr.aria-label]="'planning.backlog.title' | transloco"
+                    data-testid="kn-project-planning-backlog"
+                  >
+                    <h3 class="column-title">
+                      {{ 'planning.backlog.title' | transloco }}
+                      <span
+                        tuiBadge
+                        size="s"
+                        appearance="neutral"
+                        data-testid="kn-project-planning-backlog-count"
+                        >{{ backlog().length }}</span
+                      >
+                    </h3>
+                    <kn-plan-story-list
+                      testId="kn-project-planning-backlog-list"
+                      [features]="features()"
+                      labelKey="planning.backlog.title"
+                      emptyKey="planning.backlog.empty"
+                      [mode]="mode()"
+                      [stories]="backlog()"
+                      [pkey]="pkey()"
+                      [targets]="sprints()"
+                      [releases]="releases()"
+                      [canPlan]="canPlan()"
+                      [selectedId]="selectedStoryId()"
+                      [votingIds]="pokerVotes.storyIds()"
+                      (open)="openStory($event)"
+                      (dropped)="onDropped($event)"
+                      (plan)="onPlan($event)"
+                    />
+                  </section>
+                }
+                <div
+                  #sprintArea
+                  cdkScrollable
+                  class="sprints"
+                  [style.max-inline-size.rem]="stripWidth()"
+                  data-testid="kn-project-planning-board"
+                  (scroll)="onSprintScroll()"
+                >
+                  <div
+                    class="board"
+                    [style.--kn-visible-sprints]="visibleCount()"
+                    [style.--kn-sprint-column-width.rem]="sprintColumnWidth()"
+                  >
+                    @if (sprintsLoading()) {
+                      <div
+                        class="kn-skeleton-list sprint-skeleton"
+                        role="status"
+                        data-testid="kn-project-planning-sprints-loading"
+                      >
+                        <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+                        @for (item of placeholders; track item) {
+                          <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+                        }
+                      </div>
+                    } @else if (sprints().length === 0) {
+                      <tui-block-status
+                        size="m"
+                        role="status"
+                        class="no-sprints"
+                        data-testid="kn-project-planning-sprints-empty"
+                      >
+                        <h4>{{ 'planning.sprints.emptyTitle' | transloco }}</h4>
+                        {{ 'planning.sprints.emptyHint' | transloco }}
+                        @if (selectedActions()?.createSprint) {
+                          <button
+                            tuiButton
+                            appearance="secondary"
+                            size="s"
+                            type="button"
+                            data-testid="kn-project-planning-sprints-empty-create-button"
+                            (click)="openSprintDialog(null)"
+                          >
+                            {{ 'planning.sprints.createFirst' | transloco }}
+                          </button>
+                        }
+                      </tui-block-status>
+                    } @else {
+                      @for (sprint of sprints(); track sprint.id; let i = $index) {
+                        <kn-sprint-column
+                          [attr.inert]="outOfPage(i) ? '' : null"
+                          [deferred]="deferred(i)"
+                          [sprint]="sprint"
+                          [stories]="storiesOf(sprint)"
+                          [actions]="sprintActionsOf(sprint)"
+                          [pkey]="pkey()"
+                          [targets]="sprints()"
+                          [releases]="releases()"
+                          [canPlan]="canPlan()"
+                          [selectedId]="selectedStoryId()"
+                          [votingIds]="pokerVotes.storyIds()"
+                          [features]="features()"
+                          [mode]="mode()"
+                          (planStories)="openPlanDialog($event)"
+                          (autoPlan)="openAutoplanDialog($event)"
+                          (unplanAll)="sprintTransition($event, 'unplanAll')"
+                          (edit)="openSprintDialog($event)"
+                          (details)="openTimebox('sprint', $event.id)"
+                          (remove)="sprintTransition($event, 'delete')"
+                          (activate)="sprintTransition($event, 'activate')"
+                          (close)="sprintTransition($event, 'close')"
+                          (reopen)="sprintTransition($event, 'reopen')"
+                          (burndown)="openSprintReport($event)"
+                          (generateNotes)="openSprintNotes($event)"
+                          (open)="openStory($event)"
+                          (dropped)="onDropped($event)"
+                          (plan)="onPlan($event)"
+                          (unplan)="onUnplan($event)"
+                          (done)="onDone($event)"
+                          (undone)="onUndone($event)"
+                          (shift)="onShift($event)"
+                        />
+                      }
+                    }
+                  </div>
+                </div>
+              </div>
+            } @else {
+              <tui-block-status size="m" role="status" data-testid="kn-project-planning-no-release">
+                <h4>{{ 'planning.releases.emptyTitle' | transloco }}</h4>
+                {{ 'planning.releases.selectHint' | transloco }}
+              </tui-block-status>
+            }
+          </div>
+        }
+      </div>
+      <kn-planning-timeline
+        [releases]="releases()"
+        [sprints]="projectSprints()"
+        [selectedId]="selectedReleaseId()"
+        (select)="selectRelease($event)"
+      />
+    }
+
+    <p class="kn-visually-hidden" aria-live="polite" data-testid="kn-project-planning-announcer">
+      {{ announcement() }}
+    </p>
+
+    <ng-template
+      [tuiDialog]="releaseReportOpen()"
+      [tuiDialogOptions]="releaseReportOptions()"
+      (tuiDialogChange)="releaseReportOpen.set($event)"
+    >
+      @if (projectId(); as projectId) {
+        @if (selectedRelease(); as release) {
+          <kn-release-report
+            [projectId]="projectId"
+            [releaseId]="release.id"
+            [name]="release.name"
+            [refresh]="sprints()"
+          />
+        }
+      }
+    </ng-template>
+
+    <ng-template
+      [tuiDialog]="reportSprint() !== null"
+      [tuiDialogOptions]="sprintReportOptions()"
+      (tuiDialogChange)="$event || reportSprint.set(null)"
+    >
+      @if (projectId(); as projectId) {
+        @if (reportSprint(); as sprint) {
+          <kn-sprint-report
+            [projectId]="projectId"
+            [sprintId]="sprint.id"
+            [name]="reportName()"
+            [refresh]="sprints()"
+          />
+        }
+      }
+    </ng-template>
+  </section>
+
+  <ng-container ngProjectAs="[knDetails]">
+    @if (timebox(); as timebox) {
+      @if (timeboxActions(); as actions) {
+        <kn-timebox-detail
+          [item]="timebox"
+          [actions]="actions"
+          [hasPrevious]="timeboxNeighbour(-1) !== null"
+          [hasNext]="timeboxNeighbour(1) !== null"
+          [tagsProjectId]="context.canViewRepositories() ? projectId() : null"
+          [retrospectiveLink]="retrospectiveLink(timebox)"
+          [projectId]="projectId()"
+          [canAttach]="context.canAttach()"
+          [(tab)]="timeboxTab"
+          [(focus)]="detailFocus"
+          (action)="runTimeboxAction($event)"
+          (saveVision)="saveReleaseVision($event)"
+          (previous)="openTimeboxNeighbour(-1)"
+          (next)="openTimeboxNeighbour(1)"
+          (closed)="closeTimebox()"
+        />
+      }
+    }
+    @if (selectedStoryId(); as id) {
+      @if (projectId(); as projectId) {
+        <kn-story-detail
+          [projectId]="projectId"
+          [storyId]="id"
+          [pkey]="pkey()"
+          [features]="features()"
+          [candidates]="allStories()"
+          [hasPrevious]="neighbour(-1) !== null"
+          [hasNext]="neighbour(1) !== null"
+          [(tab)]="detailTab"
+          [(focus)]="detailFocus"
+          (previous)="openNeighbour(-1)"
+          (next)="openNeighbour(1)"
+          (closed)="closeStory()"
+          (changed)="refresh()"
+          (deleted)="onStoryDeleted()"
+        />
+      }
+    }
+  </ng-container>
+</kn-details-drawer>

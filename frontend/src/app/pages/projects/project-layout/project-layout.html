@@ -1,0 +1,36 @@
+<section class="project" data-testid="kn-project-layout">
+  @if (context.project()) {
+    <router-outlet />
+  } @else if (context.notFound()) {
+    <kn-not-found-state
+      titleKey="project.notFound.title"
+      messageKey="project.notFound.message"
+      messageTestId="kn-project-not-found-message"
+      backLinkTestId="kn-project-back-link"
+      data-testid="kn-project-not-found"
+    />
+  } @else if (context.failed()) {
+    <tui-block-status size="m" role="alert" data-testid="kn-project-error">
+      <h4>{{ 'common.loadFailed' | transloco }}</h4>
+      {{ 'errors.UNKNOWN' | transloco }}
+      <button
+        appearance="secondary"
+        size="s"
+        tuiButton
+        type="button"
+        data-testid="kn-project-retry-button"
+        (click)="retry()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-project-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  }
+</section>

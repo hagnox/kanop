@@ -1,0 +1,118 @@
+<form
+  tuiForm="m"
+  novalidate
+  data-testid="kn-story-create-form"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+  <tui-textfield [invalid]="!!nameError()">
+    <label tuiLabel
+      >{{ 'backlog.fields.name' | transloco }}<span aria-hidden="true"> *</span></label
+    >
+    <input
+      tuiAutoFocus
+      tuiInput
+      autocomplete="off"
+      formControlName="name"
+      required
+      data-testid="kn-story-create-name-input"
+      (input)="clearNameTaken()"
+    />
+  </tui-textfield>
+  <tui-error [error]="nameError()" data-testid="kn-story-create-name-error" />
+
+  @if (templates().length > 0) {
+    <tui-textfield tuiChevron [stringify]="templateLabel">
+      <label tuiLabel>{{ 'backlog.create.template' | transloco }}</label>
+      <input tuiSelect formControlName="templateId" data-testid="kn-story-create-template-select" />
+      <tui-data-list-wrapper *tuiDropdown [items]="templateIds()" />
+    </tui-textfield>
+    @if (templateTasks(); as text) {
+      <output
+        tuiNotification
+        appearance="info"
+        size="s"
+        data-testid="kn-story-create-template-tasks"
+      >
+        {{ text }}
+      </output>
+    }
+  }
+
+  <tui-textfield tuiChevron [tuiTextfieldCleaner]="false" [stringify]="typeLabel">
+    <label tuiLabel>{{ 'backlog.fields.type' | transloco }}</label>
+    <input tuiSelect formControlName="type" data-testid="kn-story-create-type-select" />
+    <tui-data-list-wrapper *tuiDropdown [items]="types" />
+  </tui-textfield>
+
+  <tui-textfield>
+    <label tuiLabel>{{ 'backlog.fields.description' | transloco }}</label>
+    <textarea
+      #descriptionInput
+      tuiTextarea
+      formControlName="description"
+      [minRows]="2"
+      [maxRows]="8"
+      data-testid="kn-story-create-description-input"
+    ></textarea>
+  </tui-textfield>
+  <tui-error [error]="descriptionError()" />
+
+  <kn-actor-field
+    testId="kn-story-create-actors"
+    [control]="form.controls.actorIds"
+    [description]="form.controls.description"
+    [projectId]="data.projectId"
+    (written)="focusAtEnd(descriptionInput)"
+  />
+
+  <tui-textfield tuiChevron [stringify]="featureLabel">
+    <label tuiLabel>{{ 'backlog.fields.feature' | transloco }}</label>
+    <input tuiSelect formControlName="featureId" data-testid="kn-story-create-feature-select" />
+    <tui-data-list-wrapper *tuiDropdown [items]="featureIds" />
+  </tui-textfield>
+
+  <kn-color-picker
+    testId="kn-story-create-color"
+    [optional]="true"
+    [control]="form.controls.color"
+    [label]="'backlog.fields.color' | transloco"
+    [error]="colorError()"
+  />
+
+  <tui-textfield tuiChevron [stringify]="dependsLabel">
+    <label tuiLabel>{{ 'backlog.fields.dependsOn' | transloco }}</label>
+    <input tuiSelect formControlName="dependsOnId" data-testid="kn-story-create-depends-select" />
+    <tui-data-list-wrapper *tuiDropdown [items]="dependsIds" />
+  </tui-textfield>
+
+  <tui-textfield>
+    <label tuiLabel>{{ 'backlog.fields.businessValue' | transloco }}</label>
+    <input
+      tuiInputNumber
+      formControlName="businessValue"
+      [min]="0"
+      data-testid="kn-story-create-value-input"
+    />
+  </tui-textfield>
+
+  <footer>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-story-create-cancel-button"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      type="submit"
+      data-testid="kn-story-create-submit-button"
+      [loading]="loading()"
+    >
+      {{ 'backlog.create.submit' | transloco }}
+    </button>
+  </footer>
+</form>

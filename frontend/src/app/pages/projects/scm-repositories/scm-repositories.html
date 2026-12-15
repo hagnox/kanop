@@ -1,0 +1,167 @@
+<h2 class="title" id="kn-scm-repositories-title">{{ 'scm.repositories.title' | transloco }}</h2>
+<p class="kn-section-hint">{{ 'scm.repositories.hint' | transloco }}</p>
+
+@if (loading()) {
+  <div class="kn-skeleton-list" role="status" data-testid="kn-scm-repositories-loading">
+    <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+    <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+  </div>
+} @else if (failed()) {
+  <p class="kn-section-hint" role="alert" data-testid="kn-scm-repositories-error">
+    {{ 'common.loadFailed' | transloco }}
+    <button
+      tuiButton
+      size="xs"
+      appearance="flat"
+      type="button"
+      data-testid="kn-scm-repositories-retry"
+      (click)="load()"
+    >
+      {{ 'common.retry' | transloco }}
+    </button>
+  </p>
+} @else if (repositories().length === 0) {
+  <p class="kn-section-hint" data-testid="kn-scm-repositories-empty">
+    {{ (editable() ? 'scm.repositories.emptyEditable' : 'scm.repositories.empty') | transloco }}
+  </p>
+} @else {
+  <ul class="repositories" data-testid="kn-scm-repositories-list">
+    @for (repository of repositories(); track repository.id) {
+      <li class="repository" [attr.data-testid]="'kn-scm-repository-' + repository.id">
+        <tui-icon [icon]="icon[repository.type]" aria-hidden="true" />
+        @if (url(repository); as href) {
+          <a
+            class="path"
+            tuiHintOverflow
+            target="_blank"
+            rel="noopener noreferrer"
+            [href]="href"
+            [attr.data-testid]="'kn-scm-repository-' + repository.id + '-path'"
+            >{{ repository.fullPath }}</a
+          >
+        } @else {
+          <span
+            class="path"
+            tuiHintOverflow
+            [attr.data-testid]="'kn-scm-repository-' + repository.id + '-path'"
+            >{{ repository.fullPath }}</span
+          >
+        }
+        <span class="connection" tuiHintOverflow>{{ repository.connectionName }}</span>
+        @if (repository.defaultBranch) {
+          <span tuiBadge size="s" appearance="neutral" iconStart="@tui.git-branch">{{
+            repository.defaultBranch
+          }}</span>
+        }
+        @if (syncsIssues(repository)) {
+          @if (editable()) {
+            <label
+              tuiLabel
+              class="sync"
+              [tuiHint]="repository.issueSync ? syncedSince(repository) : null"
+            >
+              <input
+                tuiSwitch
+                type="checkbox"
+                size="s"
+                [attr.aria-busy]="syncing() === repository.id"
+                [attr.data-testid]="'kn-scm-repository-' + repository.id + '-issue-sync'"
+                [ngModel]="!!repository.issueSync"
+                (ngModelChange)="setIssueSync(repository, $event)"
+              />
+              {{ 'scm.repositories.issueSync' | transloco }}
+            </label>
+          } @else if (repository.issueSync) {
+            <span
+              tuiBadge
+              size="s"
+              appearance="info"
+              iconStart="@tui.refresh-cw"
+              [tuiHint]="syncedSince(repository)"
+              [attr.data-testid]="'kn-scm-repository-' + repository.id + '-issue-sync-badge'"
+              >{{ 'scm.repositories.issueSynced' | transloco }}</span
+            >
+          }
+        }
+        @if (editable()) {
+          <button
+            tuiIconButton
+            size="xs"
+            appearance="action-destructive"
+            type="button"
+            iconStart="@tui.unlink"
+            [attr.aria-label]="
+              'scm.repositories.unlinkLabel' | transloco: { path: repository.fullPath }
+            "
+            [attr.data-testid]="'kn-scm-repository-' + repository.id + '-unlink'"
+            (click)="unlink(repository)"
+          ></button>
+        }
+      </li>
+    }
+  </ul>
+}
+
+@if (editable()) {
+  @if (connections().length === 0) {
+    <p class="kn-section-hint" data-testid="kn-scm-link-needs-connection">
+      {{ 'scm.repositories.needsConnection' | transloco }}
+    </p>
+  } @else {
+    <form
+      tuiForm="m"
+      novalidate
+      class="link"
+      data-testid="kn-scm-link-form"
+      [formGroup]="form"
+      (ngSubmit)="link()"
+    >
+      <div class="fields">
+        <div class="cell connection-cell">
+          <tui-textfield
+            tuiChevron
+            [stringify]="connectionLabel()"
+            [tuiTextfieldCleaner]="false"
+            [invalid]="!!connectionError()"
+          >
+            <label tuiLabel>{{ 'scm.repositories.connection' | transloco }}</label>
+            <input
+              tuiSelect
+              formControlName="connectionId"
+              data-testid="kn-scm-link-connection-select"
+            />
+            <tui-data-list-wrapper *tuiDropdown [items]="connectionIds()" />
+          </tui-textfield>
+          <tui-error [error]="connectionError()" data-testid="kn-scm-link-connection-error" />
+        </div>
+        <div class="cell path-cell">
+          <tui-textfield [invalid]="!!pathError()">
+            <label tuiLabel>{{ 'scm.repositories.path' | transloco }}</label>
+            <input
+              tuiInput
+              autocomplete="off"
+              formControlName="fullPath"
+              required
+              [attr.maxlength]="limits.path"
+              [placeholder]="'scm.repositories.pathPlaceholder' | transloco"
+              data-testid="kn-scm-link-path-input"
+            />
+          </tui-textfield>
+          <tui-error [error]="pathError()" data-testid="kn-scm-link-path-error" />
+        </div>
+      </div>
+      <p class="kn-section-hint">{{ 'scm.repositories.pathHint' | transloco }}</p>
+      <footer class="footer">
+        <button
+          tuiButton
+          size="m"
+          type="submit"
+          data-testid="kn-scm-link-button"
+          [loading]="linking()"
+        >
+          {{ 'scm.repositories.link' | transloco }}
+        </button>
+      </footer>
+    </form>
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "hold-remote",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": { "projectKeys": ["FLOOD", "CALM"] },
+  "retry": { "max": 0 },
+  "script": {
+    "source": "export default function (input, kanop) { kanop.http.request({ url: 'https://hold.example.test/' + input.projectKey }); kanop.comments.add(input.projectKey, 'STORY', input.story.id, 'held call done'); }"
+  }
+}

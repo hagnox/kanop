@@ -1,0 +1,17 @@
+{
+  "name": "env-probe",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": {
+    "projectKeys": [
+      "BOXENV"
+    ]
+  },
+  "retry": {
+    "max": 0
+  },
+  "script": {
+    "file": "env-probe.mjs"
+  }
+}

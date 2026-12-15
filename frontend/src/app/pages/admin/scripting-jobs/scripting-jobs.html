@@ -1,0 +1,108 @@
+<div class="filters" role="group" [attr.aria-label]="'admin.filters' | transloco">
+  <kn-filter-select
+    label="admin.scripting.columns.status"
+    optionKeyPrefix="admin.scripting.status."
+    testId="kn-scripting-jobs-status-filter"
+    [options]="statuses"
+    [(value)]="status"
+  />
+</div>
+
+@if (jobs.loading()) {
+  <div class="kn-skeleton-list" role="status" data-testid="kn-scripting-jobs-loading">
+    <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+    @for (item of placeholders; track item) {
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+    }
+  </div>
+} @else if (jobs.failureCode(); as code) {
+  <tui-block-status size="m" role="alert" data-testid="kn-scripting-jobs-error">
+    <h4>{{ 'common.loadFailed' | transloco }}</h4>
+    {{ 'errors.' + code | transloco }}
+    <button
+      tuiButton
+      appearance="secondary"
+      size="s"
+      type="button"
+      data-testid="kn-scripting-jobs-retry-load-button"
+      (click)="jobs.load()"
+    >
+      {{ 'common.retry' | transloco }}
+    </button>
+  </tui-block-status>
+} @else if (jobs.items().length) {
+  <div class="scroll">
+    <table tuiTable class="table" data-testid="kn-scripting-jobs-table" [columns]="columns">
+      <thead>
+        <tr>
+          <th tuiTh>{{ 'admin.scripting.kind.HOOK' | transloco }}</th>
+          <th tuiTh>{{ 'admin.scripting.columns.event' | transloco }}</th>
+          <th tuiTh>{{ 'admin.scripting.columns.status' | transloco }}</th>
+          <th tuiTh>{{ 'admin.scripting.columns.attempts' | transloco }}</th>
+          <th tuiTh>{{ 'admin.scripting.columns.nextAttempt' | transloco }}</th>
+          <th tuiTh>{{ 'admin.scripting.columns.error' | transloco }}</th>
+          <th tuiTh>
+            <span class="kn-visually-hidden">{{ 'project.members.actions' | transloco }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody tuiTbody [data]="jobs.items()">
+        @for (job of jobs.items(); track job.id) {
+          <tr [attr.data-testid]="'kn-scripting-jobs-row-' + job.id">
+            <td tuiTd class="strong">{{ job.hook }}</td>
+            <td tuiTd class="mono">{{ job.event }}</td>
+            <td tuiTd>
+              <kn-script-status-badge
+                data-testid="kn-scripting-jobs-status"
+                [status]="job.status"
+              />
+            </td>
+            <td tuiTd>{{ job.attempts }}</td>
+            <td tuiTd>{{ job.nextAttemptAt | dateTime }}</td>
+            <td tuiTd>
+              @if (job.lastError) {
+                <span
+                  class="text error"
+                  tabindex="0"
+                  data-testid="kn-scripting-jobs-error-text"
+                  [tuiHint]="job.lastError"
+                  >{{ job.lastError }}</span
+                >
+              }
+            </td>
+            <td tuiTd>
+              @if (canRetry(job)) {
+                <button
+                  tuiButton
+                  appearance="secondary"
+                  iconStart="@tui.rotate-ccw"
+                  size="s"
+                  type="button"
+                  [attr.data-testid]="'kn-scripting-jobs-retry-button-' + job.id"
+                  [loading]="retrying() === job.id"
+                  (click)="retry(job)"
+                >
+                  {{ 'admin.scripting.retry' | transloco }}
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (jobs.pages() > 1) {
+    <div class="footer">
+      <tui-pagination
+        data-testid="kn-scripting-jobs-pagination"
+        [index]="jobs.page()"
+        [length]="jobs.pages()"
+        (indexChange)="jobs.load($event)"
+      />
+    </div>
+  }
+} @else {
+  <tui-block-status size="m" data-testid="kn-scripting-jobs-empty">
+    <h4>{{ 'admin.scripting.noJobs' | transloco }}</h4>
+  </tui-block-status>
+}

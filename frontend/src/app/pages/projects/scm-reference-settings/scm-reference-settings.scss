@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/breakpoints';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.title {
+  margin: 0;
+  font: var(--tui-typography-heading-h6);
+}
+
+.subtitle {
+  margin-block-start: 0.5rem;
+}
+
+.branch {
+  overflow-wrap: anywhere;
+}
+
+.patterns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+// `tuiForm` pulls every `tui-error` up by one gap: inside a grid cell it overlapped the field.
+.cell tui-error {
+  margin-block-start: 0;
+}
+
+// One line kept for the error or the example under the branch template, so typing does not move
+// the form (body-s line height plus its top margin).
+.status {
+  min-block-size: 1.5rem;
+}
+
+.example {
+  margin: 0.25rem 0 0;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  display: flex;
+}
+
+@media #{breakpoints.$phone} {
+  .patterns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

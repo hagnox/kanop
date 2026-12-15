@@ -1,0 +1,10 @@
+{
+  "name": "invalid-max-removals",
+  "triggers": [
+    "login"
+  ],
+  "maxRemovals": 3,
+  "script": {
+    "file": "sso-groups.mjs"
+  }
+}

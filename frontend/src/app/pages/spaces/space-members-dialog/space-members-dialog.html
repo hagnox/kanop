@@ -1,0 +1,94 @@
+<div class="members" data-testid="kn-space-members">
+  <p class="help" data-testid="kn-space-members-help">{{ 'spaces.members.help' | transloco }}</p>
+
+  @if (canManage) {
+    <form
+      class="add"
+      data-testid="kn-space-members-add-form"
+      (submit)="$event.preventDefault(); add()"
+    >
+      <kn-user-search
+        class="user"
+        label="spaces.members.searchUser"
+        testId="kn-space-members-user-input"
+        [exclude]="memberIds()"
+        [(selected)]="selectedUser"
+      />
+      <tui-textfield
+        tuiChevron
+        tuiDropdownLimitWidth="min"
+        tuiTextfieldSize="m"
+        class="role"
+        [tuiTextfieldCleaner]="false"
+        [stringify]="roleLabel()"
+      >
+        <label tuiLabel>{{ 'spaces.members.role' | transloco }}</label>
+        <input
+          tuiSelect
+          data-testid="kn-space-members-new-role-select"
+          [ngModel]="newRole()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="newRole.set($event)"
+        />
+        <tui-data-list-wrapper *tuiDropdown [items]="roles" />
+      </tui-textfield>
+      <button
+        tuiButton
+        size="m"
+        type="submit"
+        data-testid="kn-space-members-add-button"
+        [disabled]="!selectedUser() || busy()"
+      >
+        {{ 'spaces.members.add' | transloco }}
+      </button>
+    </form>
+  }
+
+  @switch (state()) {
+    @case ('loading') {
+      <tui-loader size="m" data-testid="kn-space-members-loading" />
+    }
+    @case ('failed') {
+      <tui-block-status size="m" role="alert" data-testid="kn-space-members-error">
+        <h4>{{ 'common.loadFailed' | transloco }}</h4>
+        <button
+          tuiButton
+          appearance="secondary"
+          size="s"
+          type="button"
+          data-testid="kn-space-members-retry-button"
+          (click)="load()"
+        >
+          {{ 'common.retry' | transloco }}
+        </button>
+      </tui-block-status>
+    }
+    @default {
+      <kn-members-table
+        labels="spaces.members"
+        testIdPrefix="kn-space-members"
+        [members]="members()"
+        [roles]="roles"
+        [roleLabel]="roleLabel()"
+        [canManage]="canManage"
+        [protectedUserId]="lastManagerId()"
+        [busy]="busy()"
+        [revision]="revision()"
+        (roleChange)="changeRole($event.member, $event.role)"
+        (remove)="remove($event)"
+      />
+    }
+  }
+
+  <footer>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-space-members-close-button"
+      (click)="close()"
+    >
+      {{ 'spaces.members.close' | transloco }}
+    </button>
+  </footer>
+</div>

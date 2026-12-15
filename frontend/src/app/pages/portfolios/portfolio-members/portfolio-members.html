@@ -1,0 +1,47 @@
+<section
+  class="members"
+  data-testid="kn-portfolio-members"
+  aria-labelledby="kn-portfolio-members-title"
+>
+  <h2 class="section" id="kn-portfolio-members-title">
+    {{ 'portfolios.members.title' | transloco }}
+  </h2>
+  @switch (state()) {
+    @case ('loading') {
+      <tui-loader data-testid="kn-portfolio-members-loading" />
+    }
+    @case ('failed') {
+      <tui-block-status size="m" role="alert" data-testid="kn-portfolio-members-error">
+        <h4>{{ 'common.loadFailed' | transloco }}</h4>
+        <button
+          tuiButton
+          appearance="secondary"
+          size="s"
+          type="button"
+          data-testid="kn-portfolio-members-retry-button"
+          (click)="load()"
+        >
+          {{ 'common.retry' | transloco }}
+        </button>
+      </tui-block-status>
+    }
+    @default {
+      <kn-members-table
+        labels="portfolios.members"
+        testIdPrefix="kn-portfolio-members"
+        [members]="members()"
+        [roles]="roles"
+        [roleLabel]="roleLabel()"
+        [canManage]="canManage()"
+        [protectedUserId]="lastOwnerId()"
+        [busy]="busy()"
+        [revision]="revision()"
+        (roleChange)="changeRole($event.member, $event.role)"
+        (remove)="remove($event)"
+      />
+    }
+  }
+  @if (canManage()) {
+    <kn-invitations scope="portfolio" [targetId]="portfolio().id" [roles]="roles" />
+  }
+</section>

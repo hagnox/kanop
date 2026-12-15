@@ -1,0 +1,8 @@
+{
+  "name": "comment-on-accept",
+  "on": "story.stateChanged",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": { "projectKeys": ["SCR"], "to": "ACCEPTED" },
+  "script": { "file": "comment-on-accept.mjs" }
+}

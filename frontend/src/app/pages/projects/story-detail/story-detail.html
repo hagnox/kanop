@@ -1,0 +1,699 @@
+@if (openedTaskId(); as taskId) {
+  @if (story(); as story) {
+    <kn-task-detail
+      [projectId]="projectId()"
+      [taskId]="taskId"
+      [scope]="taskScope()"
+      [story]="story"
+      [hasPrevious]="taskNeighbour(-1) !== null"
+      [hasNext]="taskNeighbour(1) !== null"
+      [(tab)]="taskTab"
+      [(focus)]="focus"
+      (previous)="openTaskNeighbour(-1)"
+      (next)="openTaskNeighbour(1)"
+      (closed)="closeTask()"
+      (changed)="onTasksChanged()"
+      (deleted)="onTaskDeleted()"
+      (copied)="openTask($event)"
+    />
+  }
+}
+<!-- Kept while a task is open: the story form and the Tasks tab keep their state. -->
+<kn-details-panel
+  class="detail"
+  role="region"
+  [style.display]="openedTaskId() === null ? null : 'none'"
+  testId="kn-story-detail"
+  data-testid="kn-story-detail"
+  [attr.aria-label]="'backlog.detail.title' | transloco"
+  [hasPrevious]="hasPrevious()"
+  [hasNext]="hasNext()"
+  [(focus)]="focus"
+  (previous)="previous.emit()"
+  (next)="next.emit()"
+  (closed)="requestClose()"
+>
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-story-detail-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(30)"></div>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  } @else if (notFound()) {
+    <tui-block-status size="m" role="alert" data-testid="kn-story-detail-not-found">
+      <h4>{{ 'errors.STORY_NOT_FOUND' | transloco }}</h4>
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-story-detail-back-button"
+        (click)="closed.emit()"
+      >
+        {{ 'backlog.detail.back' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (failed()) {
+    <tui-block-status size="m" role="alert" data-testid="kn-story-detail-error">
+      <h4>{{ 'common.loadFailed' | transloco }}</h4>
+      {{ 'errors.UNKNOWN' | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-story-detail-retry-button"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (story(); as story) {
+    <header class="head">
+      <span class="uid" data-testid="kn-story-detail-uid">{{ label(story) }}</span>
+      <kn-story-follow
+        [projectId]="projectId()"
+        [storyId]="story.id"
+        [writable]="context.canComment()"
+      />
+      @let items = menu();
+      @if (items.primary !== null || items.menu.length > 0) {
+        <div class="workflow" data-testid="kn-story-detail-workflow">
+          @if (items.primary; as action) {
+            <button
+              tuiButton
+              size="s"
+              type="button"
+              [appearance]="action === 'delete' ? 'secondary-destructive' : 'primary'"
+              [iconStart]="actionInfo[action].icon"
+              [attr.data-testid]="actionInfo[action].testId"
+              [loading]="busy()"
+              (click)="runAction(action)"
+            >
+              {{ actionInfo[action].labelKey | transloco }}
+            </button>
+          }
+          @if (items.menu.length > 0) {
+            <button
+              tuiIconButton
+              size="s"
+              [appearance]="items.primary === null ? 'secondary' : 'primary'"
+              type="button"
+              [iconStart]="items.primary === null ? '@tui.ellipsis' : '@tui.chevron-down'"
+              data-testid="kn-story-detail-actions-menu"
+              tuiDropdownRole="menu"
+              tuiDropdownAlign="end"
+              [attr.aria-label]="'details.moreActions' | transloco"
+              [tuiDropdown]="moreActions"
+              [(tuiDropdownOpen)]="menuOpen"
+            >
+              {{ 'details.moreActions' | transloco }}
+            </button>
+            <ng-template #moreActions>
+              <tui-data-list class="row-menu">
+                @for (action of items.menu; track action) {
+                  <button
+                    tuiOption
+                    type="button"
+                    [iconStart]="actionInfo[action].icon"
+                    [attr.data-testid]="actionInfo[action].testId"
+                    (click)="menuOpen.set(false); runAction(action)"
+                  >
+                    {{ actionInfo[action].labelKey | transloco }}
+                  </button>
+                }
+              </tui-data-list>
+            </ng-template>
+          }
+        </div>
+      }
+      <h2 class="heading" tabindex="-1" data-testid="kn-story-detail-heading">
+        <span data-testid="kn-story-detail-name">{{ story.name }}</span>
+      </h2>
+    </header>
+
+    <kn-workflow-bar
+      data-testid="kn-story-detail-state"
+      [steps]="storySteps()"
+      [current]="story.state"
+    />
+
+    @if (live.conflict(); as change) {
+      <kn-remote-change-notice
+        testId="kn-story-detail-remote-change"
+        [change]="change"
+        (reload)="live.reload()"
+      />
+    }
+
+    @if (!canEdit()) {
+      <output
+        tuiNotification
+        size="s"
+        data-testid="kn-story-detail-readonly"
+        [appearance]="readOnlyReason() === 'common.archivedReadOnly' ? 'warning' : 'info'"
+      >
+        {{ readOnlyReason() | transloco }}
+      </output>
+    }
+
+    <tui-tabs-with-more
+      class="kn-details-tabs"
+      size="m"
+      data-testid="kn-story-detail-tabs"
+      [activeItemIndex]="tabIndex()"
+      (activeItemIndexChange)="selectTab($event)"
+    >
+      @for (item of tabs(); track item) {
+        <button
+          *tuiItem
+          tuiTab
+          type="button"
+          [knDetailsTab]="'kn-story-detail-panel-' + item"
+          [selected]="shownTab() === item"
+          [attr.data-testid]="'kn-story-detail-tab-' + item"
+        >
+          {{ 'details.tabs.' + item | transloco }}
+          @if (tabCount(item, story); as count) {
+            <kn-tab-count [tab]="item" [count]="count" />
+          }
+        </button>
+      }
+    </tui-tabs-with-more>
+
+    <section
+      class="tab"
+      role="tabpanel"
+      id="kn-story-detail-panel-details"
+      [attr.aria-label]="'details.tabs.details' | transloco"
+      data-testid="kn-story-detail-tab-panel-details"
+      [hidden]="shownTab() !== 'details'"
+    >
+      <form
+        id="kn-story-detail-form"
+        tuiForm="m"
+        knBelowHeader
+        novalidate
+        data-testid="kn-story-detail-form"
+        [formGroup]="form"
+        (ngSubmit)="save()"
+      >
+        <div class="row">
+          <div class="cell">
+            <tui-textfield>
+              <label tuiLabel
+                >{{ 'backlog.fields.name' | transloco
+                }}<span class="kn-required" aria-hidden="true"> *</span></label
+              >
+              <textarea
+                tuiTextarea
+                formControlName="name"
+                [readonly]="!canEdit()"
+                required
+                data-testid="kn-story-detail-name-input"
+                [min]="1"
+                [max]="3"
+                (keydown.enter)="submitOnEnter($event)"
+              ></textarea>
+            </tui-textfield>
+            <tui-error [error]="nameError()" data-testid="kn-story-detail-name-error" />
+          </div>
+          <div class="cell">
+            <tui-textfield tuiChevron [tuiTextfieldCleaner]="false" [stringify]="typeLabel">
+              <label tuiLabel>{{ 'backlog.fields.type' | transloco }}</label>
+              <input
+                tuiSelect
+                formControlName="type"
+                [readonly]="!canEdit()"
+                data-testid="kn-story-detail-type-select"
+              />
+              <tui-data-list-wrapper *tuiDropdown [items]="types" />
+            </tui-textfield>
+          </div>
+        </div>
+
+        @if (canEdit() || story.description) {
+          <tui-textfield>
+            <label tuiLabel>{{ 'backlog.fields.description' | transloco }}</label>
+            <textarea
+              #descriptionInput
+              tuiTextarea
+              formControlName="description"
+              [readonly]="!canEdit()"
+              [minRows]="canEdit() ? 2 : 1"
+              [maxRows]="8"
+              data-testid="kn-story-detail-description-input"
+            ></textarea>
+          </tui-textfield>
+          <tui-error [error]="descriptionError()" />
+        }
+
+        @if (canEdit() || story.actorIds.length > 0) {
+          <kn-actor-field
+            testId="kn-story-detail-actors"
+            [control]="form.controls.actorIds"
+            [description]="form.controls.description"
+            [projectId]="projectId()"
+            [readOnly]="!canEdit()"
+            (written)="focusDescription()"
+          />
+        }
+
+        <div class="row even">
+          <div class="cell">
+            @if (canEdit() || story.featureId !== null) {
+              <tui-textfield tuiChevron [stringify]="featureLabel">
+                <label tuiLabel>{{ 'backlog.fields.feature' | transloco }}</label>
+                <input
+                  tuiSelect
+                  formControlName="featureId"
+                  [tuiHintOverflow]="
+                    form.controls.featureId.value === null
+                      ? ''
+                      : featureLabel(form.controls.featureId.value)
+                  "
+                  [readonly]="!canEdit()"
+                  data-testid="kn-story-detail-feature-select"
+                />
+                <tui-data-list-wrapper *tuiDropdown [items]="featureIds()" />
+              </tui-textfield>
+            }
+          </div>
+          <div class="cell">
+            @if (canEdit() || story.dependsOnId !== null) {
+              <tui-textfield tuiChevron [stringify]="dependsLabel">
+                <label tuiLabel>{{ 'backlog.fields.dependsOn' | transloco }}</label>
+                <input
+                  tuiSelect
+                  formControlName="dependsOnId"
+                  [tuiHintOverflow]="
+                    form.controls.dependsOnId.value === null
+                      ? ''
+                      : dependsLabel(form.controls.dependsOnId.value)
+                  "
+                  [readonly]="!canEdit()"
+                  data-testid="kn-story-detail-depends-select"
+                />
+                <tui-data-list-wrapper *tuiDropdown [items]="dependsIds()" />
+              </tui-textfield>
+            }
+          </div>
+        </div>
+
+        @if (canEdit() || story.tags.length > 0) {
+          <kn-tag-field
+            testId="kn-story-detail-tags-input"
+            [control]="form.controls.tags"
+            [projectId]="projectId()"
+            [readOnly]="!canEdit()"
+          />
+        }
+
+        <!-- Legacy order: Effort | Sprint, Value | Creator, then Kanop's origin and version. -->
+        <div class="row even fields" data-testid="kn-story-detail-fields">
+          <div class="cell">
+            @if (actions()?.estimate) {
+              <div class="estimate" data-testid="kn-story-detail-estimate">
+                @if (fibonacci()) {
+                  <tui-textfield
+                    tuiChevron
+                    tuiTextfieldSize="m"
+                    tuiDropdownDirection="bottom"
+                    class="effort"
+                    [tuiDropdownMinHeight]="160"
+                    [tuiTextfieldCleaner]="false"
+                    [stringify]="effortLabel"
+                    [(open)]="effortOpen"
+                  >
+                    <label tuiLabel>{{ 'backlog.detail.effort' | transloco }}</label>
+                    <input
+                      tuiSelect
+                      data-testid="kn-story-detail-effort-select"
+                      [readOnly]="busy()"
+                      [ngModel]="effortDraft()"
+                      [ngModelOptions]="{ standalone: true }"
+                      (ngModelChange)="estimate($event)"
+                    />
+                    <tui-data-list-wrapper *tuiDropdown [items]="pokerValues" />
+                  </tui-textfield>
+                } @else {
+                  <tui-textfield tuiTextfieldSize="m" class="effort" [tuiTextfieldCleaner]="false">
+                    <label tuiLabel>{{ 'backlog.detail.effort' | transloco }}</label>
+                    <input
+                      tuiInputNumber
+                      data-testid="kn-story-detail-effort-input"
+                      [readOnly]="busy()"
+                      [min]="0"
+                      [max]="999"
+                      [ngModel]="effortDraft()"
+                      [ngModelOptions]="{ standalone: true }"
+                      (ngModelChange)="effortDraft.set($event)"
+                      (change)="commitEffort()"
+                      (keydown.enter)="commitEffort($event)"
+                    />
+                  </tui-textfield>
+                }
+                @if (story.effort !== null) {
+                  <button
+                    tuiIconButton
+                    size="s"
+                    appearance="secondary"
+                    type="button"
+                    iconStart="@tui.eraser"
+                    data-testid="kn-story-detail-clear-estimate-button"
+                    [tuiHint]="'backlog.detail.clearEstimate' | transloco"
+                    [loading]="busy()"
+                    (click)="estimate(null)"
+                  >
+                    {{ 'backlog.detail.clearEstimate' | transloco }}
+                  </button>
+                }
+              </div>
+            } @else {
+              <tui-textfield>
+                <label tuiLabel>{{ 'backlog.detail.effort' | transloco }}</label>
+                <input
+                  tuiInput
+                  [readOnly]="true"
+                  data-testid="kn-story-detail-effort-readonly"
+                  [value]="story.effort === null ? '?' : (story.effort | localizedNumber)"
+                />
+              </tui-textfield>
+            }
+          </div>
+          @if (!context.isKanban()) {
+            <div class="cell">
+              @if (canPlanSprint()) {
+                <tui-textfield
+                  tuiChevron
+                  tuiDropdownLimitWidth="min"
+                  [tuiTextfieldCleaner]="false"
+                  [stringify]="sprintLabel"
+                  [(open)]="sprintOpen"
+                >
+                  <label tuiLabel>{{ 'backlog.fields.sprint' | transloco }}</label>
+                  <input
+                    tuiSelect
+                    [tuiHintOverflow]="sprintDraft() === null ? '' : sprintLabel(sprintDraft()!)"
+                    [ngModel]="sprintDraft()"
+                    [ngModelOptions]="{ standalone: true }"
+                    data-testid="kn-story-detail-sprint-select"
+                    (focus)="loadSprintOptions()"
+                    (ngModelChange)="planIn($event)"
+                  />
+                  <tui-data-list *tuiDropdown>
+                    <kn-sprint-group-list
+                      testIdPrefix="kn-story-detail-sprint-option-"
+                      [groups]="sprintGroups()"
+                      [sprints]="sprintOptions()"
+                      [label]="sprintOptionLabel()"
+                    />
+                  </tui-data-list>
+                </tui-textfield>
+              } @else {
+                <!-- The reason it cannot be planned is a hint in the field: a line under it made
+                     the Effort | Sprint row grow when the estimate was cleared. -->
+                <tui-textfield>
+                  <label tuiLabel>{{ 'backlog.fields.sprint' | transloco }}</label>
+                  <input
+                    tuiInput
+                    [readOnly]="true"
+                    data-testid="kn-story-detail-sprint-readonly"
+                    [attr.aria-describedby]="sprintHint() ? 'kn-story-detail-sprint-hint' : null"
+                    [tuiHintOverflow]="sprintDraft() === null ? '' : sprintLabel(sprintDraft()!)"
+                    [value]="
+                      sprintDraft() === null
+                        ? ('backlog.detail.notPlanned' | transloco)
+                        : sprintLabel(sprintDraft()!)
+                    "
+                  />
+                  @if (sprintHint(); as hint) {
+                    <tui-icon
+                      data-testid="kn-story-detail-sprint-hint-icon"
+                      [tuiTooltip]="hint | transloco"
+                    />
+                  }
+                </tui-textfield>
+                @if (sprintHint(); as hint) {
+                  <span
+                    id="kn-story-detail-sprint-hint"
+                    class="kn-visually-hidden"
+                    data-testid="kn-story-detail-sprint-hint"
+                  >
+                    {{ hint | transloco }}
+                  </span>
+                }
+              }
+            </div>
+          }
+          <div class="cell">
+            <tui-textfield>
+              <label tuiLabel>{{ 'backlog.fields.businessValue' | transloco }}</label>
+              <input
+                tuiInputNumber
+                formControlName="businessValue"
+                [readonly]="!canEdit()"
+                [min]="0"
+                data-testid="kn-story-detail-value-input"
+              />
+            </tui-textfield>
+          </div>
+          @if (story.creator; as creator) {
+            <div class="cell">
+              <tui-textfield>
+                <label tuiLabel>{{ 'backlog.fields.creator' | transloco }}</label>
+                <input
+                  tuiInput
+                  [readOnly]="true"
+                  data-testid="kn-story-detail-creator"
+                  [value]="creatorName(creator)"
+                />
+              </tui-textfield>
+            </div>
+          }
+          @if (canEdit() || story.origin) {
+            <div class="cell">
+              <tui-textfield>
+                <label tuiLabel>{{ 'backlog.fields.origin' | transloco }}</label>
+                <input
+                  tuiInput
+                  formControlName="origin"
+                  [readonly]="!canEdit()"
+                  data-testid="kn-story-detail-origin-input"
+                />
+              </tui-textfield>
+            </div>
+          }
+          @if (canEdit() || story.affectVersion) {
+            <div class="cell">
+              <tui-textfield>
+                <label tuiLabel>{{ 'backlog.fields.affectVersion' | transloco }}</label>
+                <input
+                  tuiInput
+                  formControlName="affectVersion"
+                  [readonly]="!canEdit()"
+                  data-testid="kn-story-detail-version-input"
+                />
+              </tui-textfield>
+            </div>
+          }
+        </div>
+        @if (canEdit()) {
+          <kn-color-picker
+            testId="kn-story-detail-color"
+            [optional]="true"
+            [control]="form.controls.color"
+            [label]="'backlog.fields.color' | transloco"
+            [error]="colorError()"
+          />
+        } @else if (ownColor(); as color) {
+          <tui-textfield [tuiTextfieldCleaner]="false">
+            <label tuiLabel>{{ 'backlog.fields.color' | transloco }}</label>
+            <input
+              tuiInput
+              data-testid="kn-story-detail-color-value"
+              [readOnly]="true"
+              [value]="color"
+            />
+            <kn-own-color-mark [color]="color" />
+          </tui-textfield>
+        }
+        @if (canEdit() || story.notes) {
+          <tui-textfield>
+            <label tuiLabel>{{ 'backlog.fields.notes' | transloco }}</label>
+            <textarea
+              tuiTextarea
+              formControlName="notes"
+              [readonly]="!canEdit()"
+              [minRows]="canEdit() ? 2 : 1"
+              [maxRows]="8"
+              data-testid="kn-story-detail-notes-input"
+            ></textarea>
+          </tui-textfield>
+          <tui-error [error]="notesError()" />
+        }
+      </form>
+
+      @if (actions()?.edit) {
+        <footer class="actions" data-testid="kn-story-detail-actions">
+          <button
+            tuiButton
+            appearance="primary"
+            size="m"
+            type="submit"
+            form="kn-story-detail-form"
+            data-testid="kn-story-detail-save-button"
+            [loading]="saving()"
+          >
+            {{ 'common.save' | transloco }}
+          </button>
+        </footer>
+      }
+    </section>
+
+    <section
+      class="tab"
+      role="tabpanel"
+      id="kn-story-detail-panel-comments"
+      [attr.aria-label]="'details.tabs.comments' | transloco"
+      data-testid="kn-story-detail-tab-panel-comments"
+      [hidden]="shownTab() !== 'comments'"
+    >
+      <kn-comment-thread
+        [projectId]="projectId()"
+        [target]="{ type: 'STORY', id: story.id }"
+        [writable]="context.canComment()"
+        (countChange)="onCommentCount($event)"
+      />
+    </section>
+
+    <section
+      class="tab"
+      role="tabpanel"
+      id="kn-story-detail-panel-attachments"
+      [attr.aria-label]="'details.tabs.attachments' | transloco"
+      data-testid="kn-story-detail-tab-panel-attachments"
+      [hidden]="shownTab() !== 'attachments'"
+    >
+      @if (shownTab() === 'attachments') {
+        <kn-attachments
+          [projectId]="projectId()"
+          [target]="{ type: 'STORY', id: story.id }"
+          [writable]="context.canAttach()"
+          (countChange)="attachmentTotal.set($event)"
+          (changedHere)="changed.emit()"
+        />
+      }
+    </section>
+
+    <section
+      class="tab"
+      role="tabpanel"
+      id="kn-story-detail-panel-tests"
+      [attr.aria-label]="'details.tabs.tests' | transloco"
+      data-testid="kn-story-detail-tab-panel-tests"
+      [hidden]="shownTab() !== 'tests'"
+    >
+      <kn-acceptance-tests
+        [projectId]="projectId()"
+        [storyId]="story.id"
+        [storyState]="story.state"
+        [canManage]="canManageTests()"
+        (changed)="refreshStory()"
+      />
+    </section>
+
+    <section
+      class="tab"
+      role="tabpanel"
+      id="kn-story-detail-panel-tasks"
+      [attr.aria-label]="'details.tabs.tasks' | transloco"
+      data-testid="kn-story-detail-tab-panel-tasks"
+      [hidden]="shownTab() !== 'tasks'"
+    >
+      @if (shownTab() === 'tasks') {
+        <kn-story-tasks
+          [projectId]="projectId()"
+          [storyId]="story.id"
+          [storyState]="story.state"
+          [sprintState]="sprintState()"
+          [templateId]="story.templateId"
+          (opened)="openTask($event)"
+          (changed)="refreshCounters()"
+        />
+      }
+    </section>
+
+    <section
+      class="tab"
+      role="tabpanel"
+      id="kn-story-detail-panel-history"
+      [attr.aria-label]="'details.tabs.history' | transloco"
+      data-testid="kn-story-detail-tab-panel-history"
+      [hidden]="shownTab() !== 'history'"
+    >
+      @if (shownTab() === 'history') {
+        <kn-item-history [projectId]="projectId()" [target]="{ type: 'STORY', id: story.id }" />
+      }
+    </section>
+
+    <section
+      class="tab"
+      role="tabpanel"
+      id="kn-story-detail-panel-development"
+      [attr.aria-label]="'details.tabs.development' | transloco"
+      data-testid="kn-story-detail-tab-panel-development"
+      [hidden]="shownTab() !== 'development'"
+    >
+      @if (shownTab() === 'development') {
+        @if (canCreateBranches()) {
+          <kn-story-branches
+            [projectId]="projectId()"
+            [storyId]="story.id"
+            (created)="devLinks()?.load()"
+          />
+        }
+        <kn-dev-links
+          kind="STORY"
+          [projectId]="projectId()"
+          [itemId]="story.id"
+          [uid]="story.uid"
+        />
+      }
+    </section>
+
+    <section
+      class="tab"
+      role="tabpanel"
+      id="kn-story-detail-panel-docs"
+      [attr.aria-label]="'details.tabs.docs' | transloco"
+      data-testid="kn-story-detail-tab-panel-docs"
+      [hidden]="shownTab() !== 'docs'"
+    >
+      <kn-doc-backlinks
+        source="stories"
+        [projectId]="projectId()"
+        [itemId]="story.id"
+        [uid]="story.uid"
+        (countChange)="docsTotal.set($event)"
+      />
+    </section>
+
+    @if (pokerVisible()) {
+      <section
+        class="tab"
+        role="tabpanel"
+        id="kn-story-detail-panel-poker"
+        [attr.aria-label]="'details.tabs.poker' | transloco"
+        data-testid="kn-story-detail-tab-panel-poker"
+        [hidden]="shownTab() !== 'poker'"
+      >
+        @if (shownTab() === 'poker') {
+          <kn-poker-panel [projectId]="projectId()" [story]="story" />
+        }
+      </section>
+    }
+  }
+</kn-details-panel>

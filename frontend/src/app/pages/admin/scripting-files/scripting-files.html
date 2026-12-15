@@ -1,0 +1,46 @@
+@if (files().length) {
+  <div class="scroll">
+    <table tuiTable class="table" data-testid="kn-scripting-files-table" [columns]="columns">
+      <thead>
+        <tr>
+          @for (column of columns; track column) {
+            <th tuiTh>{{ 'admin.scripting.columns.' + column | transloco }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody tuiTbody [data]="files()">
+        @for (file of files(); track file.kind + file.name) {
+          <tr [attr.data-testid]="'kn-scripting-files-row-' + file.kind + '-' + file.name">
+            <td tuiTd>{{ 'admin.scripting.kind.' + file.kind | transloco }}</td>
+            <td tuiTd class="strong">{{ file.name }}</td>
+            <td tuiTd class="mono">{{ file.file }}</td>
+            <td tuiTd>
+              <kn-script-status-badge
+                data-testid="kn-scripting-files-status"
+                [status]="file.status"
+              />
+            </td>
+            <td tuiTd>
+              @if (file.message) {
+                <span class="text error" tuiHintOverflow data-testid="kn-scripting-files-message">{{
+                  file.message
+                }}</span>
+              } @else if (file.summary) {
+                <span
+                  class="text secondary"
+                  tuiHintOverflow
+                  data-testid="kn-scripting-files-summary"
+                  >{{ file.summary }}</span
+                >
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <tui-block-status size="m" data-testid="kn-scripting-files-empty">
+    <h4>{{ 'admin.scripting.noFiles' | transloco }}</h4>
+  </tui-block-status>
+}

@@ -1,0 +1,243 @@
+@let group = sprint() ? 'planning.sprints.' : 'planning.releases.';
+<kn-details-panel
+  class="detail"
+  role="region"
+  [testId]="testId()"
+  [attr.data-testid]="testId()"
+  [attr.aria-label]="'planning.detail.' + item().kind | transloco"
+  [hasPrevious]="hasPrevious()"
+  [hasNext]="hasNext()"
+  [(focus)]="focus"
+  (previous)="previous.emit()"
+  (next)="next.emit()"
+  (closed)="closed.emit()"
+>
+  <header class="head">
+    <h2 class="heading" tabindex="-1" [attr.data-testid]="tid('heading')">
+      @if (sprint(); as sprint) {
+        {{
+          'planning.sprints.title'
+            | transloco
+              : {
+                  index: sprint.index,
+                }
+        }}
+      } @else if (release(); as release) {
+        {{ release.name }}
+      }
+    </h2>
+  </header>
+
+  <div class="workflow" [attr.data-testid]="tid('workflow')">
+    @if (primary(); as primary) {
+      <button
+        tuiButton
+        size="s"
+        appearance="primary"
+        type="button"
+        [attr.data-testid]="tid('action-' + primary)"
+        (click)="action.emit(primary)"
+      >
+        {{ group + primary | transloco }}
+      </button>
+    }
+    @if (actions().edit) {
+      <button
+        tuiButton
+        size="s"
+        appearance="secondary"
+        type="button"
+        iconStart="@tui.pencil"
+        [attr.data-testid]="tid('edit-button')"
+        (click)="action.emit('edit')"
+      >
+        {{ 'common.edit' | transloco }}
+      </button>
+    }
+    @if (retrospectiveLink(); as link) {
+      <a
+        tuiButton
+        size="s"
+        appearance="secondary"
+        iconStart="@tui.messages-square"
+        [routerLink]="link"
+        [attr.data-testid]="tid('retrospective-button')"
+      >
+        {{ 'retrospective.fromSprint' | transloco }}
+      </a>
+    }
+    <button
+      tuiButton
+      size="s"
+      appearance="secondary"
+      type="button"
+      iconStart="@tui.chart-line"
+      [attr.data-testid]="tid('report-button')"
+      (click)="action.emit('report')"
+    >
+      {{ 'planning.detail.report' | transloco }}
+    </button>
+    @if (actions().delete) {
+      <button
+        tuiButton
+        size="s"
+        appearance="action-destructive"
+        type="button"
+        iconStart="@tui.trash"
+        [attr.data-testid]="tid('delete-button')"
+        (click)="action.emit('delete')"
+      >
+        {{ 'common.delete' | transloco }}
+      </button>
+    }
+  </div>
+
+  <kn-workflow-bar [attr.data-testid]="tid('state')" [steps]="steps" [current]="state()" />
+
+  <tui-tabs
+    size="m"
+    [attr.data-testid]="tid('tabs')"
+    [activeItemIndex]="tabIndex()"
+    (activeItemIndexChange)="selectTab($event)"
+  >
+    @for (item of tabs; track item) {
+      <button tuiTab type="button" [attr.data-testid]="tid('tab-' + item)">
+        {{ 'planning.detail.tabs.' + item | transloco }}
+        @if (item === 'attachments' && attachmentTotal()) {
+          <kn-tab-count tab="attachments" [count]="attachmentTotal()" />
+        }
+      </button>
+    }
+  </tui-tabs>
+  @if (tabs[tabIndex()] === 'details') {
+    <dl class="fields" [attr.data-testid]="tid('tab-panel-details')">
+      @if (sprint(); as sprint) {
+        <div class="field wide">
+          <dt>{{ 'planning.fields.goal' | transloco }}</dt>
+          <dd [attr.data-testid]="tid('goal')">{{ sprint.goal || '—' }}</dd>
+        </div>
+        <div class="field">
+          <dt>{{ 'planning.fields.startDate' | transloco }}</dt>
+          <dd>{{ date(sprint.startDate) }}</dd>
+        </div>
+        <div class="field">
+          <dt>{{ 'planning.fields.endDate' | transloco }}</dt>
+          <dd>{{ date(sprint.endDate) }}</dd>
+        </div>
+        <div class="field">
+          <dt>{{ 'planning.detail.velocity' | transloco }}</dt>
+          <dd [attr.data-testid]="tid('velocity')">
+            {{ sprint.velocity ?? 0 | localizedNumber }} /
+            {{ sprint.capacity ?? sprint.plannedEffort ?? 0 | localizedNumber }}
+          </dd>
+        </div>
+        <div class="field">
+          <dt>{{ 'planning.detail.stories' | transloco }}</dt>
+          <dd [attr.data-testid]="tid('stories')">
+            {{ sprint.doneStoryCount }} / {{ sprint.storyCount }}
+          </dd>
+        </div>
+        <div class="field">
+          <dt>{{ 'planning.detail.remaining' | transloco }}</dt>
+          <dd>{{ sprint.remainingTime ?? 0 | localizedNumber }} h</dd>
+        </div>
+      } @else if (release(); as release) {
+        <div class="field">
+          <dt>{{ 'planning.fields.startDate' | transloco }}</dt>
+          <dd>{{ date(release.startDate) }}</dd>
+        </div>
+        <div class="field">
+          <dt>{{ 'planning.fields.endDate' | transloco }}</dt>
+          <dd>{{ date(release.endDate) }}</dd>
+        </div>
+        <div class="field">
+          <dt>{{ 'planning.detail.sprints' | transloco }}</dt>
+          <dd [attr.data-testid]="tid('sprints')">{{ release.sprintCount }}</dd>
+        </div>
+        <div class="field">
+          <dt>{{ 'planning.detail.effort' | transloco }}</dt>
+          <dd [attr.data-testid]="tid('effort')">
+            {{ release.doneEffort ?? 0 | localizedNumber }} /
+            {{ release.plannedEffort ?? 0 | localizedNumber }}
+          </dd>
+        </div>
+        @if (tagsProjectId(); as projectId) {
+          <div class="field wide">
+            <dt>{{ 'planning.detail.tags' | transloco }}</dt>
+            <dd [attr.data-testid]="tid('tags')">
+              <kn-release-tags [projectId]="projectId" [releaseId]="release.id" />
+            </dd>
+          </div>
+        }
+      }
+    </dl>
+  } @else if (tabs[tabIndex()] === 'attachments') {
+    <div class="attachments" [attr.data-testid]="tid('tab-panel-attachments')">
+      @if (projectId(); as projectId) {
+        <kn-attachments
+          [projectId]="projectId"
+          [target]="attachmentTarget()"
+          [writable]="canAttach()"
+          (countChange)="attachmentTotal.set($event)"
+        />
+      }
+    </div>
+  } @else if (release(); as release) {
+    <div class="notes" [attr.data-testid]="tid('tab-panel-notes')">
+      @if (actions().edit) {
+        <form tuiForm="m" (ngSubmit)="saveVision.emit(visionDraft())">
+          <tui-textfield>
+            <label tuiLabel>{{ 'planning.fields.vision' | transloco }}</label>
+            <textarea
+              tuiTextarea
+              name="vision"
+              [minRows]="4"
+              [maxRows]="8"
+              [attr.maxlength]="visionMax"
+              [ngModel]="visionDraft()"
+              (ngModelChange)="visionDraft.set($event)"
+              [attr.data-testid]="tid('vision-input')"
+            ></textarea>
+          </tui-textfield>
+          <footer>
+            <button
+              tuiButton
+              appearance="primary"
+              type="submit"
+              [disabled]="!visionChanged()"
+              [attr.data-testid]="tid('vision-save')"
+            >
+              {{ 'common.save' | transloco }}
+            </button>
+          </footer>
+        </form>
+      } @else {
+        <dl class="fields">
+          <div class="field wide">
+            <dt>{{ 'planning.fields.vision' | transloco }}</dt>
+            <dd class="text" [attr.data-testid]="tid('vision')">{{ release.vision || '—' }}</dd>
+          </div>
+        </dl>
+      }
+    </div>
+  } @else if (sprint(); as sprint) {
+    <dl class="fields" [attr.data-testid]="tid('tab-panel-notes')">
+      <div class="field wide">
+        <dt>{{ 'planning.fields.deliveredVersion' | transloco }}</dt>
+        <dd>{{ sprint.deliveredVersion || '—' }}</dd>
+      </div>
+      <div class="field wide">
+        <dt>{{ 'planning.fields.doneDefinition' | transloco }}</dt>
+        <dd class="text" [attr.data-testid]="tid('done-definition')">
+          {{ sprint.doneDefinition || '—' }}
+        </dd>
+      </div>
+      <div class="field wide">
+        <dt>{{ 'planning.fields.retrospective' | transloco }}</dt>
+        <dd class="text" [attr.data-testid]="tid('retrospective')">
+          {{ sprint.retrospective || '—' }}
+        </dd>
+      </div>
+    </dl>
+  }
+</kn-details-panel>

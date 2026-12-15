@@ -1,0 +1,246 @@
+<section class="members kn-page" data-testid="kn-project-members-page">
+  <kn-page-header
+    testId="kn-project-members-title"
+    [heading]="'project.tabs.members' | transloco"
+  />
+
+  @if (archived()) {
+    <output
+      tuiNotification
+      appearance="warning"
+      size="s"
+      data-testid="kn-project-members-archived-notice"
+    >
+      {{
+        (adminOnArchived() ? 'common.archivedAdminNotice' : 'project.members.archivedNotice')
+          | transloco
+      }}
+    </output>
+  }
+
+  <output tuiNotification appearance="info" size="s" data-testid="kn-project-members-team-notice">
+    <span>{{ 'project.members.teamNotice' | transloco: { team: teamName() } }}</span>
+    @if (context.canManageMembers() && teamId(); as id) {
+      <a
+        tuiLink
+        class="team-link"
+        data-testid="kn-project-members-team-link"
+        [routerLink]="['/teams', id]"
+        >{{ 'project.members.openTeam' | transloco }}</a
+      >
+    }
+  </output>
+
+  @if (context.canManageMembers()) {
+    <form
+      class="add"
+      data-testid="kn-project-members-add-form"
+      (submit)="$event.preventDefault(); add()"
+    >
+      <kn-user-search
+        class="user"
+        label="project.members.searchUser"
+        testId="kn-project-members-user-input"
+        [exclude]="memberIds()"
+        [(selected)]="selectedUser"
+      />
+
+      <tui-textfield
+        tuiChevron
+        tuiDropdownLimitWidth="min"
+        tuiTextfieldSize="m"
+        class="role"
+        [tuiTextfieldCleaner]="false"
+        [stringify]="roleSetLabel()"
+      >
+        <label tuiLabel>{{ 'project.members.role' | transloco }}</label>
+        <input
+          tuiSelect
+          data-testid="kn-project-members-new-role-select"
+          [ngModel]="newRoleSet()"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="newRoleSet.set($event)"
+        />
+        <tui-data-list-wrapper *tuiDropdown [items]="roleSets()" />
+      </tui-textfield>
+
+      <button
+        tuiButton
+        size="m"
+        type="submit"
+        data-testid="kn-project-members-add-button"
+        [disabled]="!selectedUser() || busy()"
+      >
+        {{ 'project.members.add' | transloco }}
+      </button>
+    </form>
+    <p class="hint" data-testid="kn-project-members-search-hint">
+      {{ 'project.members.searchHint' | transloco }}
+    </p>
+  }
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-project-members-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  } @else if (failed()) {
+    <tui-block-status size="m" role="alert" data-testid="kn-project-members-error">
+      <h4>{{ 'project.members.loadFailed' | transloco }}</h4>
+      {{ 'errors.UNKNOWN' | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-project-members-retry-button"
+        (click)="reload()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else {
+    <div class="scroll">
+      <table
+        tuiTable
+        class="kn-stacked-table"
+        data-testid="kn-project-members-table"
+        [columns]="columns()"
+      >
+        <thead>
+          <tr>
+            <th tuiTh>{{ 'project.members.user' | transloco }}</th>
+            <th tuiTh>{{ 'project.members.teamRole' | transloco }}</th>
+            <th tuiTh>{{ 'project.members.projectRoles' | transloco }}</th>
+            @if (context.canManageMembers()) {
+              <th tuiTh>{{ 'project.members.changeRoles' | transloco }}</th>
+            }
+            @if (hasActions()) {
+              <th tuiTh>
+                <span class="kn-visually-hidden">{{ 'project.members.actions' | transloco }}</span>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody tuiTbody [data]="members()">
+          @for (member of members(); track member.user.id) {
+            <tr [attr.data-testid]="'kn-project-members-row-' + member.user.username">
+              <td tuiTd data-testid="kn-project-members-user">
+                <kn-member-cell
+                  testIdPrefix="kn-project-members"
+                  [user]="member.user"
+                  [owner]="isOwner(member)"
+                  [source]="member.source"
+                />
+              </td>
+              <td
+                tuiTd
+                data-testid="kn-project-members-team-role"
+                [attr.data-label]="'project.members.teamRole' | transloco"
+              >
+                @if (member.teamRole; as teamRole) {
+                  <span
+                    tuiBadge
+                    appearance="info"
+                    data-testid="kn-project-members-team-role-badge"
+                    >{{ 'roles.' + teamRole | transloco }}</span
+                  >
+                } @else {
+                  <span class="none">{{ 'project.members.noRole' | transloco }}</span>
+                }
+              </td>
+              <td
+                tuiTd
+                data-testid="kn-project-members-project-roles"
+                [attr.data-label]="'project.members.projectRoles' | transloco"
+              >
+                <span class="roles">
+                  @for (role of projectRoles(member); track role) {
+                    <span
+                      tuiBadge
+                      appearance="neutral"
+                      data-testid="kn-project-members-role-badge"
+                      >{{ 'roles.' + role | transloco }}</span
+                    >
+                  } @empty {
+                    <span class="none">{{ 'project.members.noRole' | transloco }}</span>
+                  }
+                </span>
+              </td>
+              @if (context.canManageMembers()) {
+                <td tuiTd [attr.data-label]="'project.members.changeRoles' | transloco">
+                  @if (canChangeRoles(member)) {
+                    <tui-textfield
+                      tuiChevron
+                      tuiDropdownLimitWidth="min"
+                      class="row-role"
+                      [tuiTextfieldCleaner]="false"
+                      [stringify]="roleSetLabel()"
+                    >
+                      <input
+                        tuiSelect
+                        [attr.aria-label]="'project.members.role' | transloco"
+                        [attr.data-testid]="
+                          'kn-project-members-role-select-' + member.user.username
+                        "
+                        [disabled]="busy() || isManaged(member)"
+                        [ngModel]="roleSet(member)"
+                        [ngModelOptions]="{ standalone: true }"
+                        (ngModelChange)="changeRoles(member, $event)"
+                      />
+                      <tui-data-list-wrapper *tuiDropdown [items]="roleSets()" />
+                    </tui-textfield>
+                  }
+                </td>
+              }
+              @if (hasActions()) {
+                <td tuiTd>
+                  @if (canRemove(member)) {
+                    <button
+                      tuiButton
+                      appearance="action-destructive"
+                      size="s"
+                      type="button"
+                      [attr.data-testid]="
+                        'kn-project-members-remove-button-' + member.user.username
+                      "
+                      [disabled]="isManaged(member)"
+                      (click)="remove(member)"
+                    >
+                      {{
+                        (member.teamRole ? 'project.members.removeTeam' : 'project.members.remove')
+                          | transloco
+                      }}
+                    </button>
+                  }
+                  @if (canLeave(member)) {
+                    <button
+                      tuiButton
+                      appearance="action-destructive"
+                      size="s"
+                      type="button"
+                      data-testid="kn-project-members-leave-button"
+                      [disabled]="isManaged(member)"
+                      (click)="leave()"
+                    >
+                      {{
+                        (member.teamRole ? 'project.members.leaveTeam' : 'project.members.leave')
+                          | transloco
+                      }}
+                    </button>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (context.canManageMembers() && projectIdValue(); as id) {
+    <kn-invitations scope="project" [targetId]="id" [roles]="invitationRoles()" />
+  }
+</section>

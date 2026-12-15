@@ -1,0 +1,7 @@
+{
+  "name": "invalid-unknown-event",
+  "on": "story.exploded",
+  "mode": "async",
+  "runAs": "hookbot",
+  "script": { "source": "export default function () {}" }
+}

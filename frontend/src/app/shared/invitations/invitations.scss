@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../breakpoints';
+
+.invitations {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--tui-border-normal);
+}
+
+.title {
+  margin: 0;
+  font: var(--tui-typography-body-l);
+  font-weight: bold;
+}
+
+.empty {
+  margin: 0;
+  color: var(--tui-text-secondary);
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem;
+  max-inline-size: calc(var(--kn-field-width) + 24rem);
+
+  .email {
+    flex: 1 1 16rem;
+  }
+
+  .role {
+    flex: 0 1 18rem;
+    min-inline-size: 14rem;
+  }
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.link-field {
+  flex: 1 1 20rem;
+  max-inline-size: var(--kn-field-width);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+// The address takes what the other columns leave and is cut with an ellipsis (its hint shows it
+// whole), so the table fits the narrow team card without scrolling sideways.
+.address {
+  inline-size: 100%;
+  max-inline-size: 0;
+
+  .email,
+  .inviter {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .inviter {
+    font: var(--tui-typography-body-s);
+    color: var(--tui-text-secondary);
+  }
+}
+
+.nowrap,
+.actions {
+  white-space: nowrap;
+}
+
+.actions {
+  text-align: end;
+}
+
+@media #{breakpoints.$phone} {
+  .address {
+    max-inline-size: none;
+  }
+}

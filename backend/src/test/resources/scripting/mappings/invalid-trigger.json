@@ -1,0 +1,9 @@
+{
+  "name": "invalid-trigger",
+  "triggers": [
+    "hourly"
+  ],
+  "script": {
+    "file": "sso-groups.mjs"
+  }
+}

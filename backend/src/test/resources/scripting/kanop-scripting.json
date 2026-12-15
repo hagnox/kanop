@@ -1,0 +1,20 @@
+{
+  "http": {
+    "allowedHosts": [
+      "crm.example.test",
+      "http://internal.example.test:8089",
+      "hold.example.test",
+      "idm.example.test"
+    ],
+    "internalHosts": [
+      "http://local.example.test"
+    ]
+  },
+  "secrets": {
+    "CRM_TOKEN": ["crm.example.test"]
+  },
+  "limits": {
+    "statements": 2000000,
+    "timeoutMs": 10000
+  }
+}

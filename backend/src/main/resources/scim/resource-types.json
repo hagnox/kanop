@@ -1,0 +1,20 @@
+[
+  {
+    "schemas": ["urn:ietf:params:scim:schemas:core:2.0:ResourceType"],
+    "id": "User",
+    "name": "User",
+    "endpoint": "/Users",
+    "description": "Kanop account",
+    "schema": "urn:ietf:params:scim:schemas:core:2.0:User",
+    "meta": {"resourceType": "ResourceType"}
+  },
+  {
+    "schemas": ["urn:ietf:params:scim:schemas:core:2.0:ResourceType"],
+    "id": "Group",
+    "name": "Group",
+    "endpoint": "/Groups",
+    "description": "Kanop team created by the directory",
+    "schema": "urn:ietf:params:scim:schemas:core:2.0:Group",
+    "meta": {"resourceType": "ResourceType"}
+  }
+]

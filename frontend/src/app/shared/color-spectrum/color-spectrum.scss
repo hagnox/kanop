@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// White then dark ring: visible on any colour of the area, in both themes.
+$thumb-ring:
+  0 0 0 2px #fff,
+  0 0 0 3px rgb(0 0 0 / 0.5);
+$thumb-focus-ring:
+  0 0 0 2px #fff,
+  0 0 0 4px var(--tui-border-focus);
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+// Saturation grows to the right, brightness upwards, over the pure hue set as background colour.
+.area {
+  position: relative;
+  block-size: 9rem;
+  border-radius: var(--tui-radius-m);
+  background-image:
+    linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent);
+  // Half-transparent grey: the edge shows against the white corner and the black bottom, in both themes.
+  box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.5);
+  cursor: crosshair;
+  touch-action: none;
+  outline: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--tui-border-focus);
+    outline-offset: 2px;
+  }
+
+  // A phone held sideways: the whole panel still fits without scrolling inside it.
+  @media (max-height: 31.25rem) {
+    block-size: 5rem;
+  }
+}
+
+.thumb {
+  position: absolute;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 100%;
+  transform: translate(-50%, -50%);
+  box-shadow: $thumb-ring;
+  pointer-events: none;
+}
+
+.thumb_hidden {
+  display: none;
+}
+
+.hue {
+  --tui-thumb-size: 1.5rem;
+
+  padding-block: 0.5rem;
+  background: linear-gradient(
+      to right,
+      #f00 0%,
+      #ff0 16.67%,
+      #0f0 33.33%,
+      #0ff 50%,
+      #00f 66.67%,
+      #f0f 83.33%,
+      #f00 100%
+    )
+    content-box;
+
+  &::-webkit-slider-thumb {
+    box-shadow: $thumb-ring;
+  }
+
+  &::-moz-range-thumb {
+    box-shadow: $thumb-ring;
+  }
+
+  &:focus-visible::-webkit-slider-thumb {
+    box-shadow: $thumb-focus-ring;
+  }
+
+  &:focus-visible::-moz-range-thumb {
+    box-shadow: $thumb-focus-ring;
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "invalid-escape",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "script": { "file": "../kanop-scripting.json" }
+}

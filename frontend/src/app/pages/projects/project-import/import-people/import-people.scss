@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../../shared/breakpoints';
+
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.picked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.name,
+.details,
+.picked-name {
+  overflow-wrap: anywhere;
+}
+
+.details,
+.nobody {
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}
+
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+// Above the stacked layout of `.kn-stacked-table` (48rem) the columns keep their widths when a row switches
+// to the user search; stacked, the user cell takes the whole line of its card (no `data-label`).
+@media (min-width: 48.0625rem) {
+  table {
+    table-layout: fixed;
+  }
+
+  .person-column {
+    inline-size: 35%;
+  }
+
+  .roles-column {
+    inline-size: 20%;
+  }
+}
+
+td {
+  min-inline-size: 0;
+}
+
+.user {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+kn-user-search {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.changing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+// Stacked, the shared 10rem label column left the role badges no room on a 375px screen.
+@media #{breakpoints.$phone} {
+  .kn-stacked-table.kn-stacked-table td[tuiTd][data-label] {
+    grid-template-columns: 7rem minmax(0, 1fr);
+  }
+}

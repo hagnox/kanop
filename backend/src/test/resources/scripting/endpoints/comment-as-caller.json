@@ -1,0 +1,15 @@
+{
+  "name": "comment-as-caller",
+  "path": "projects/{projectKey}/stories/{storyId}/comments",
+  "methods": [
+    "POST"
+  ],
+  "auth": {
+    "type": "kanop"
+  },
+  "runAs": "caller",
+  "schema": "comment.json",
+  "script": {
+    "file": "endpoint-comment.mjs"
+  }
+}

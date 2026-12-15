@@ -1,0 +1,72 @@
+<tui-textfield
+  multi
+  tuiChevron
+  [tuiDropdownMinHeight]="dropdownMinHeight"
+  [tuiTextfieldCleaner]="false"
+  [disabledItemHandler]="refused"
+  (openChange)="$event || clearSearch(search)"
+>
+  <label tuiLabel>{{ 'tags.label' | transloco }}</label>
+  <input
+    #search
+    tuiInputChip
+    [formControl]="control()"
+    [readOnly]="readOnly()"
+    [placeholder]="readOnly() ? '' : ('tags.placeholder' | transloco)"
+    [attr.data-testid]="testId()"
+    (focus)="reload()"
+    (blur)="leave(search, $event)"
+    (keydown.escape)="clearSearch(search)"
+    (keydown.enter)="pickOnlyMatch(search)"
+    (input)="ambiguous.set(null)"
+  />
+  <tui-input-chip
+    *tuiItem="let context"
+    [attr.data-testid]="testId() + '-chip'"
+    [class.archived]="isArchived(context.item)"
+    [style.background]="color(context.item)"
+    [style.color]="textColor(context.item)"
+  />
+  @if (!readOnly()) {
+    <tui-data-list
+      #optionList
+      *tuiDropdown
+      tuiMultiSelectGroup
+      [attr.data-testid]="testId() + '-options'"
+      [emptyContent]="catalogHelp"
+    >
+      <!-- Always there while the list is open: a live region added with its text is not read out. -->
+      <span class="kn-visually-hidden" role="status">
+        @if (ambiguous(); as text) {
+          {{ 'tags.severalMatch' | transloco: { text } }}
+        }
+      </span>
+      @if (ambiguous(); as text) {
+        <span class="catalog-help" aria-hidden="true" [attr.data-testid]="testId() + '-ambiguous'">
+          {{ 'tags.severalMatch' | transloco: { text } }}
+        </span>
+      }
+      @for (option of options() | tuiFilterByInput: byName; track option.id) {
+        <button tuiOption type="button" [value]="option.name">
+          <kn-tag-option [tag]="option" />
+        </button>
+      }
+    </tui-data-list>
+  }
+</tui-textfield>
+<ng-template #catalogHelp>
+  <span class="catalog-help" [attr.data-testid]="testId() + '-catalog-help'">
+    {{ 'tags.noMatch' | transloco }} {{ 'tags.createdInSettings' | transloco }}
+    @if (catalogLink(); as link) {
+      <a tuiLink [routerLink]="link" [attr.data-testid]="testId() + '-catalog-link'">{{
+        'tags.openCatalog' | transloco
+      }}</a>
+    }
+  </span>
+</ng-template>
+@if (problem(); as problem) {
+  <tui-error
+    [attr.data-testid]="testId() + '-error'"
+    [error]="'tags.errors.' + problem | transloco: limits"
+  />
+}

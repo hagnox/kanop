@@ -1,0 +1,12 @@
+{
+  "schemas": [
+    "urn:ietf:params:scim:schemas:core:2.0:Group"
+  ],
+  "displayName": "Engineering",
+  "members": [
+    {
+      "value": "{user:jane.doe}",
+      "display": "jane.doe@okta.example"
+    }
+  ]
+}

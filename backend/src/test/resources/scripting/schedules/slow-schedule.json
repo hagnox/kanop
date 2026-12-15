@@ -1,0 +1,8 @@
+{
+  "name": "slow-schedule",
+  "cron": "0 0 3 1 1 *",
+  "runAs": "schedbot",
+  "script": {
+    "source": "export default function (input, kanop) { for (let i = 0; i < 2; i++) { try { kanop.http.request({ url: 'http://local.example.test/slow' }); } catch (e) { kanop.log.info('slow call gave up'); } } return { done: true }; }"
+  }
+}

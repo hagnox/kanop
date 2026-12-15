@@ -1,0 +1,16 @@
+{
+  "action": "run_status_changed",
+  "run": {
+    "id": 2, "title": "KAN-1 Add the login form",
+    "repository": {"id": 1, "owner": {"id": 3, "login": "kanop-test"}, "name": "backend", "full_name": "kanop-test/backend", "private": true, "html_url": "https://forge.example.test/kanop-test/backend", "clone_url": "https://forge.example.test/kanop-test/backend.git", "default_branch": "main"},
+    "workflow_id": "ci.yml", "index_in_repo": 2,
+    "trigger_user": {"id": 7, "login": "tm-fj"},
+    "ScheduleID": 0, "prettyref": "feature/KAN-1-login", "is_ref_deleted": false,
+    "commit_sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+    "is_fork_pull_request": false, "need_approval": false, "approved_by": 0,
+    "event": "push", "event_payload": "{}", "trigger_event": "push",
+    "status": "running", "started": "2026-11-20T05:15:34Z", "stopped": null,
+    "created": "2026-11-20T05:15:33Z", "updated": "2026-11-20T05:15:34Z",
+    "html_url": "https://forge.example.test/kanop-test/backend/actions/runs/2"
+  }
+}

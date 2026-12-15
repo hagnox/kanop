@@ -1,0 +1,202 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/breakpoints';
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--tui-radius-m);
+}
+
+// Every row lays its parts on the same columns (widths set by the component), so type, state,
+// progress and effort line up from one row to the next whatever the name and tags.
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns:
+    [handle] auto [dot] auto [title] minmax(6rem, 1fr)
+    [type] var(--kn-feature-type, max-content) [state] var(--kn-feature-state, max-content)
+    [progress] var(--kn-feature-progress, 8rem) [effort] minmax(4.5rem, max-content) [actions] auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  background: var(--tui-background-base);
+  border-block-end: 1px solid var(--tui-border-normal);
+
+  &:last-child {
+    border-block-end: 0;
+  }
+
+  &:hover {
+    background: var(--tui-background-neutral-1);
+  }
+}
+
+.handle {
+  grid-column: handle;
+  display: inline-flex;
+  color: var(--tui-text-tertiary);
+  cursor: grab;
+}
+
+.dot {
+  grid-column: dot;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--tui-border-normal);
+}
+
+// The tags follow the name, so they read as its own, and give way first (shrink weight), down to
+// "+n" alone, then out of sight while the name is cut: the name keeps the priority (a short tag
+// kept its minimum width beside a cut name at 1280 px).
+.title {
+  grid-column: title;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+
+  kn-note-tags {
+    flex: 0 1000 var(--kn-note-tags-natural, auto);
+    min-inline-size: 0;
+  }
+}
+
+.name {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.open {
+  display: block;
+  text-align: start;
+
+  > span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &:hover {
+    text-decoration-line: underline;
+  }
+}
+
+.type {
+  grid-column: type;
+}
+
+.state {
+  grid-column: state;
+}
+
+// The badge font, so the widths the component gives in `ch` fit the labels.
+.type,
+.state {
+  display: flex;
+  min-inline-size: 0;
+  font: var(--tui-typography-body-s);
+}
+
+.progress {
+  grid-column: progress;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  progress {
+    flex: 1;
+    min-inline-size: 0;
+  }
+}
+
+.effort {
+  grid-column: effort;
+}
+
+.count,
+.effort {
+  color: var(--tui-text-secondary);
+  white-space: nowrap;
+}
+
+.actions {
+  grid-column: actions;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+// Like the backlog: the keyboard move buttons show on hover and focus where there is a pointer to
+// hover with; touch screens keep them in view.
+@media (hover: hover) {
+  .actions {
+    opacity: 0;
+  }
+
+  .row:hover .actions,
+  .actions:focus-within {
+    opacity: 1;
+  }
+}
+
+// Below desktop the bar goes (the done/total count stays) so the name keeps a readable width.
+@media #{breakpoints.$tablet} {
+  .row {
+    gap: 0.5rem;
+  }
+
+  .list {
+    --kn-feature-progress: 3.5rem;
+  }
+
+  .progress progress {
+    display: none;
+  }
+}
+
+// A phone: the name and tags take the first line, the other parts wrap to a second one, each at its
+// shared width so they line up from row to row. The move buttons sit over the end of the first line,
+// like the note controls of the backlog.
+@media (max-width: 40rem) {
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  // Room left by the handle, the dot and their gaps, so the name stays on the handle's line.
+  .title {
+    box-sizing: border-box;
+    flex: 1 0 calc(100% - 4rem);
+  }
+
+  .type {
+    inline-size: var(--kn-feature-type);
+  }
+
+  .state {
+    inline-size: var(--kn-feature-state);
+  }
+
+  .progress {
+    inline-size: var(--kn-feature-progress);
+  }
+
+  .actions {
+    position: absolute;
+    inset-block-start: 0.375rem;
+    inset-inline-end: 0.5rem;
+    background: inherit;
+  }
+
+  .row:has(.actions) .title {
+    padding-inline-end: 4rem;
+  }
+}

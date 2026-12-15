@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.content {
+  padding-block-start: 1rem;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1rem;
+  font: var(--tui-typography-body-s);
+  color: var(--tui-text-secondary);
+}
+
+.print-only {
+  display: none;
+}
+
+.section {
+  margin: 1.5rem 0 0.75rem;
+  font: var(--tui-typography-heading-h6);
+
+  &:first-of-type {
+    margin-block-start: 0;
+  }
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Paper: A4 landscape (named page set in styles.scss), two cards per row, two rows
+// per sheet with the 85 mm cards of `_print-card.scss`; the stories and the tasks start on their
+// own sheets. The shell around the page is hidden by styles.scss.
+@media print {
+  .content {
+    padding: 0;
+  }
+
+  .sheet {
+    color: #000;
+  }
+
+  .meta {
+    margin-block-end: 4mm;
+    font-size: 9pt;
+    color: #444;
+  }
+
+  .print-only {
+    display: inline;
+    font-weight: 700;
+    color: #000;
+  }
+
+  .section {
+    display: none;
+  }
+
+  .new-page + .cards {
+    break-before: page;
+  }
+
+  .cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 6mm;
+  }
+}
+
+// The back link gets a line of its own: its focus ring would cover the end of the sentence.
+.notice {
+  display: block;
+}
+
+.back {
+  display: inline-block;
+  margin-block-start: 0.375rem;
+}

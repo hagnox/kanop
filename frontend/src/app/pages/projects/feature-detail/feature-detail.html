@@ -1,0 +1,282 @@
+<kn-details-panel
+  class="detail"
+  role="region"
+  testId="kn-feature-detail"
+  data-testid="kn-feature-detail"
+  [attr.aria-label]="'backlog.features.detailTitle' | transloco"
+  [hasPrevious]="hasPrevious()"
+  [hasNext]="hasNext()"
+  [(focus)]="focus"
+  (previous)="previous.emit()"
+  (next)="next.emit()"
+  (closed)="requestClose()"
+>
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-feature-detail-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  } @else if (notFound()) {
+    <tui-block-status size="m" role="alert" data-testid="kn-feature-detail-not-found">
+      <h4>{{ 'errors.FEATURE_NOT_FOUND' | transloco }}</h4>
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-feature-detail-back-button"
+        (click)="closed.emit()"
+      >
+        {{ 'backlog.detail.back' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (failed()) {
+    <tui-block-status size="m" role="alert" data-testid="kn-feature-detail-error">
+      <h4>{{ 'common.loadFailed' | transloco }}</h4>
+      {{ 'errors.UNKNOWN' | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-feature-detail-retry-button"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (feature(); as feature) {
+    <header class="head">
+      <span class="chip" aria-hidden="true" [style.background]="feature.color"></span>
+      <h2 tuiHintOverflow class="heading" tabindex="-1" data-testid="kn-feature-detail-heading">
+        <span class="uid" data-testid="kn-feature-detail-uid"
+          >{{ pkey() }}-F{{ feature.uid }}&nbsp;</span
+        >
+        <span data-testid="kn-feature-detail-name">{{ feature.name }}</span>
+      </h2>
+    </header>
+
+    @if (editable()) {
+      <div class="workflow" data-testid="kn-feature-detail-workflow">
+        <button
+          tuiButton
+          size="s"
+          type="button"
+          [appearance]="feature.state === 'DONE' ? 'secondary' : 'primary'"
+          [attr.data-testid]="
+            'kn-feature-detail-' + (feature.state === 'DONE' ? 'reopen' : 'done') + '-button'
+          "
+          [loading]="busy()"
+          (click)="toggleDone()"
+        >
+          {{
+            (feature.state === 'DONE' ? 'backlog.features.reopen' : 'backlog.features.done')
+              | transloco
+          }}
+        </button>
+        <button
+          tuiButton
+          size="s"
+          appearance="action-destructive"
+          type="button"
+          iconStart="@tui.trash"
+          data-testid="kn-feature-detail-delete-button"
+          (click)="remove()"
+        >
+          {{ 'common.delete' | transloco }}
+        </button>
+      </div>
+    }
+
+    <kn-workflow-bar
+      data-testid="kn-feature-detail-state"
+      [steps]="steps"
+      [current]="feature.state"
+    />
+
+    @if (live.conflict(); as change) {
+      <kn-remote-change-notice
+        testId="kn-feature-detail-remote-change"
+        [change]="change"
+        (reload)="live.reload()"
+      />
+    }
+
+    @if (!editable()) {
+      <output tuiNotification size="s" data-testid="kn-feature-detail-readonly">
+        {{ readOnlyKey() | transloco }}
+      </output>
+    }
+
+    <tui-tabs-with-more
+      class="kn-details-tabs"
+      size="m"
+      data-testid="kn-feature-detail-tabs"
+      [activeItemIndex]="tabIndex()"
+      (activeItemIndexChange)="selectTab($event)"
+    >
+      @for (item of tabs; track item) {
+        <button
+          *tuiItem
+          tuiTab
+          type="button"
+          [knDetailsTab]="'kn-feature-detail-panel-' + item"
+          [selected]="tab() === item"
+          [attr.data-testid]="'kn-feature-detail-tab-' + item"
+        >
+          {{ 'details.tabs.' + item | transloco }}
+          @if (item === 'comments' && commentTotal()) {
+            <kn-tab-count tab="comments" [count]="commentTotal()" />
+          }
+          @if (item === 'attachments' && attachmentTotal()) {
+            <kn-tab-count tab="attachments" [count]="attachmentTotal()" />
+          }
+          @if (item === 'stories' && feature.storyCount) {
+            <kn-tab-count tab="stories" [count]="feature.storyCount" />
+          }
+          @if (item === 'docs' && docsTotal()) {
+            <kn-tab-count tab="docs" [count]="docsTotal()" />
+          }
+        </button>
+      }
+    </tui-tabs-with-more>
+
+    <section
+      class="tab"
+      role="tabpanel"
+      id="kn-feature-detail-panel-details"
+      [attr.aria-label]="'details.tabs.details' | transloco"
+      data-testid="kn-feature-detail-tab-panel-details"
+      [hidden]="tab() !== 'details'"
+    >
+      <kn-feature-form
+        prefix="kn-feature-detail"
+        [form]="form"
+        [projectId]="projectId()"
+        [feature]="feature"
+        [editable]="editable()"
+        [submitted]="submitted()"
+        [nameTaken]="nameTaken()"
+        (submitForm)="save()"
+        (nameEdited)="nameTaken.set(false)"
+      />
+      @if (editable()) {
+        <footer class="actions">
+          <button
+            tuiButton
+            appearance="primary"
+            size="m"
+            type="submit"
+            form="kn-feature-detail-form"
+            data-testid="kn-feature-detail-save-button"
+            [loading]="saving()"
+          >
+            {{ 'common.save' | transloco }}
+          </button>
+        </footer>
+      }
+    </section>
+
+    <section
+      class="tab"
+      role="tabpanel"
+      id="kn-feature-detail-panel-comments"
+      [attr.aria-label]="'details.tabs.comments' | transloco"
+      data-testid="kn-feature-detail-tab-panel-comments"
+      [hidden]="tab() !== 'comments'"
+    >
+      <kn-comment-thread
+        [projectId]="projectId()"
+        [target]="{ type: 'FEATURE', id: feature.id }"
+        [writable]="context.canComment()"
+        (countChange)="commentTotal.set($event)"
+      />
+    </section>
+
+    <section
+      class="tab"
+      role="tabpanel"
+      id="kn-feature-detail-panel-attachments"
+      [attr.aria-label]="'details.tabs.attachments' | transloco"
+      data-testid="kn-feature-detail-tab-panel-attachments"
+      [hidden]="tab() !== 'attachments'"
+    >
+      @if (tab() === 'attachments') {
+        <kn-attachments
+          [projectId]="projectId()"
+          [target]="{ type: 'FEATURE', id: feature.id }"
+          [writable]="context.canAttach()"
+          (countChange)="attachmentTotal.set($event)"
+        />
+      }
+    </section>
+
+    <section
+      class="tab"
+      role="tabpanel"
+      id="kn-feature-detail-panel-stories"
+      [attr.aria-label]="'details.tabs.stories' | transloco"
+      data-testid="kn-feature-detail-tab-panel-stories"
+      [hidden]="tab() !== 'stories'"
+    >
+      @if (stories(); as stories) {
+        @if (stories.length === 0) {
+          <p class="muted" data-testid="kn-feature-detail-stories-empty">
+            {{ 'backlog.features.noStories' | transloco }}
+          </p>
+        } @else {
+          <ul class="stories" data-testid="kn-feature-detail-stories">
+            @for (story of stories; track story.id) {
+              <li class="story" [attr.data-testid]="'kn-feature-story-' + story.uid">
+                <span class="uid">{{ pkey() }}-{{ story.uid }}</span>
+                <span class="name">{{ story.name }}</span>
+                @if (story.effort !== null) {
+                  <span class="muted">{{
+                    'storyNote.effort' | transloco: { value: (story.effort | localizedNumber) }
+                  }}</span>
+                }
+                <span tuiBadge size="s" [appearance]="storyAppearance(story.state)">{{
+                  'backlog.state.' + story.state | transloco
+                }}</span>
+              </li>
+            }
+          </ul>
+        }
+      } @else if (tab() === 'stories') {
+        <div class="kn-skeleton-row" role="status" [tuiSkeleton]="'x'.repeat(40)"></div>
+      }
+    </section>
+
+    <section
+      class="tab"
+      role="tabpanel"
+      id="kn-feature-detail-panel-history"
+      [attr.aria-label]="'details.tabs.history' | transloco"
+      data-testid="kn-feature-detail-tab-panel-history"
+      [hidden]="tab() !== 'history'"
+    >
+      @if (tab() === 'history') {
+        <kn-item-history [projectId]="projectId()" [target]="{ type: 'FEATURE', id: feature.id }" />
+      }
+    </section>
+
+    <section
+      class="tab"
+      role="tabpanel"
+      id="kn-feature-detail-panel-docs"
+      [attr.aria-label]="'details.tabs.docs' | transloco"
+      data-testid="kn-feature-detail-tab-panel-docs"
+      [hidden]="tab() !== 'docs'"
+    >
+      <kn-doc-backlinks
+        source="features"
+        [projectId]="projectId()"
+        [itemId]="feature.id"
+        [uid]="feature.uid"
+        (countChange)="docsTotal.set($event)"
+      />
+    </section>
+  }
+</kn-details-panel>

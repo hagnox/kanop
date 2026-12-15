@@ -1,0 +1,54 @@
+<div class="bar" [attr.data-testid]="testId() + '-bar'">
+  <div class="nav">
+    <button
+      tuiIconButton
+      appearance="flat"
+      size="s"
+      type="button"
+      iconStart="@tui.chevron-left"
+      [attr.data-testid]="testId() + '-previous-button'"
+      [disabled]="!hasPrevious()"
+      [attr.aria-label]="'details.previous' | transloco"
+      [tuiHint]="'details.previous' | transloco"
+      (click)="previous.emit()"
+    ></button>
+    <button
+      tuiIconButton
+      appearance="flat"
+      size="s"
+      type="button"
+      iconStart="@tui.chevron-right"
+      [attr.data-testid]="testId() + '-next-button'"
+      [disabled]="!hasNext()"
+      [attr.aria-label]="'details.next' | transloco"
+      [tuiHint]="'details.next' | transloco"
+      (click)="next.emit()"
+    ></button>
+  </div>
+  <div class="nav">
+    <button
+      tuiIconButton
+      appearance="flat"
+      size="s"
+      type="button"
+      [attr.data-testid]="testId() + '-focus-button'"
+      [iconStart]="focus() ? '@tui.minimize-2' : '@tui.maximize-2'"
+      [attr.aria-pressed]="focus()"
+      [attr.aria-label]="(focus() ? 'details.unfocus' : 'details.focus') | transloco"
+      [tuiHint]="(focus() ? 'details.unfocus' : 'details.focus') | transloco"
+      (click)="focus.set(!focus())"
+    ></button>
+    <button
+      tuiIconButton
+      appearance="flat"
+      size="s"
+      type="button"
+      iconStart="@tui.x"
+      [attr.data-testid]="testId() + '-close-button'"
+      [attr.aria-label]="closeLabel() ?? ('details.close' | transloco)"
+      [tuiHint]="closeLabel() ?? ('details.close' | transloco)"
+      (click)="closed.emit()"
+    ></button>
+  </div>
+</div>
+<div class="body"><ng-content /></div>

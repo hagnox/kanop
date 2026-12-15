@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The collapsed state is one flat button; the open form is the legacy footer.
+:host {
+  display: block;
+}
+
+// The panel is narrow: name takes the free width, estimation and the button keep their size, and
+// the row wraps the estimation under the name rather than squeezing the name.
+.create {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.name {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+
+.estimation {
+  flex: 0 0 7rem;
+}
+
+.description {
+  flex: 1 1 100%;
+}

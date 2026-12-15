@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.title {
+  margin: 0 0 0.5rem;
+  font: var(--tui-typography-ui-s);
+  font-weight: 600;
+  color: var(--tui-text-secondary);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: block;
+  padding: 0.25rem 0.5rem 0.25rem 0.75rem;
+  border-inline-start: 2px solid var(--tui-border-normal);
+  border-radius: 0 var(--tui-radius-s) var(--tui-radius-s) 0;
+  font: var(--tui-typography-ui-s);
+  color: var(--tui-text-secondary);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    color: var(--tui-text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tui-border-focus);
+    outline-offset: -2px;
+  }
+}
+
+.entry_sub {
+  padding-inline-start: 1.75rem;
+}
+
+.entry_active {
+  border-inline-start-color: var(--tui-background-accent-1);
+  color: var(--tui-text-action);
+  font-weight: 600;
+
+  &:hover {
+    color: var(--tui-text-action-hover);
+  }
+}
+
+// Taiga's own option padding would win over a single class.
+[tuiOption].option_sub {
+  padding-inline-start: 1.75rem;
+}
+
+[tuiOption].option_active {
+  box-shadow: inset 2px 0 var(--tui-background-accent-1);
+  color: var(--tui-text-action);
+  font-weight: 600;
+}

@@ -1,0 +1,168 @@
+<section
+  tuiCardLarge="compact"
+  appearance="outline-grayscale"
+  class="editor"
+  data-testid="kn-story-templates"
+>
+  @if (editable() && list.editing() === null) {
+    <div class="head">
+      <button
+        tuiButton
+        size="s"
+        appearance="secondary"
+        type="button"
+        iconStart="@tui.plus"
+        data-testid="kn-story-templates-new"
+        (click)="list.open()"
+      >
+        {{ 'settings.templates.new' | transloco }}
+      </button>
+    </div>
+  }
+
+  @if (list.editing()?.kind === 'new') {
+    <kn-story-template-form
+      [projectId]="projectId()"
+      [repositories]="repositories()"
+      (saved)="list.saved()"
+      (cancelled)="list.cancelled()"
+    />
+  }
+
+  @if (list.loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-story-templates-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+    </div>
+  } @else if (list.failed()) {
+    <p class="kn-section-hint" role="alert" data-testid="kn-story-templates-error">
+      {{ 'common.loadFailed' | transloco }}
+      <button
+        tuiButton
+        size="xs"
+        appearance="flat"
+        type="button"
+        data-testid="kn-story-templates-retry"
+        (click)="list.load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </p>
+  } @else if (list.templates().length === 0) {
+    <p class="kn-section-hint" data-testid="kn-story-templates-empty">
+      {{
+        (editable() ? 'settings.templates.emptyEditable' : 'settings.templates.empty') | transloco
+      }}
+    </p>
+  } @else {
+    <ul class="templates">
+      @for (template of list.templates(); track template.id) {
+        <li class="template" [attr.data-testid]="'kn-story-template-' + template.id">
+          <div class="summary">
+            <span
+              class="name"
+              [tuiHintOverflow]="template.name"
+              [attr.data-testid]="'kn-story-template-' + template.id + '-name'"
+              >{{ template.name }}</span
+            >
+            @if (template.storyType; as type) {
+              <span tuiBadge size="s" appearance="neutral">{{
+                'backlog.type.' + type | transloco
+              }}</span>
+            }
+            <span class="count">{{
+              'settings.templates.taskCount'
+                | pluralKey: template.tasks.length
+                | transloco: { count: template.tasks.length }
+            }}</span>
+            <span class="spacer"></span>
+            @if (editable()) {
+              @if (!list.isEdited(template)) {
+                <button
+                  tuiIconButton
+                  size="xs"
+                  appearance="flat"
+                  type="button"
+                  iconStart="@tui.pencil"
+                  [attr.aria-label]="'settings.templates.edit' | transloco: { name: template.name }"
+                  [attr.data-testid]="'kn-story-template-' + template.id + '-edit'"
+                  (click)="list.open(template)"
+                ></button>
+              }
+              <button
+                tuiIconButton
+                size="xs"
+                appearance="action-destructive"
+                type="button"
+                iconStart="@tui.trash"
+                [attr.aria-label]="'settings.templates.delete' | transloco: { name: template.name }"
+                [attr.data-testid]="'kn-story-template-' + template.id + '-delete'"
+                (click)="list.remove(template)"
+              ></button>
+            } @else {
+              <button
+                tuiIconButton
+                size="xs"
+                appearance="flat"
+                type="button"
+                [iconStart]="expandedId() === template.id ? '@tui.chevron-up' : '@tui.chevron-down'"
+                [attr.aria-expanded]="expandedId() === template.id"
+                [attr.aria-label]="'settings.templates.show' | transloco: { name: template.name }"
+                [attr.data-testid]="'kn-story-template-' + template.id + '-toggle'"
+                (click)="toggle(template)"
+              ></button>
+            }
+          </div>
+          @if (list.isEdited(template)) {
+            <kn-story-template-form
+              [projectId]="projectId()"
+              [template]="template"
+              [repositories]="repositories()"
+              (saved)="list.saved()"
+              (cancelled)="list.cancelled()"
+            />
+          } @else if (expandedId() === template.id) {
+            <div
+              class="details"
+              [attr.data-testid]="'kn-story-template-' + template.id + '-details'"
+            >
+              @if (template.description) {
+                <p class="description">{{ template.description }}</p>
+              }
+              <ol class="task-list">
+                @for (task of template.tasks; track task.id) {
+                  <li>
+                    <kn-own-color-mark
+                      [color]="ownColor(task.color)"
+                      [attr.data-testid]="'kn-story-template-task-' + task.id + '-color'"
+                    />
+                    <span class="task-name">{{ task.name }}</span>
+                    @if (repositoryPath(task); as path) {
+                      <span
+                        tuiBadge
+                        size="s"
+                        appearance="neutral"
+                        iconStart="@tui.folder-git-2"
+                        class="task-repository"
+                        [tuiHintOverflow]="path"
+                        [attr.aria-label]="'board.detail.repository' | transloco: { path }"
+                        [attr.data-testid]="'kn-story-template-task-' + task.id + '-repository'"
+                        >{{ path }}</span
+                      >
+                    }
+                    @if (task.estimation !== null) {
+                      <span class="count">{{
+                        'settings.templates.estimated'
+                          | transloco: { value: numberFormat().format(task.estimation) }
+                      }}</span>
+                    }
+                  </li>
+                }
+              </ol>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

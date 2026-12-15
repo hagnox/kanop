@@ -1,0 +1,211 @@
+@if (features().length === 0) {
+  <tui-block-status size="m" role="status" data-testid="kn-feature-list-empty">
+    <h4>{{ 'backlog.features.emptyTitle' | transloco }}</h4>
+    {{ 'backlog.features.empty' | transloco }}
+    @if (canCreate()) {
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-feature-list-empty-create-button"
+        (click)="create.emit()"
+      >
+        {{ 'backlog.features.createFirst' | transloco }}
+      </button>
+    }
+  </tui-block-status>
+} @else if (mode() === 'grid') {
+  <ul
+    cdkDropList
+    knDropList
+    cdkDropListOrientation="mixed"
+    class="kn-note-grid"
+    role="list"
+    data-testid="kn-feature-list"
+    [cdkDropListDisabled]="!canManage()"
+    (knDropped)="drop($event)"
+  >
+    @for (feature of features(); track feature.id; let i = $index) {
+      <li
+        cdkDrag
+        class="kn-note-item"
+        [attr.data-testid]="'kn-feature-row-' + feature.uid"
+        [cdkDragDisabled]="!canManage()"
+      >
+        <button
+          type="button"
+          class="kn-note-open"
+          [attr.aria-label]="feature.name"
+          [attr.data-testid]="'kn-feature-row-' + feature.uid + '-open'"
+          (click)="open.emit(feature)"
+        >
+          <kn-feature-note
+            [feature]="feature"
+            [selected]="selectedId() === feature.id"
+            [attr.data-testid]="canManage() ? 'kn-feature-row-' + feature.uid + '-handle' : null"
+          />
+        </button>
+        @if (canManage()) {
+          <span class="kn-note-controls move">
+            <button
+              tuiIconButton
+              size="xs"
+              appearance="floating"
+              type="button"
+              [iconStart]="moveIcons().before"
+              [disabled]="neighbour(i, -1) === null"
+              [attr.aria-label]="'backlog.row.moveUp' | transloco"
+              [attr.data-testid]="'kn-feature-row-' + feature.uid + '-up'"
+              (click)="requestMove(i, i - 1)"
+            >
+              {{ 'backlog.row.moveUp' | transloco }}
+            </button>
+            <button
+              tuiIconButton
+              size="xs"
+              appearance="floating"
+              type="button"
+              [iconStart]="moveIcons().after"
+              [disabled]="neighbour(i, 1) === null"
+              [attr.aria-label]="'backlog.row.moveDown' | transloco"
+              [attr.data-testid]="'kn-feature-row-' + feature.uid + '-down'"
+              (click)="requestMove(i, i + 1)"
+            >
+              {{ 'backlog.row.moveDown' | transloco }}
+            </button>
+          </span>
+        }
+      </li>
+    }
+  </ul>
+} @else {
+  <ul
+    cdkDropList
+    knDropList
+    class="list"
+    role="list"
+    data-testid="kn-feature-list"
+    [style]="columns()"
+    [cdkDropListDisabled]="!canManage()"
+    (knDropped)="drop($event)"
+  >
+    @for (feature of features(); track feature.id; let i = $index) {
+      <li
+        cdkDrag
+        class="row"
+        [attr.data-testid]="'kn-feature-row-' + feature.uid"
+        [cdkDragDisabled]="!canManage()"
+      >
+        @if (canManage()) {
+          <span
+            cdkDragHandle
+            class="handle"
+            role="img"
+            [attr.aria-label]="'backlog.row.dragHandle' | transloco"
+          >
+            <tui-icon icon="@tui.grip-vertical" />
+          </span>
+        }
+        <span
+          class="dot"
+          data-testid="kn-feature-row-color"
+          [style.background]="feature.color"
+        ></span>
+        <span class="title">
+          <button
+            tuiLink
+            type="button"
+            class="name open"
+            [attr.data-testid]="'kn-feature-row-' + feature.uid + '-open'"
+            (click)="open.emit(feature)"
+          >
+            <span tuiHintOverflow data-testid="kn-feature-row-name">{{ feature.name }}</span>
+          </button>
+          @if (feature.tags.length > 0) {
+            <kn-note-tags
+              [tags]="feature.tags"
+              [attr.data-testid]="'kn-feature-row-' + feature.uid + '-tags'"
+            />
+          }
+        </span>
+        <span class="type">
+          <span tuiBadge size="s" appearance="neutral" data-testid="kn-feature-row-type">{{
+            'backlog.featureType.' + feature.type | transloco
+          }}</span>
+        </span>
+        <span class="state">
+          <span
+            tuiBadge
+            size="s"
+            data-testid="kn-feature-row-state"
+            [appearance]="stateAppearance(feature.state)"
+            [iconStart]="stateIcon(feature.state)"
+            >{{ 'backlog.featureState.' + feature.state | transloco }}</span
+          >
+        </span>
+        <span class="progress">
+          <progress
+            tuiProgressBar
+            size="s"
+            data-testid="kn-feature-row-progress"
+            [max]="feature.storyCount || 1"
+            [value]="feature.doneStoryCount"
+            [attr.aria-label]="'backlog.features.progress' | transloco"
+          ></progress>
+          <span
+            class="count"
+            data-testid="kn-feature-row-count"
+            [tuiHint]="
+              'backlog.features.countHint'
+                | transloco: { done: feature.doneStoryCount, total: feature.storyCount }
+            "
+            [attr.aria-label]="
+              'backlog.features.countHint'
+                | transloco: { done: feature.doneStoryCount, total: feature.storyCount }
+            "
+            >{{ feature.doneStoryCount }}/{{ feature.storyCount }}</span
+          >
+        </span>
+        <span class="effort" data-testid="kn-feature-row-effort">{{
+          'backlog.features.effort'
+            | pluralKey: feature.totalEffort
+            | transloco: { value: (feature.totalEffort ?? 0 | localizedNumber) }
+        }}</span>
+        @if (canManage()) {
+          <span class="actions">
+            <button
+              tuiIconButton
+              size="xs"
+              appearance="flat"
+              type="button"
+              iconStart="@tui.chevron-up"
+              [disabled]="neighbour(i, -1) === null"
+              [attr.aria-label]="'backlog.row.moveUp' | transloco"
+              [attr.data-testid]="'kn-feature-row-' + feature.uid + '-up'"
+              (click)="requestMove(i, i - 1)"
+            >
+              {{ 'backlog.row.moveUp' | transloco }}
+            </button>
+            <button
+              tuiIconButton
+              size="xs"
+              appearance="flat"
+              type="button"
+              iconStart="@tui.chevron-down"
+              [disabled]="neighbour(i, 1) === null"
+              [attr.aria-label]="'backlog.row.moveDown' | transloco"
+              [attr.data-testid]="'kn-feature-row-' + feature.uid + '-down'"
+              (click)="requestMove(i, i + 1)"
+            >
+              {{ 'backlog.row.moveDown' | transloco }}
+            </button>
+          </span>
+        }
+      </li>
+    }
+  </ul>
+}
+<p class="kn-visually-hidden" aria-live="polite" data-testid="kn-feature-list-announcer">
+  {{ announcement() }}
+</p>

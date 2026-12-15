@@ -1,0 +1,9 @@
+{
+  "name": "crm-sync",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": { "projectKeys": ["BOXSEC"] },
+  "retry": { "max": 0 },
+  "script": { "file": "crm-sync.mjs" }
+}

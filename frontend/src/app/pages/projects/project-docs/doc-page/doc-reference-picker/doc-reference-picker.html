@@ -1,0 +1,77 @@
+<div class="picker" data-testid="kn-doc-reference-picker">
+  <tui-textfield iconStart="@tui.search">
+    <label tuiLabel>{{ 'docs.editor.referenceSearch' | transloco }}</label>
+    <input
+      tuiAutoFocus
+      tuiInput
+      autocomplete="off"
+      data-testid="kn-doc-reference-search"
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event ?? '')"
+      (keydown.arrowDown.prevent)="focusFirst()"
+      (keydown.enter.prevent)="pickFirst()"
+    />
+  </tui-textfield>
+
+  <p class="hint" aria-live="polite" data-testid="kn-doc-reference-status">
+    @if (tooShort()) {
+      {{ hintKey | transloco: { min: minLength } }}
+    } @else {
+      @switch (state()) {
+        @case ('loading') {
+          {{ 'search.loading' | transloco }}
+        }
+        @case ('failed') {
+          {{ 'search.failed' | transloco }}
+        }
+      }
+    }
+  </p>
+
+  @if (state() === 'loading' && !tooShort()) {
+    <tui-loader size="s" data-testid="kn-doc-reference-loading" />
+  }
+
+  @if (groups().length > 0) {
+    <tui-data-list #list size="m" class="results" data-testid="kn-doc-reference-results">
+      @for (group of groups(); track group.type) {
+        <tui-opt-group
+          [label]="'docs.editor.referenceGroups.' + group.type | transloco"
+          [attr.data-testid]="'kn-doc-reference-group-' + group.type"
+        >
+          @for (item of group.items; track item.reference) {
+            <button
+              tuiOption
+              type="button"
+              class="option"
+              [attr.data-testid]="'kn-doc-reference-option-' + item.reference"
+              (click)="pick(item)"
+            >
+              <span class="text">
+                <span class="ref">{{ item.reference }}</span>
+                <span class="name">{{ item.name }}</span>
+              </span>
+            </button>
+          }
+        </tui-opt-group>
+      }
+    </tui-data-list>
+  } @else if (!tooShort() && state() === 'done') {
+    <p class="hint" data-testid="kn-doc-reference-empty">
+      {{ 'docs.editor.referenceEmpty' | transloco: { term: query().trim() } }}
+    </p>
+  }
+
+  <footer class="footer">
+    <button
+      tuiButton
+      appearance="secondary"
+      size="m"
+      type="button"
+      data-testid="kn-doc-reference-cancel"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+  </footer>
+</div>

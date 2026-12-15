@@ -1,0 +1,91 @@
+@let project = this.project();
+<a
+  appearance="floating"
+  class="card"
+  tuiCardLarge
+  [attr.data-testid]="'kn-portfolio-project-' + project.pkey"
+  [routerLink]="['/projects', project.pkey]"
+  [attr.aria-label]="project.pkey + ' · ' + project.name"
+>
+  <header tuiHeader>
+    <h3 tuiTitle>
+      <span class="key">{{ project.pkey }}</span>
+      <span tuiSubtitle tuiHintOverflow class="name">{{ project.name }}</span>
+    </h3>
+  </header>
+  @if (plan.isLoading()) {
+    <div class="line" [tuiSkeleton]="'x'.repeat(30)"></div>
+    <div class="line" [tuiSkeleton]="'x'.repeat(30)"></div>
+  } @else if (noAccess()) {
+    <p class="muted" data-testid="kn-portfolio-project-no-access">
+      {{ 'portfolios.page.noAccess' | transloco }}
+    </p>
+  } @else if (kanban()) {
+    <p class="muted" data-testid="kn-portfolio-project-kanban">
+      {{ 'portfolios.page.kanban' | transloco }}
+    </p>
+  } @else if (plan.error()) {
+    <p class="muted" role="alert" data-testid="kn-portfolio-project-error">
+      {{ 'common.loadFailed' | transloco }}
+    </p>
+  } @else {
+    <dl>
+      <dt>{{ 'portfolios.page.release' | transloco }}</dt>
+      @if (release(); as release) {
+        <dd data-testid="kn-portfolio-project-release">
+          <span class="value" tuiHintOverflow>{{ release.name }}</span>
+          <span
+            tuiBadge
+            size="s"
+            [appearance]="stateAppearance(release.state)"
+            [iconStart]="stateIcon(release.state)"
+            >{{ 'planning.state.' + release.state | transloco }}</span
+          >
+          <progress
+            tuiProgressBar
+            size="s"
+            [max]="release.plannedEffort || 1"
+            [value]="release.doneEffort ?? 0"
+            [attr.aria-label]="'portfolios.page.releaseProgress' | transloco"
+          ></progress>
+          <span class="count">{{
+            'portfolios.page.points'
+              | transloco: { done: release.doneEffort ?? 0, total: release.plannedEffort ?? 0 }
+          }}</span>
+        </dd>
+      } @else {
+        <dd class="muted" data-testid="kn-portfolio-project-release">
+          {{ 'portfolios.page.noRelease' | transloco }}
+        </dd>
+      }
+      <dt>{{ 'portfolios.page.sprint' | transloco }}</dt>
+      @if (sprint(); as sprint) {
+        <dd data-testid="kn-portfolio-project-sprint">
+          <span class="value">{{ sprint.ref }}</span>
+          <span
+            tuiBadge
+            size="s"
+            [appearance]="stateAppearance(sprint.state)"
+            [iconStart]="stateIcon(sprint.state)"
+            >{{ 'planning.state.' + sprint.state | transloco }}</span
+          >
+          <progress
+            tuiProgressBar
+            size="s"
+            [max]="sprint.storyCount || 1"
+            [value]="sprint.doneStoryCount"
+            [attr.aria-label]="'portfolios.page.sprintProgress' | transloco"
+          ></progress>
+          <span class="count">{{
+            'portfolios.page.stories'
+              | transloco: { done: sprint.doneStoryCount, total: sprint.storyCount }
+          }}</span>
+        </dd>
+      } @else {
+        <dd class="muted" data-testid="kn-portfolio-project-sprint">
+          {{ 'portfolios.page.noSprint' | transloco }}
+        </dd>
+      }
+    </dl>
+  }
+</a>

@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Header projected into kn-sidebar (`<header knSidebarHeader class="head">`): a square avatar, the
+// area's name and a line under it. Faded out with the labels while the sidebar folds (`.folded`).
+
+// Doubled class: beats Taiga's `[tuiNavigationAside] header` separator and spacing (0-1-1).
+.head.head {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: var(--kn-hit-area);
+  margin: 0 0 0.75rem;
+  padding: 0 0.125rem;
+  box-shadow: none;
+}
+
+.identity {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+// A plain block: with display:flex the text sits in an anonymous item and the ellipsis never renders.
+.name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--tui-typography-ui-m);
+  font-weight: 600;
+}
+
+.meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-ui-xs);
+}
+
+.identity,
+.badge {
+  flex: none;
+  transition: opacity var(--tui-duration, 0.3s) var(--tui-curve-productive-standard);
+}
+
+.identity {
+  flex: 1 1 auto;
+}
+
+.folded {
+  .identity,
+  .badge {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .identity,
+  .badge {
+    transition: none;
+  }
+}

@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/card';
+
+// A story or task card of the print page: the board card surface and feature band on screen, black
+// on white with a fixed height on paper so that four cards (2 x 2) fill an A4 landscape page.
+@mixin print-card {
+  :host {
+    display: block;
+    block-size: 100%;
+  }
+
+  .kn-print-card {
+    @include card.card-surface;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    block-size: 100%;
+    min-block-size: 13rem;
+    padding: 0.75rem 1rem;
+    overflow: hidden;
+    -webkit-user-select: text;
+    user-select: text;
+
+    &.banded {
+      @include card.card-banded;
+    }
+  }
+
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    font: var(--tui-typography-body-s);
+    color: var(--tui-text-secondary);
+  }
+
+  .key {
+    font-weight: 700;
+    color: var(--tui-text-primary);
+  }
+
+  .type {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+
+    tui-icon {
+      font-size: 1rem;
+    }
+  }
+
+  .state {
+    margin-inline-start: auto;
+  }
+
+  .name {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font: var(--tui-typography-heading-h6);
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  // Not growing: a clamped box taller than its lines would still show the lines past the clamp.
+  .description {
+    display: -webkit-box;
+    flex: 0 1 auto;
+    min-block-size: 0;
+    margin: 0;
+    overflow: hidden;
+    font: var(--tui-typography-body-s);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+  }
+
+  .facts {
+    display: grid;
+    gap: 0.25rem;
+    margin: auto 0 0;
+    font: var(--tui-typography-body-s);
+
+    div {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-inline-size: 0;
+    }
+
+    dt {
+      flex: none;
+      color: var(--tui-text-secondary);
+    }
+
+    dd {
+      min-inline-size: 0;
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  @media print {
+    .kn-print-card {
+      --kn-card-bg: #fff;
+      --kn-card-border: #8a8a8a;
+      --kn-card-shadow: none;
+      --kn-card-band-line: #8a8a8a;
+      --tui-text-primary: #000;
+      --tui-text-secondary: #444;
+      block-size: 85mm;
+      min-block-size: 0;
+      break-inside: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .name {
+      font-size: 14pt;
+      line-height: 1.25;
+    }
+
+    .description {
+      -webkit-line-clamp: 5;
+      line-clamp: 5;
+    }
+  }
+}

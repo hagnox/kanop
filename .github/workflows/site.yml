@@ -1,0 +1,53 @@
+name: Site
+
+# Builds the product site (site/) on each push to the default branch that changes it, and on demand. The site
+# itself is served from docker/compose.site.yml at https://kanop.hagnox.co.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'backend/src/test/resources/mcp-tools.json'
+      - 'scripts/site-versions.sh'
+      - 'docker/site*'
+      - '.github/workflows/site.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Build the site
+        working-directory: site
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+
+      # Older versions are served under /X.Y/ and main under /next/ (scripts/site-versions.sh): every page link
+      # must carry that base.
+      - name: Build the site under a base path
+        working-directory: site
+        run: |
+          rm -rf dist
+          KANOP_SITE_BASE=/next/ npm run build
+          if grep -rEo '(href|src)="/(en|fr)/[^"]*"' dist --include='*.html' | head -n 5 | grep .; then
+            echo "links without the /next/ base" >&2
+            exit 1
+          fi

@@ -1,0 +1,146 @@
+<form
+  tuiForm="m"
+  novalidate
+  data-testid="kn-project-create-form"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+  <div tuiNotification appearance="neutral" size="s" data-testid="kn-project-create-sample">
+    <div tuiTitle>
+      <span tuiSubtitle>{{ 'projects.sample.hint' | transloco }}</span>
+      <div>
+        <button
+          tuiButton
+          appearance="outline"
+          size="s"
+          type="button"
+          iconStart="@tui.book-open"
+          data-testid="kn-project-create-sample-button"
+          [disabled]="loading() || creatingSample()"
+          (click)="createSample()"
+        >
+          {{ (creatingSample() ? 'projects.sample.creating' : 'projects.sample.open') | transloco }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <tui-textfield [invalid]="!!pkeyError()">
+    <label tuiLabel
+      >{{ 'projects.create.pkey' | transloco }}<span aria-hidden="true"> *</span></label
+    >
+    <input
+      tuiAutoFocus
+      tuiInput
+      autocomplete="off"
+      formControlName="pkey"
+      required
+      maxlength="10"
+      data-testid="kn-project-create-pkey-input"
+      (input)="uppercaseKey()"
+    />
+  </tui-textfield>
+  <tui-error [error]="pkeyError()" data-testid="kn-project-create-pkey-error" />
+
+  <tui-textfield [invalid]="!!nameError()">
+    <label tuiLabel
+      >{{ 'projects.create.name' | transloco }}<span aria-hidden="true"> *</span></label
+    >
+    <input tuiInput formControlName="name" required data-testid="kn-project-create-name-input" />
+  </tui-textfield>
+  <tui-error [error]="nameError()" />
+
+  <tui-textfield [invalid]="!!descriptionError()">
+    <label tuiLabel>{{ 'projects.create.description' | transloco }}</label>
+    <textarea
+      tuiTextarea
+      formControlName="description"
+      data-testid="kn-project-create-description-input"
+    ></textarea>
+  </tui-textfield>
+  <tui-error [error]="descriptionError()" />
+
+  <tui-textfield [invalid]="!!startDateError()">
+    <label tuiLabel
+      >{{ 'projects.create.startDate' | transloco }}<span aria-hidden="true"> *</span></label
+    >
+    <input
+      tuiInputDate
+      formControlName="startDate"
+      required
+      data-testid="kn-project-create-start-input"
+    />
+    <tui-calendar *tuiDropdown />
+  </tui-textfield>
+  <tui-error [error]="startDateError()" />
+
+  <tui-textfield tuiChevron [stringify]="pokerLabel">
+    <label tuiLabel>{{ 'projects.create.planningPoker' | transloco }}</label>
+    <input tuiSelect formControlName="planningPoker" data-testid="kn-project-create-poker-select" />
+    <tui-data-list-wrapper *tuiDropdown [items]="pokerTypes" />
+  </tui-textfield>
+
+  <tui-textfield tuiChevron [stringify]="typeLabel" [tuiTextfieldCleaner]="false">
+    <label tuiLabel>{{ 'projects.type.label' | transloco }}</label>
+    <input tuiSelect formControlName="type" data-testid="kn-project-create-type-select" />
+    <tui-data-list-wrapper *tuiDropdown [items]="projectTypes" />
+  </tui-textfield>
+  <output
+    tuiNotification
+    appearance="info"
+    size="s"
+    data-testid="kn-project-create-type-description"
+  >
+    {{ 'projects.type.description.' + selectedType() | transloco }}
+  </output>
+
+  <tui-textfield tuiChevron [stringify]="teamLabel()" [tuiTextfieldCleaner]="false">
+    <label tuiLabel>{{ 'projects.create.team' | transloco }}</label>
+    <input tuiSelect formControlName="team" data-testid="kn-project-create-team-select" />
+    <tui-data-list-wrapper *tuiDropdown [items]="teamChoices()" />
+  </tui-textfield>
+  <output
+    tuiNotification
+    appearance="info"
+    size="s"
+    data-testid="kn-project-create-team-description"
+  >
+    @if (selectedTeam(); as team) {
+      {{ 'projects.create.existingTeamHint' | transloco: { team: team.name } }}
+    } @else {
+      {{ 'projects.create.newTeamHint' | transloco }}
+    }
+  </output>
+
+  <label tuiLabel>
+    <input
+      tuiSwitch
+      type="checkbox"
+      formControlName="privateProject"
+      data-testid="kn-project-create-private-switch"
+    />
+    {{ 'projects.create.private' | transloco }}
+  </label>
+
+  <footer>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-project-create-cancel-button"
+      [disabled]="creatingSample()"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      type="submit"
+      data-testid="kn-project-create-submit-button"
+      [disabled]="creatingSample()"
+      [loading]="loading()"
+    >
+      {{ 'projects.create.submit' | transloco }}
+    </button>
+  </footer>
+</form>

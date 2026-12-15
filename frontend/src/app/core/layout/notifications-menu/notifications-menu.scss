@@ -1,0 +1,128 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: contents;
+}
+
+.trigger {
+  display: inline-flex;
+  flex: none;
+}
+
+// Legacy bell size; the button keeps the header hit area.
+.bell {
+  --tui-icon-size: var(--kn-icon-ml);
+
+  inline-size: var(--kn-hit-area);
+  block-size: var(--kn-hit-area);
+}
+
+// Legacy yellow count: Taiga's badge has no appearance and hard-codes white text.
+.count {
+  background: var(--tui-status-warning);
+  color: var(--kn-state-text);
+  font-weight: 700;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  inline-size: min(24rem, calc(100vw - 2rem));
+  padding: 0.5rem;
+  box-sizing: border-box;
+}
+
+.title {
+  margin: 0;
+  font: var(--tui-typography-heading-h6);
+}
+
+.state {
+  margin: 0;
+  padding: 1rem 0;
+  color: var(--tui-text-secondary);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.project {
+  color: var(--tui-text-action);
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border-radius: var(--tui-radius-s);
+
+  & + & {
+    border-block-start: 1px solid var(--tui-border-normal);
+  }
+
+  &.unread {
+    background: var(--tui-background-neutral-1);
+    box-shadow: inset 3px 0 var(--tui-background-accent-1);
+  }
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.who {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.when {
+  flex: none;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-xs);
+}
+
+.what {
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+  overflow-wrap: anywhere;
+}
+
+.story {
+  color: var(--tui-text-action);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

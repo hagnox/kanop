@@ -1,0 +1,106 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.kanban {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.muted {
+  margin: 0;
+  color: var(--tui-text-secondary);
+}
+
+// The column titles and the scroller under them: the titles stay stuck while the columns are on
+// screen, not below them.
+.columns {
+  min-inline-size: 0;
+  // Nothing to copy there (the notes are not selectable either): a drag that starts on a column
+  // title or beside a note selected the titles and counts across the board.
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+// Legacy-styled columns side by side, scrolling horizontally when there are many. The titles sit
+// in their own row above (`StickyHead`), on the same tracks.
+.head,
+.board {
+  display: grid;
+  // A column never gets narrower than a note with the column and cell paddings.
+  grid-template-columns: repeat(var(--kn-columns, 3), minmax(13.625rem, 1fr));
+  column-gap: 0.75rem;
+}
+
+.head {
+  min-inline-size: min-content;
+}
+
+.board {
+  // Room inside the scroller for the selected note's ring and halo, without moving the columns.
+  // The top of that room lies under the titles.
+  margin: -0.5rem;
+  padding: 0.5rem;
+  overflow-x: auto;
+}
+
+// Grey columns: the cards are the raised surface. A title and its column read as one block.
+.column {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding: 0 0.5rem 0.5rem;
+  background: var(--kn-column-bg);
+  border-radius: 0 0 var(--tui-radius-s) var(--tui-radius-s);
+
+  // The WIP limit reached: the column's edge in the warning colour, as its badge.
+  &.over {
+    box-shadow:
+      inset 1px -1px 0 var(--tui-status-warning),
+      inset -1px 0 0 var(--tui-status-warning);
+  }
+}
+
+.column-title {
+  padding: 0.75rem 0.75rem 0.5rem;
+  background: var(--kn-column-bg);
+  border-radius: var(--tui-radius-s) var(--tui-radius-s) 0 0;
+
+  &.over {
+    box-shadow:
+      inset 1px 1px 0 var(--tui-status-warning),
+      inset -1px 0 0 var(--tui-status-warning);
+  }
+
+  [tuiBadge] {
+    flex: none;
+  }
+}
+
+// Long column names end with an ellipsis (full name in a hint) and leave room for the count.
+.name {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// One card per line, as wide as the column (a fixed small note left half the column empty).
+.cell {
+  --kn-note-width: 100%;
+  flex: 1;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  box-sizing: border-box;
+  min-block-size: 9rem;
+  padding: 0.375rem;
+
+  .kn-note-item,
+  .kn-note-open {
+    inline-size: 100%;
+  }
+}
+
+.row-menu {
+  min-inline-size: 12rem;
+}

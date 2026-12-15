@@ -1,0 +1,21 @@
+@if (alignment.isLoading()) {
+  <div class="kn-skeleton-list" role="status" data-testid="kn-portfolio-alignment-loading">
+    <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+    <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+  </div>
+} @else if (view(); as view) {
+  <output
+    tuiNotification
+    size="s"
+    data-testid="kn-portfolio-alignment"
+    [appearance]="view.appearance"
+    [attr.data-status]="view.status"
+  >
+    <span class="label">{{ 'portfolios.alignment.label' | transloco }}</span>
+    {{ view.message | transloco: view.params }}
+  </output>
+} @else if (alignment.error()) {
+  <output tuiNotification appearance="negative" size="s" data-testid="kn-portfolio-alignment-error">
+    {{ 'portfolios.alignment.failed' | transloco }}
+  </output>
+}

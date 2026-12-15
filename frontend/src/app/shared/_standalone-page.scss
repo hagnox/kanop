@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Full-height page outside the shell (sign-in, mailed links, consent) with its card in the middle.
+@mixin page {
+  display: grid;
+  min-block-size: 100vh;
+  place-items: center;
+  padding: 1rem;
+}
+
+@mixin card {
+  inline-size: 100%;
+  max-inline-size: 26rem;
+}

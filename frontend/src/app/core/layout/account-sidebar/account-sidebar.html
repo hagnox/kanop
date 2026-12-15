@@ -1,0 +1,35 @@
+<kn-sidebar
+  testId="kn-account-sidebar"
+  label="settings.navigation"
+  [sections]="sections()"
+  [current]="current()"
+  [expanded]="expanded()"
+  [drawer]="drawer()"
+  (toggle)="toggle.emit()"
+>
+  <header
+    knSidebarHeader
+    class="head"
+    data-testid="kn-account-sidebar-header"
+    [class.folded]="!expanded()"
+  >
+    <kn-user-avatar
+      size="s"
+      class="avatar"
+      tuiHintDirection="end"
+      [name]="displayName()"
+      [user]="me()"
+      [tuiHint]="expanded() ? null : displayName()"
+    />
+    <span class="identity">
+      <span class="name" tuiHintOverflow data-testid="kn-account-sidebar-name">{{
+        displayName()
+      }}</span>
+      <span class="meta" tuiHintOverflow data-testid="kn-account-sidebar-meta">{{
+        me()?.admin
+          ? me()?.username + ' · ' + ('profile.info.administrator' | transloco)
+          : me()?.username
+      }}</span>
+    </span>
+  </header>
+</kn-sidebar>

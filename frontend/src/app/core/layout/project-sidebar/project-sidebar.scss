@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../sidebar-header';
+
+:host {
+  display: contents;
+}
+
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--tui-radius-m);
+  background: var(--kn-accent);
+  color: var(--kn-accent-on);
+  font: var(--tui-typography-ui-s);
+  font-weight: 700;
+  text-transform: uppercase;
+}

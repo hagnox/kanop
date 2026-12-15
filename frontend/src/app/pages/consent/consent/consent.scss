@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/standalone-page';
+
+.page {
+  @include standalone-page.page;
+}
+
+section {
+  inline-size: 100%;
+  max-inline-size: 28rem;
+}
+
+.intro,
+.trust {
+  margin: 0;
+}
+
+.trust {
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}
+
+.scopes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.loading {
+  display: grid;
+  gap: 0.5rem;
+}

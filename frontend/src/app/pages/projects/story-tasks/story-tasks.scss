@@ -1,0 +1,108 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Legacy layout: "Generate tasks" on top, the list, then the "new task" footer.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+// The details panel is narrow (35% of the window): each task takes two lines, uid, name and state
+// on the first, responsible and remaining time under the name. One set of columns for every row
+// (subgrid) so the states line up; the name takes, and ellipsizes in, the flexible one.
+.tasks {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+  column-gap: 0.5rem;
+  row-gap: 0.25rem;
+}
+
+.task {
+  // A task scrolled into view stays clear of the sticky create footer (about 6rem).
+  scroll-margin-block-end: 7rem;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  row-gap: 0.25rem;
+  padding: 0.5rem;
+  border-block-end: 1px solid var(--tui-border-normal);
+}
+
+.meta {
+  display: flex;
+  grid-column: 2 / -1;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.uid {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+// Legacy: the task name is the link to its details.
+.name {
+  min-inline-size: 0;
+  padding: 0;
+  overflow: hidden;
+  font: inherit;
+  color: var(--tui-text-action);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tui-border-focus);
+    outline-offset: 1px;
+  }
+}
+
+.state {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  min-inline-size: 0;
+}
+
+.remaining {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.muted {
+  margin: 0;
+  color: var(--tui-text-secondary);
+  white-space: nowrap;
+}
+
+// Once opened the footer stays at the bottom of the scrolling panel, so the focus it takes back
+// after an Enter is never below the visible part of a long list; collapsed it is one plain line.
+.create {
+  padding-block: 0.25rem;
+}
+
+.create.open {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  padding-block: 0.5rem;
+  background: var(--tui-background-elevation-1);
+  border-block-start: 1px solid var(--tui-border-normal);
+}

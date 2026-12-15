@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.plan > p {
+  margin: 0;
+}
+
+.stories {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-block-size: 20rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.key {
+  flex: none;
+  color: var(--tui-text-secondary);
+}
+
+.name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.effort {
+  flex: none;
+  color: var(--tui-text-secondary);
+}
+
+.empty,
+.total {
+  color: var(--tui-text-secondary);
+}
+
+footer {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}

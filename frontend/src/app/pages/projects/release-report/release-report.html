@@ -1,0 +1,65 @@
+@if (name()) {
+  <p class="subtitle" tuiHintOverflow data-testid="kn-report-release-name">{{ name() }}</p>
+}
+@if (loading()) {
+  <div class="skeleton" role="status" data-testid="kn-report-release-loading" [tuiSkeleton]="true">
+    <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+  </div>
+} @else if (failed()) {
+  <tui-block-status size="m" role="alert" data-testid="kn-report-release-error">
+    <h4>{{ 'reports.loadError' | transloco }}</h4>
+    {{ failureMessage() }}
+    <button
+      tuiButton
+      appearance="secondary"
+      size="s"
+      type="button"
+      data-testid="kn-report-release-retry-button"
+      (click)="retry()"
+    >
+      {{ 'reports.retry' | transloco }}
+    </button>
+  </tui-block-status>
+} @else if (report()) {
+  @if (started()) {
+    <kn-report-tabs
+      testid="kn-report-release"
+      [labelPrefix]="'reports.release.tabs.'"
+      [label]="'reports.open' | transloco"
+      [tabs]="tabs"
+      [active]="tab()"
+      (selected)="selectTab($event)"
+    />
+
+    <div class="panel" data-testid="kn-report-release-panel">
+      @if (tab() === 'cumulativeFlow') {
+        <kn-cumulative-flow
+          testid="kn-report-release-cumulative-flow"
+          [points]="cumulativeFlow()?.points ?? []"
+        />
+      } @else if (tab() === 'parkingLot') {
+        <kn-parking-lot
+          testid="kn-report-release-parking-lot"
+          emptyKey="reports.parkingLot.emptyRelease"
+          [features]="parkingLot()?.features ?? []"
+        />
+      } @else {
+        <kn-report-chart
+          [testid]="'kn-report-release-' + tab()"
+          [kind]="tab() === 'velocity' ? 'bar' : 'line'"
+          [categories]="categories()"
+          [shortCategories]="shortCategories()"
+          [series]="series()"
+          [caption]="'reports.release.tabs.' + tab() | transloco"
+          [axisName]="'reports.axis.points' | transloco"
+          [categoryName]="'reports.axis.sprint' | transloco"
+        />
+      }
+    </div>
+  } @else {
+    <tui-block-status size="m" role="status" data-testid="kn-report-release-no-sprints">
+      <tui-icon icon="@tui.calendar-clock" tuiSlot="top" class="status-icon" />
+      {{ 'reports.empty.noSprints' | transloco }}
+    </tui-block-status>
+  }
+}

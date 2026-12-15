@@ -1,0 +1,24 @@
+<ul class="list" data-testid="kn-doc-review-links">
+  @for (review of reviews(); track review.id) {
+    <li>
+      <a
+        tuiLink
+        target="_blank"
+        rel="noopener noreferrer"
+        data-testid="kn-doc-review-link"
+        [href]="review.url"
+        >#{{ review.number }} {{ review.title }}</a
+      >
+      <time
+        class="merged"
+        tabindex="0"
+        tuiHintDescribe
+        [attr.datetime]="review.mergedAt"
+        [tuiHint]="review.mergedAt | dateTime"
+        >{{
+          'docs.codeLink.merged' | transloco: { date: (review.mergedAt | dateTime: 'relative') }
+        }}</time
+      >
+    </li>
+  }
+</ul>

@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: block;
+}
+
+.footer {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-block-start: 1.5rem;
+  padding-block: 0.75rem;
+  background: var(--tui-background-elevation-1);
+  border-block-start: 1px solid var(--tui-border-normal);
+}

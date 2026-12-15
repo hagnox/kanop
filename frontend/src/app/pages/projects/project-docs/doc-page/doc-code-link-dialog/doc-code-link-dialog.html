@@ -1,0 +1,105 @@
+<form
+  tuiForm="m"
+  novalidate
+  data-testid="kn-doc-code-link-form"
+  (submit)="$event.preventDefault(); save()"
+>
+  <p class="intro">{{ 'docs.codeLink.intro' | transloco }}</p>
+
+  @if (repositories() !== null && repositoryIds().length === 0) {
+    <p class="none" role="status" data-testid="kn-doc-code-link-no-repository">
+      {{ 'docs.codeLink.noRepository' | transloco }}
+    </p>
+  }
+
+  <div class="field">
+    <tui-textfield tuiChevron [invalid]="!!repositoryError()" [stringify]="repositoryLabel()">
+      <label tuiLabel
+        >{{ 'docs.codeLink.repository' | transloco
+        }}<span class="kn-required" aria-hidden="true"> *</span></label
+      >
+      <input
+        tuiSelect
+        [formControl]="form.controls.repositoryId"
+        [tuiHintOverflow]="repositoryLabel()(form.controls.repositoryId.value)"
+        data-testid="kn-doc-code-link-repository-select"
+      />
+      <tui-data-list-wrapper
+        *tuiDropdown
+        class="repository-options"
+        [items]="repositoryIds()"
+        [itemContent]="repositoryOption"
+      />
+    </tui-textfield>
+    <tui-error [error]="repositoryError()" data-testid="kn-doc-code-link-repository-error" />
+  </div>
+  <ng-template #repositoryOption let-id>
+    <kn-repository-option
+      [type]="repositoryType(id)"
+      [path]="repositoryLabel()(id)"
+      [attr.data-testid]="'kn-doc-code-link-repository-option-' + id"
+    />
+  </ng-template>
+
+  <div class="field">
+    <tui-textfield multi [invalid]="!!pathsError()" [tuiTextfieldCleaner]="false">
+      <label tuiLabel
+        >{{ 'docs.codeLink.paths' | transloco
+        }}<span class="kn-required" aria-hidden="true"> *</span></label
+      >
+      <input
+        tuiInputChip
+        autocomplete="off"
+        aria-describedby="kn-doc-code-link-paths-hint"
+        [formControl]="form.controls.paths"
+        [placeholder]="form.controls.paths.value.length ? '' : 'src/auth/**'"
+        data-testid="kn-doc-code-link-paths-input"
+      />
+      <tui-input-chip
+        *tuiItem="let context"
+        class="path"
+        data-testid="kn-doc-code-link-path-chip"
+        [tuiHint]="context.item"
+      />
+    </tui-textfield>
+    <small class="hint" id="kn-doc-code-link-paths-hint">{{
+      'docs.codeLink.pathsHint' | transloco
+    }}</small>
+    <tui-error [error]="pathsError()" data-testid="kn-doc-code-link-paths-error" />
+  </div>
+
+  <footer>
+    @if (linked) {
+      <button
+        tuiButton
+        appearance="flat-destructive"
+        type="button"
+        class="remove"
+        data-testid="kn-doc-code-link-remove-button"
+        [loading]="removing()"
+        [disabled]="saving()"
+        (click)="remove()"
+      >
+        {{ 'docs.codeLink.remove' | transloco }}
+      </button>
+    }
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-doc-code-link-cancel-button"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      type="submit"
+      data-testid="kn-doc-code-link-save-button"
+      [loading]="saving()"
+      [disabled]="removing()"
+    >
+      {{ 'common.save' | transloco }}
+    </button>
+  </footer>
+</form>

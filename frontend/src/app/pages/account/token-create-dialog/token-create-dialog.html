@@ -1,0 +1,157 @@
+<form
+  tuiForm="m"
+  novalidate
+  data-testid="kn-token-create-form"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+  <tui-textfield [invalid]="!!nameError()">
+    <label tuiLabel>{{ 'tokens.create.name' | transloco }}<span aria-hidden="true"> *</span></label>
+    <input
+      #nameInput
+      tuiAutoFocus
+      tuiInput
+      autocomplete="off"
+      formControlName="name"
+      required
+      data-testid="kn-token-create-name-input"
+    />
+  </tui-textfield>
+  <tui-error [error]="nameError()" data-testid="kn-token-create-name-error" />
+
+  <tui-textfield tuiChevron [tuiTextfieldCleaner]="false" [stringify]="expiryLabel">
+    <label tuiLabel>{{ 'tokens.create.expiry' | transloco }}</label>
+    <input tuiSelect formControlName="expiresInDays" data-testid="kn-token-create-expiry-select" />
+    <tui-data-list-wrapper *tuiDropdown [items]="expiryOptions" />
+  </tui-textfield>
+
+  <fieldset class="scopes" data-testid="kn-token-create-scopes">
+    <legend tuiLabel>
+      {{ 'tokens.create.scopes' | transloco }}<span aria-hidden="true"> *</span>
+    </legend>
+    <label class="scope">
+      <input
+        #firstScope
+        tuiCheckbox
+        type="checkbox"
+        formControlName="mcp"
+        data-testid="kn-token-create-scope-mcp-checkbox"
+      />
+      <span>
+        <code>kanop.mcp</code>
+        <small>{{ 'tokens.scopes.kanop.mcp' | transloco }}</small>
+        @if (mcpOff) {
+          <small class="off" data-testid="kn-token-create-scope-mcp-off">{{
+            'tokens.create.mcpOff' | transloco
+          }}</small>
+        }
+      </span>
+    </label>
+    <label class="scope">
+      <input
+        tuiCheckbox
+        type="checkbox"
+        formControlName="api"
+        data-testid="kn-token-create-scope-api-checkbox"
+      />
+      <span>
+        <code>kanop.api</code>
+        <small>{{ 'tokens.scopes.kanop.api' | transloco }}</small>
+      </span>
+    </label>
+    @if (admin()) {
+      <label class="scope">
+        <input
+          tuiCheckbox
+          type="checkbox"
+          formControlName="scim"
+          data-testid="kn-token-create-scope-scim-checkbox"
+        />
+        <span>
+          <code>kanop.scim</code>
+          <small>{{ 'tokens.scopes.kanop.scim' | transloco }}</small>
+        </span>
+      </label>
+    }
+    <tui-error [error]="scopeError()" data-testid="kn-token-create-scope-error" />
+  </fieldset>
+
+  <fieldset
+    class="scopes"
+    data-testid="kn-token-create-level"
+    [attr.aria-describedby]="form.controls.scim.value ? 'kn-token-create-level-scim-hint' : null"
+  >
+    <legend tuiLabel>{{ 'tokens.create.level' | transloco }}</legend>
+    @for (level of levels; track level) {
+      <label class="scope">
+        <input
+          tuiRadio
+          type="radio"
+          formControlName="level"
+          [value]="level"
+          [attr.data-testid]="'kn-token-create-level-' + level"
+        />
+        <span>
+          {{ 'tokens.levels.' + level + '.name' | transloco }}
+          <small>{{ 'tokens.levels.' + level + '.hint' | transloco }}</small>
+        </span>
+      </label>
+    }
+    @if (form.controls.scim.value) {
+      <small
+        id="kn-token-create-level-scim-hint"
+        class="hint"
+        data-testid="kn-token-create-level-scim-hint"
+      >
+        {{ 'tokens.create.levelScimHint' | transloco }}
+      </small>
+    }
+  </fieldset>
+
+  <div #projectsBlock class="projects" data-testid="kn-token-create-projects">
+    <kn-project-picker
+      testId="kn-token-create-projects"
+      [control]="form.controls.projectIds"
+      [projects]="projects()"
+      [label]="'tokens.create.projects.label' | transloco"
+      [allText]="'tokens.create.projects.all' | transloco"
+      [noneText]="'tokens.create.projects.none' | transloco"
+      [unknownText]="unknownProject"
+    />
+    <small class="hint" data-testid="kn-token-create-projects-hint">
+      {{
+        (form.controls.scim.value
+          ? 'tokens.create.projects.scimHint'
+          : form.controls.projectIds.value.length
+            ? 'tokens.create.projects.someHint'
+            : 'tokens.create.projects.allHint'
+        ) | transloco
+      }}
+    </small>
+    <tui-error [error]="projectsError()" data-testid="kn-token-create-projects-error" />
+  </div>
+
+  @if (serverError(); as message) {
+    <tui-error role="alert" [error]="message" data-testid="kn-token-create-server-error" />
+  }
+
+  <footer>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-token-create-cancel-button"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      type="submit"
+      data-testid="kn-token-create-submit-button"
+      [loading]="loading()"
+    >
+      {{ 'tokens.create.submit' | transloco }}
+    </button>
+  </footer>
+</form>

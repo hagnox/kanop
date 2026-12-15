@@ -1,0 +1,50 @@
+# Kanop on a server. The documentation (Existing PostgreSQL, Docker Compose) shows this file to copy as compose.yml,
+# with the image of the release: keep both in step.
+# By default it uses your own PostgreSQL: KANOP_DB_URL in the environment file points at it.
+# For a trial, the profile bundled-db adds a PostgreSQL container (KANOP_DB_URL=jdbc:postgresql://postgres:5432/kanop).
+# Give the environment file twice, to compose (--env-file, for the bundled database password) and to Kanop,
+# from the folder that holds compose.yml:
+#   docker compose --env-file /etc/kanop/kanop.env up -d
+#   docker compose --env-file /etc/kanop/kanop.env --profile bundled-db up -d
+name: kanop-server
+
+services:
+  kanop:
+    image: ${KANOP_IMAGE:-kanop:0.17.0}
+    restart: unless-stopped
+    # The Java heap is set apart, JAVA_TOOL_OPTIONS=-Xmx1g in the environment file: see the production checklist.
+    mem_limit: ${KANOP_MEMORY_LIMIT:-2g}
+    env_file: ${KANOP_ENV_FILE:-/etc/kanop/kanop.env}
+    environment:
+      KANOP_JWT_KEYSTORE: file:/run/kanop/kanop.p12
+    ports:
+      - "127.0.0.1:${KANOP_HTTP_PORT:-8080}:8080"
+    volumes:
+      - ${KANOP_KEYSTORE_FILE:-/etc/kanop/kanop.p12}:/run/kanop/kanop.p12:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+        # Without the bundled-db profile the postgres service does not exist and Kanop starts alone.
+        required: false
+
+  postgres:
+    profiles: ["bundled-db"]
+    # PostgreSQL 18.7, multi-platform index pinned on 2026-11-16: change the tag and the digest together.
+    image: postgres:18-alpine@sha256:b6972e1115a4ff8eba5d7f7d19184926d1e16d7d1136ae1e1a7ebf286da0f015
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kanop
+      POSTGRES_USER: ${KANOP_DB_USER:-kanop}
+      # No ":?" check: compose would then require the variable even when this profile is off. The image itself
+      # refuses to initialise without a password.
+      POSTGRES_PASSWORD: ${KANOP_DB_PASSWORD:-}
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d kanop"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres:

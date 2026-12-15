@@ -1,0 +1,521 @@
+<kn-details-drawer
+  [open]="selectedStoryId() !== null || selectedTaskId() !== null"
+  [focus]="detailFocus()"
+  [knRevealSelected]="revealKey()"
+  [knRevealTarget]="revealTarget"
+>
+  <section class="board-page" data-testid="kn-project-board-page">
+    <kn-page-header
+      testId="kn-project-board-title"
+      [heading]="sprints().length > 0 && !failed() ? '' : ('project.tabs.board' | transloco)"
+      window="board"
+    >
+      @if (sprints().length > 0 && !failed()) {
+        <button
+          #sprintSwitch
+          knPageTitle
+          tuiButton
+          tuiChevron
+          size="s"
+          appearance="flat-grayscale"
+          type="button"
+          class="sprint-switch"
+          tuiDropdownRole="menu"
+          data-testid="kn-project-board-sprint-button"
+          [attr.aria-label]="sprintSwitchLabel()"
+          [tuiDropdown]="sprintMenu"
+          [(tuiDropdownOpen)]="sprintMenuOpen"
+        >
+          {{ sprintTitle() }}
+        </button>
+      }
+      <ng-template #sprintMenu>
+        <tui-data-list class="sprint-menu" data-testid="kn-project-board-sprint-menu">
+          <kn-sprint-group-list
+            testIdPrefix="kn-project-board-sprint-option-"
+            [groups]="sprintGroups()"
+            [sprints]="sprints()"
+            [label]="sprintOptionLabel()"
+            [current]="selectedSprintId()"
+            (picked)="pickSprint($event)"
+          />
+        </tui-data-list>
+      </ng-template>
+      <kn-page-toolbar data-testid="kn-project-board-bar">
+        @if (!loading() && !failed()) {
+          @if (sprint(); as sprint) {
+            @if (selectedReleaseName(); as release) {
+              <span class="release" tuiHintOverflow data-testid="kn-project-board-release">{{
+                release
+              }}</span>
+            }
+            <span
+              class="kn-state-dot"
+              data-testid="kn-project-board-sprint-state"
+              [style.--kn-dot]="'var(--kn-state-' + sprint.state + ')'"
+              >{{ 'planning.state.' + sprint.state | transloco }}</span
+            >
+            <span class="kn-date-chips" data-testid="kn-project-board-dates">{{
+              range(sprint)
+            }}</span>
+            @if (sprint.state === 'IN_PROGRESS') {
+              @if (countdown(); as timing) {
+                @if (timing.key === 'planning.sprints.overdue') {
+                  <span
+                    tuiBadge
+                    size="s"
+                    appearance="warning"
+                    iconStart="@tui.triangle-alert"
+                    data-testid="kn-project-board-days-left"
+                    >{{
+                      timing.key | pluralKey: timing.days | transloco: { days: timing.days }
+                    }}</span
+                  >
+                } @else {
+                  <span class="info" data-testid="kn-project-board-days-left">{{
+                    timing.key | pluralKey: timing.days | transloco: { days: timing.days }
+                  }}</span>
+                }
+              }
+            }
+            <span class="info" data-testid="kn-project-board-remaining">
+              @if (sprint.initialRemainingTime; as initial) {
+                {{
+                  'planning.sprints.remaining'
+                    | transloco
+                      : {
+                          time: (sprint.remainingTime ?? 0 | localizedNumber),
+                          initial: (initial | localizedNumber),
+                        }
+                }}
+              } @else {
+                {{
+                  'planning.sprints.remainingOnly'
+                    | transloco: { time: (sprint.remainingTime ?? 0 | localizedNumber) }
+                }}
+              }
+            </span>
+          }
+        }
+        @if (sprint() && !failed()) {
+          <div
+            class="filters"
+            role="search"
+            data-testid="kn-project-board-filters"
+            [attr.aria-label]="'board.filter.label' | transloco"
+          >
+            <kn-page-search
+              testId="kn-project-board-search-input"
+              [label]="'board.filter.search' | transloco"
+              [(value)]="search"
+            />
+            <kn-member-filter
+              testId="kn-project-board-member-filter"
+              [label]="'board.filter.responsibles' | transloco"
+              [current]="currentMembers()"
+              [members]="responsibles()"
+              [(selected)]="responsibleFilter"
+            />
+            <kn-toolbar-menu
+              role="group"
+              testId="kn-project-board-filter"
+              [attr.aria-label]="'board.filter.label' | transloco"
+              [options]="filterOptions()"
+              [(value)]="taskFilter"
+            />
+          </div>
+        }
+        <div class="kn-window-actions">
+          @if (sprint() && !failed()) {
+            <button
+              tuiIconButton
+              size="s"
+              appearance="secondary"
+              type="button"
+              iconStart="@tui.chart-line"
+              data-testid="kn-report-board-button"
+              [tuiHint]="'reports.open' | transloco"
+              (click)="reportOpen.set(true)"
+            >
+              {{ 'reports.open' | transloco }}
+            </button>
+            <a
+              tuiIconButton
+              size="s"
+              appearance="secondary"
+              iconStart="@tui.printer"
+              data-testid="kn-board-print"
+              [tuiHint]="'print.action' | transloco"
+              [routerLink]="printLink()"
+              [queryParams]="{ cards: 'tasks' }"
+            >
+              {{ 'print.action' | transloco }}
+            </a>
+          }
+        </div>
+      </kn-page-toolbar>
+    </kn-page-header>
+
+    @switch (notice()) {
+      @case ('archived') {
+        <output
+          tuiNotification
+          appearance="warning"
+          size="s"
+          data-testid="kn-project-board-archived-notice"
+        >
+          {{
+            (adminOnArchived() ? 'common.archivedAdminNotice' : 'board.archivedNotice') | transloco
+          }}
+        </output>
+      }
+      @case ('readOnly') {
+        <output
+          tuiNotification
+          appearance="info"
+          size="s"
+          data-testid="kn-project-board-readonly-notice"
+        >
+          {{ 'board.readOnlyNotice' | transloco }}
+        </output>
+      }
+      @case ('wait') {
+        <output
+          tuiNotification
+          appearance="info"
+          size="s"
+          data-testid="kn-project-board-not-running-notice"
+        >
+          {{ 'board.notRunningNotice' | transloco }}
+        </output>
+      }
+      @case ('done') {
+        <output
+          tuiNotification
+          appearance="info"
+          size="s"
+          data-testid="kn-project-board-done-notice"
+        >
+          {{ 'board.doneNotice' | transloco }}
+        </output>
+      }
+    }
+
+    @if (loading()) {
+      <div class="kn-skeleton-list" role="status" data-testid="kn-project-board-loading">
+        <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+        @for (item of placeholders; track item) {
+          <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+        }
+      </div>
+    } @else if (failed()) {
+      <tui-block-status size="m" role="alert" data-testid="kn-project-board-error">
+        <h4>{{ 'common.loadFailed' | transloco }}</h4>
+        {{ failureMessage() }}
+        <button
+          tuiButton
+          appearance="secondary"
+          size="s"
+          type="button"
+          data-testid="kn-project-board-retry-button"
+          (click)="retry()"
+        >
+          {{ 'common.retry' | transloco }}
+        </button>
+      </tui-block-status>
+    } @else if (sprint(); as sprint) {
+      @if (sprint.goal) {
+        <p tuiHintOverflow class="goal" data-testid="kn-project-board-goal">{{ sprint.goal }}</p>
+      }
+      @if (stories().length === 0) {
+        <p class="muted" role="status" data-testid="kn-project-board-no-stories">
+          {{ 'board.noStories' | transloco }}
+          @if (canPlan()) {
+            <a
+              tuiButton
+              appearance="secondary"
+              size="xs"
+              routerLink="../planning"
+              data-testid="kn-project-board-planning-link"
+              >{{ 'board.goToPlanning' | transloco }}</a
+            >
+          }
+        </p>
+      }
+
+      <div class="board">
+        <div data-testid="kn-project-board-head" [knStickyHead]="boardScroller">
+          <div class="grid" [style.--kn-columns]="columns().length">
+            <div class="row head" role="presentation">
+              <div class="lane"></div>
+              @for (column of columns(); track column.id) {
+                <h3
+                  class="kn-column-title column-title"
+                  [attr.data-testid]="'kn-project-board-column-' + columnKey(column)"
+                >
+                  <span class="column-name">{{ column.name | columnName }}</span>
+                  <span
+                    class="kn-column-count"
+                    [attr.data-testid]="'kn-project-board-column-' + columnKey(column) + '-count'"
+                    >{{ counts()[column.id] ?? 0 }}</span
+                  >
+                  @if (column.category === 'DONE') {
+                    <tui-icon icon="@tui.check" class="kn-column-done" />
+                  }
+                </h3>
+              }
+            </div>
+          </div>
+        </div>
+        <div
+          #boardScroller
+          class="scroller"
+          cdkScrollable
+          knScrollsSideways
+          role="region"
+          tabindex="0"
+          data-testid="kn-project-board-scroller"
+          [attr.aria-label]="'board.label' | transloco"
+        >
+          <div
+            class="grid"
+            cdkDropListGroup
+            [style.--kn-columns]="columns().length"
+            [style.--kn-lane-key-digits]="keyDigits()"
+          >
+            @for (row of rows(); track row.key) {
+              <div
+                class="row"
+                [class.empty-lane]="emptyLane(row)"
+                [class.selected]="row.story !== null && row.story.id === selectedStoryId()"
+                [attr.data-testid]="'kn-board-row-' + row.key"
+              >
+                <div class="lane">
+                  @if (row.story; as story) {
+                    <kn-board-story-lane
+                      [story]="story"
+                      [label]="storyLabel(story)"
+                      [actions]="storyMenuOf(story)"
+                      (opened)="openStory(story, $event)"
+                      (action)="runStoryAction(story, $event)"
+                    />
+                  } @else {
+                    <span
+                      class="story-name"
+                      [attr.data-testid]="'kn-board-' + row.key + '-title'"
+                      >{{ 'board.rows.' + row.type | transloco }}</span
+                    >
+                    @if (canAddTask(null)) {
+                      <div class="lane-actions">
+                        @if (emptyLane(row)) {
+                          <button
+                            tuiButton
+                            size="xs"
+                            appearance="flat"
+                            type="button"
+                            iconStart="@tui.plus"
+                            [attr.data-testid]="'kn-board-' + row.key + '-add-task'"
+                            (click)="addTask(row)"
+                          >
+                            {{ addLabel(row) }}
+                          </button>
+                        }
+                        @if (row.type === 'RECURRENT') {
+                          <button
+                            tuiButton
+                            size="xs"
+                            appearance="flat"
+                            type="button"
+                            iconStart="@tui.copy"
+                            data-testid="kn-board-RECURRENT-copy"
+                            (click)="copyRecurrent()"
+                          >
+                            {{ 'board.copyRecurrent' | transloco }}
+                          </button>
+                        }
+                      </div>
+                    }
+                  }
+                </div>
+
+                @for (column of columns(); track column.id) {
+                  <ul
+                    cdkDropList
+                    knDropList
+                    cdkDropListOrientation="mixed"
+                    class="cell"
+                    role="list"
+                    [knDropListData]="target(row, column)"
+                    [cdkDropListEnterPredicate]="enterPredicate"
+                    (knDropped)="onDrop($event)"
+                    [attr.aria-label]="cellLabel(row, column)"
+                    [attr.data-testid]="'kn-board-cell-' + row.key + '-' + columnKey(column)"
+                  >
+                    @if (folded(row, column)) {
+                      <li class="fold">
+                        <button
+                          tuiButton
+                          size="xs"
+                          appearance="secondary"
+                          type="button"
+                          [attr.data-testid]="'kn-board-cell-' + row.key + '-show-done'"
+                          (click)="setUnfolded(row, true)"
+                        >
+                          {{
+                            'board.showDone'
+                              | pluralKey: row.cells[column.id].length
+                              | transloco: { count: row.cells[column.id].length }
+                          }}
+                        </button>
+                      </li>
+                    } @else {
+                      @for (task of row.cells[column.id]; track task.id; let i = $index) {
+                        <li
+                          cdkDrag
+                          class="item"
+                          [cdkDragData]="task"
+                          [cdkDragDisabled]="!actionsOf(task).changeState && !actionsOf(task).rank"
+                        >
+                          <kn-task-card
+                            [task]="task"
+                            [actions]="actionsOf(task)"
+                            [index]="i"
+                            [count]="row.cells[column.id].length"
+                            [columns]="columns()"
+                            [column]="column"
+                            [selected]="selectedTaskId() === task.id"
+                            [feature]="featureOf()(row.story?.featureId ?? null)"
+                            (open)="openTask($event)"
+                            [rowTargets]="rowTargetMap().get(row.key) ?? []"
+                            (moveTo)="moveTask(task, $event)"
+                            (moveToRow)="moveTaskToRow(task, $event)"
+                            (moveRank)="shiftTask(task, $event)"
+                            (command)="runCommand(task, $event)"
+                          />
+                        </li>
+                      }
+                      @if (addsTask(row, column)) {
+                        <li class="add">
+                          <button
+                            type="button"
+                            class="add-card"
+                            [attr.aria-label]="addLabel(row)"
+                            [tuiHint]="addLabel(row)"
+                            [attr.data-testid]="
+                              row.story
+                                ? 'kn-board-story-' + row.story.uid + '-add-task'
+                                : 'kn-board-' + row.key + '-add-task'
+                            "
+                            (click)="addTask(row)"
+                          >
+                            <tui-icon icon="@tui.plus" />
+                          </button>
+                        </li>
+                      }
+                      @if (foldable(row, column)) {
+                        <li class="fold">
+                          <button
+                            tuiButton
+                            size="xs"
+                            appearance="secondary"
+                            type="button"
+                            [attr.data-testid]="'kn-board-cell-' + row.key + '-hide-done'"
+                            (click)="setUnfolded(row, false)"
+                          >
+                            {{ 'board.hideDone' | transloco }}
+                          </button>
+                        </li>
+                      }
+                    }
+                  </ul>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    } @else {
+      <tui-block-status size="m" data-testid="kn-project-board-empty">
+        <h4>{{ 'board.empty.title' | transloco }}</h4>
+        {{ 'board.empty.hint' | transloco }}
+        @if (canPlan()) {
+          <a
+            tuiButton
+            size="s"
+            routerLink="../planning"
+            data-testid="kn-project-board-empty-planning-link"
+            >{{ 'board.goToPlanning' | transloco }}</a
+          >
+        }
+      </tui-block-status>
+    }
+
+    <div
+      class="kn-visually-hidden"
+      role="status"
+      aria-live="polite"
+      data-testid="kn-project-board-announcer"
+    >
+      {{ announcement() }}
+    </div>
+
+    <ng-template
+      [tuiDialog]="reportOpen()"
+      [tuiDialogOptions]="reportOptions()"
+      (tuiDialogChange)="reportOpen.set($event)"
+    >
+      @if (projectId(); as projectId) {
+        @if (sprint(); as sprint) {
+          <kn-sprint-report
+            [projectId]="projectId"
+            [sprintId]="sprint.id"
+            [name]="reportName()"
+            [refresh]="tasks()"
+          />
+        }
+      }
+    </ng-template>
+  </section>
+
+  <ng-container ngProjectAs="[knDetails]">
+    @if (projectId(); as projectId) {
+      @if (selectedStoryId(); as id) {
+        <kn-story-detail
+          [projectId]="projectId"
+          [storyId]="id"
+          [pkey]="pkey()"
+          [features]="features()"
+          [candidates]="stories()"
+          [hasPrevious]="storyNeighbour(-1) !== null"
+          [hasNext]="storyNeighbour(1) !== null"
+          [(tab)]="storyTab"
+          [(focus)]="detailFocus"
+          (previous)="openStoryNeighbour(-1)"
+          (next)="openStoryNeighbour(1)"
+          (closed)="closeDrawers()"
+          (changed)="refresh()"
+          (deleted)="onDeleted()"
+        />
+      } @else if (selectedTaskId(); as id) {
+        @if (selectedScope(); as scope) {
+          <kn-task-detail
+            [projectId]="projectId"
+            [taskId]="id"
+            [scope]="scope"
+            [story]="selectedTaskStory()"
+            [hasPrevious]="taskNeighbour(-1) !== null"
+            [hasNext]="taskNeighbour(1) !== null"
+            [(tab)]="taskTab"
+            [(focus)]="detailFocus"
+            (previous)="openTaskNeighbour(-1)"
+            (next)="openTaskNeighbour(1)"
+            (closed)="closeDrawers()"
+            (changed)="refresh()"
+            (deleted)="onTaskGone()"
+            (copied)="openTask($event)"
+          />
+        }
+      }
+    }
+  </ng-container>
+</kn-details-drawer>

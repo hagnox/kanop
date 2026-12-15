@@ -1,0 +1,19 @@
+<tui-segmented
+  size="s"
+  role="group"
+  class="tabs"
+  [attr.aria-label]="label()"
+  [attr.data-testid]="testid() + '-tabs'"
+  [activeItemIndex]="index()"
+  (activeItemIndexChange)="selected.emit($event)"
+>
+  @for (name of tabs(); track name) {
+    <button
+      type="button"
+      [attr.aria-pressed]="name === active()"
+      [attr.data-testid]="testid() + '-tab-' + name"
+    >
+      {{ labelPrefix() + name | transloco }}
+    </button>
+  }
+</tui-segmented>

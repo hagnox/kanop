@@ -1,0 +1,126 @@
+<button
+  #trigger
+  tuiButton
+  tuiChevron
+  size="s"
+  appearance="secondary"
+  type="button"
+  iconStart="@tui.bookmark"
+  tuiDropdownRole="menu"
+  class="trigger"
+  data-testid="kn-saved-filters-button"
+  [attr.aria-label]="
+    active() ? ('backlog.savedFilters.labelActive' | transloco: { name: active()!.name }) : null
+  "
+  [tuiDropdown]="menu"
+  [(tuiDropdownOpen)]="open"
+>
+  <span #name class="name" tuiHintOverflow>{{
+    active()?.name ?? ('backlog.savedFilters.label' | transloco)
+  }}</span>
+</button>
+@if (active(); as filter) {
+  @if (filter.editable && canSave()) {
+    <span class="tools">
+      <button
+        tuiIconButton
+        size="s"
+        appearance="flat-grayscale"
+        type="button"
+        iconStart="@tui.pencil"
+        data-testid="kn-saved-filters-rename"
+        [attr.aria-label]="'backlog.savedFilters.rename' | transloco: { name: filter.name }"
+        [tuiHint]="'backlog.savedFilters.editTitle' | transloco"
+        (click)="rename(filter)"
+      ></button>
+      <button
+        tuiIconButton
+        size="s"
+        appearance="flat-grayscale"
+        type="button"
+        iconStart="@tui.trash"
+        data-testid="kn-saved-filters-delete"
+        [attr.aria-label]="'backlog.savedFilters.delete' | transloco: { name: filter.name }"
+        [tuiHint]="'backlog.savedFilters.deleteHint' | transloco"
+        (click)="remove(filter)"
+      ></button>
+    </span>
+  }
+}
+
+<ng-template #menu>
+  <tui-data-list size="s" role="menu" class="menu" data-testid="kn-saved-filters-menu">
+    @if (saved.error()) {
+      <button
+        tuiOption
+        role="menuitem"
+        type="button"
+        class="note"
+        [disabled]="true"
+        data-testid="kn-saved-filters-error"
+      >
+        <span role="alert">{{ 'backlog.savedFilters.loadError' | transloco }}</span>
+      </button>
+    } @else if (list().length === 0) {
+      <button
+        tuiOption
+        role="menuitem"
+        type="button"
+        class="note"
+        [disabled]="true"
+        data-testid="kn-saved-filters-empty"
+      >
+        {{ 'backlog.savedFilters.empty' | transloco }}
+      </button>
+    }
+    @for (
+      group of [
+        { key: 'shared', items: shared() },
+        { key: 'own', items: own() },
+      ];
+      track group.key
+    ) {
+      @if (group.items.length > 0) {
+        <tui-opt-group
+          role="group"
+          [label]="'backlog.savedFilters.' + group.key | transloco"
+          [attr.aria-label]="'backlog.savedFilters.' + group.key | transloco"
+          [attr.data-testid]="'kn-saved-filters-group-' + group.key"
+        >
+          @for (filter of group.items; track filter.id) {
+            <button
+              tuiOption
+              role="menuitemradio"
+              type="button"
+              [attr.aria-checked]="active()?.id === filter.id"
+              [attr.data-testid]="'kn-saved-filter-' + filter.id"
+              (click)="choose(filter)"
+            >
+              <span class="option-name" tuiHintOverflow>{{ filter.name }}</span>
+              @if (active()?.id === filter.id) {
+                <tui-icon icon="@tui.check" class="check" />
+              }
+            </button>
+          }
+        </tui-opt-group>
+      }
+    }
+    @if (canSave()) {
+      @if (list().length > 0) {
+        <hr />
+      }
+      <button
+        tuiOption
+        role="menuitem"
+        type="button"
+        class="save"
+        data-testid="kn-saved-filters-save"
+        [disabled]="!canSaveCurrent()"
+        (click)="saveCurrent()"
+      >
+        <tui-icon icon="@tui.plus" />
+        {{ 'backlog.savedFilters.save' | transloco }}
+      </button>
+    }
+  </tui-data-list>
+</ng-template>

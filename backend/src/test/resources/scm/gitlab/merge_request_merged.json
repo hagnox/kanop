@@ -1,0 +1,36 @@
+{
+  "object_kind": "merge_request",
+  "event_type": "merge_request",
+  "user": {
+    "id": 2,
+    "name": "Sam Master",
+    "username": "sm",
+    "email": "[REDACTED]"
+  },
+  "project": {
+    "id": 15,
+    "name": "frontend",
+    "web_url": "https://gitlab.example.test/kanop-group/frontend",
+    "namespace": "kanop-group",
+    "path_with_namespace": "kanop-group/frontend",
+    "default_branch": "main"
+  },
+  "object_attributes": {
+    "id": 99,
+    "iid": 3,
+    "title": "Login API",
+    "description": "Adds the endpoints.",
+    "source_branch": "KAN-T1-api",
+    "target_branch": "main",
+    "state": "merged",
+    "action": "merge",
+    "merge_status": "can_be_merged",
+    "author_id": 4,
+    "created_at": "2026-11-10 13:00:00 UTC",
+    "updated_at": "2026-11-10 15:00:00 UTC",
+    "url": "https://gitlab.example.test/kanop-group/frontend/-/merge_requests/3",
+    "last_commit": {"id": "da1560886d4f094c3e6c9ef40349f7d38b5d27d7"}
+  },
+  "labels": [],
+  "changes": {"state_id": {"previous": 1, "current": 3}}
+}

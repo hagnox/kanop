@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.hint {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+
+// One grid for all rows (subgrid): the status column is as wide as the widest badge, so a
+// "Created" and an "Already exists" row cut their branch names at the same place.
+.results {
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+  column-gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--tui-radius-m);
+}
+
+// Branch name and status on the first line, repository (and the failure reason) under the name.
+.result {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  column-gap: 0.5rem;
+  row-gap: 0.125rem;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+
+  & + & {
+    border-block-start: 1px solid var(--tui-border-normal);
+  }
+}
+
+// tui-icon is 1.5rem by default: sized to its 1.25rem column so it never overlaps the name.
+.icon {
+  font-size: 1.25rem;
+  color: var(--tui-text-secondary);
+}
+
+.status {
+  justify-self: start;
+}
+
+.branch,
+.repository {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.branch {
+  font-family: monospace;
+  font-weight: bold;
+}
+
+.repository,
+.reason {
+  grid-column: 2 / -1;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}
+
+.reason {
+  color: var(--tui-text-negative);
+  overflow-wrap: anywhere;
+}

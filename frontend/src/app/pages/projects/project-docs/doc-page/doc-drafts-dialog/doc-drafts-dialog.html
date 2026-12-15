@@ -1,0 +1,38 @@
+<div tuiForm="m" data-testid="kn-doc-drafts-dialog">
+  <p class="content">{{ 'docs.inline.draftsContent' | transloco }}</p>
+  <ul class="sections" data-testid="kn-doc-drafts-sections">
+    @for (section of data.sections; track $index) {
+      <li>{{ section }}</li>
+    }
+  </ul>
+  <footer class="footer">
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-doc-drafts-stay"
+      (click)="context.$implicit.complete()"
+    >
+      {{ 'common.keepEditing' | transloco }}
+    </button>
+    <button
+      tuiButton
+      appearance="secondary-destructive"
+      type="button"
+      data-testid="kn-doc-drafts-discard"
+      (click)="context.completeWith('discard')"
+    >
+      {{ 'docs.inline.discardAll' | transloco }}
+    </button>
+    <button
+      tuiAutoFocus
+      tuiButton
+      appearance="primary"
+      type="button"
+      data-testid="kn-doc-drafts-save"
+      (click)="context.completeWith('save')"
+    >
+      {{ 'docs.inline.saveAll' | transloco }}
+    </button>
+  </footer>
+</div>

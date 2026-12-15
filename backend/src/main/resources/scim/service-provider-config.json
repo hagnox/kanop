@@ -1,0 +1,18 @@
+{
+  "schemas": ["urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig"],
+  "patch": {"supported": true},
+  "bulk": {"supported": false, "maxOperations": 0, "maxPayloadSize": 0},
+  "filter": {"supported": true, "maxResults": 200},
+  "changePassword": {"supported": false},
+  "sort": {"supported": false},
+  "etag": {"supported": false},
+  "authenticationSchemes": [
+    {
+      "type": "oauthbearertoken",
+      "name": "Personal access token",
+      "description": "A personal access token of a Kanop administrator with the kanop.scim scope, sent as Authorization: Bearer.",
+      "primary": true
+    }
+  ],
+  "meta": {"resourceType": "ServiceProviderConfig"}
+}

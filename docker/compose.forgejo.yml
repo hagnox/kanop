@@ -1,0 +1,53 @@
+name: kanop-forgejo
+
+services:
+  forgejo:
+    image: codeberg.org/forgejo/forgejo:17.0.2@sha256:879f4f10a98e3e167b32cde5f7ae3af0163d50bfacf567559a27a0e95a95670c
+    environment:
+      USER_UID: "1000"
+      USER_GID: "1000"
+      FORGEJO__security__INSTALL_LOCK: "true"
+      FORGEJO__database__DB_TYPE: sqlite3
+      FORGEJO__server__DOMAIN: ${KANOP_FORGE_HOST:-127.0.0.1}
+      FORGEJO__server__HTTP_PORT: "3000"
+      FORGEJO__server__ROOT_URL: http://${KANOP_FORGE_HOST:-127.0.0.1}:3300/
+      FORGEJO__server__DISABLE_SSH: "true"
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
+      FORGEJO__webhook__ALLOWED_HOST_LIST: ${KANOP_FORGE_HOOK_HOSTS:-host.docker.internal}
+      FORGEJO__webhook__DELIVER_TIMEOUT: "10"
+      FORGEJO__log__LEVEL: Warn
+    ports:
+      - "${KANOP_FORGE_BIND:-127.0.0.1}:3300:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - forgejo-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/api/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # Optional Forgejo Actions runner (profile ci), host mode: jobs use runs-on: host and run in this container.
+  runner:
+    image: code.forgejo.org/forgejo/runner:13.2.2@sha256:a8543a45fe62bebef0534d5c223cf485d3294e6dd2e42a82dbcbfd40c54a6a22
+    profiles: [ci]
+    depends_on:
+      forgejo:
+        condition: service_healthy
+    environment:
+      FORGEJO_RUNNER_TOKEN: ${FORGEJO_RUNNER_TOKEN:-}
+    working_dir: /data
+    command:
+      - sh
+      - -c
+      - >-
+        [ -f .runner ] || forgejo-runner register --no-interactive --instance http://forgejo:3000
+        --token "$$FORGEJO_RUNNER_TOKEN" --name kanop-local --labels host:host;
+        exec forgejo-runner daemon
+    volumes:
+      - runner-data:/data
+
+volumes:
+  forgejo-data:
+  runner-data:

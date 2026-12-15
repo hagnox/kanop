@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.icon {
+  flex: none;
+  color: var(--tui-text-secondary);
+}
+
+// Zero intrinsic width: the path never sizes the option, it takes the room left and is cut.
+.path {
+  flex: 1 1 0;
+  inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,46 @@
+<article
+  class="kn-print-card"
+  data-testid="kn-print-task"
+  [attr.data-task]="key()"
+  [class.banded]="task().color !== null"
+  [style.--kn-card-band]="task().color"
+>
+  <header class="head">
+    <span class="key" data-testid="kn-print-task-key">{{ key() }}</span>
+    @if (task().type !== 'STORY') {
+      <span class="type">{{ 'board.task.type.' + task().type | transloco }}</span>
+    }
+    @if (task().estimation !== null) {
+      <span class="effort" data-testid="kn-print-task-remaining">{{
+        'board.task.remainingValue' | transloco: { value: task().estimation }
+      }}</span>
+    }
+    <span
+      class="state kn-state-dot"
+      data-testid="kn-print-task-state"
+      [style.--kn-dot]="'var(--kn-state-' + task().state + ')'"
+      >{{ 'board.state.' + task().state | transloco }}</span
+    >
+  </header>
+  <h3 class="name" knClampHint data-testid="kn-print-task-name">{{ task().name }}</h3>
+  @if (task().description) {
+    <p
+      class="description"
+      knClampHint
+      data-testid="kn-print-task-description"
+      [textContent]="task().description"
+    ></p>
+  }
+  <dl class="facts">
+    @if (story(); as item) {
+      <div data-testid="kn-print-task-story">
+        <dt>{{ 'print.story' | transloco }}</dt>
+        <dd knClampHint>{{ item.ref }} {{ item.name }}</dd>
+      </div>
+    }
+    <div data-testid="kn-print-task-responsible">
+      <dt>{{ 'print.responsible' | transloco }}</dt>
+      <dd>{{ responsible() ?? ('board.task.unassigned' | transloco) }}</dd>
+    </div>
+  </dl>
+</article>

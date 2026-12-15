@@ -1,0 +1,271 @@
+<div class="sections" data-testid="kn-project-settings-general">
+  <kn-page-header testId="kn-project-settings-title" [heading]="heading() | transloco" />
+  <section
+    tuiCardLarge="compact"
+    appearance="outline-grayscale"
+    data-testid="kn-project-settings-card"
+  >
+    <form
+      tuiForm="m"
+      class="kn-field-width"
+      novalidate
+      data-testid="kn-project-settings-form"
+      [formGroup]="form"
+      (ngSubmit)="save()"
+    >
+      @if (archived()) {
+        <output
+          tuiNotification
+          appearance="warning"
+          size="s"
+          data-testid="kn-project-settings-readonly"
+        >
+          <span data-testid="kn-project-settings-archived-notice">{{
+            (editable() ? 'common.archivedAdminNotice' : 'project.settings.archivedNotice')
+              | transloco
+          }}</span>
+        </output>
+      } @else if (!editable()) {
+        <output
+          tuiNotification
+          appearance="info"
+          size="s"
+          data-testid="kn-project-settings-readonly"
+        >
+          {{ 'project.settings.readonly' | transloco }}
+        </output>
+      }
+
+      <tui-textfield>
+        <label tuiLabel
+          >{{ 'projects.create.name' | transloco
+          }}<span class="kn-required" aria-hidden="true"> *</span></label
+        >
+        <input
+          tuiInput
+          formControlName="name"
+          required
+          [readOnly]="!editable()"
+          data-testid="kn-project-settings-name-input"
+        />
+      </tui-textfield>
+      <tui-error [error]="nameError()" />
+
+      @if (editable() || form.controls.description.value) {
+        <tui-textfield>
+          <label tuiLabel>{{ 'projects.create.description' | transloco }}</label>
+          <textarea
+            tuiTextarea
+            formControlName="description"
+            [minRows]="editable() ? 3 : 1"
+            [maxRows]="10"
+            data-testid="kn-project-settings-description-input"
+            [readOnly]="!editable()"
+          ></textarea>
+        </tui-textfield>
+        <tui-error [error]="descriptionError()" />
+      }
+
+      @if (editable()) {
+        <tui-textfield>
+          <label tuiLabel
+            >{{ 'projects.create.startDate' | transloco
+            }}<span class="kn-required" aria-hidden="true"> *</span></label
+          >
+          <input
+            tuiInputDate
+            formControlName="startDate"
+            required
+            data-testid="kn-project-settings-start-input"
+          />
+          <tui-calendar *tuiDropdown />
+        </tui-textfield>
+        <tui-error [error]="startDateError()" />
+      } @else {
+        <tui-textfield [tuiTextfieldCleaner]="false">
+          <label tuiLabel>{{ 'projects.create.startDate' | transloco }}</label>
+          <input
+            tuiInput
+            data-testid="kn-project-settings-start-input"
+            [readOnly]="true"
+            [value]="startDateText()"
+          />
+        </tui-textfield>
+      }
+
+      <tui-textfield tuiChevron [stringify]="pokerLabel()" [tuiTextfieldCleaner]="false">
+        <label tuiLabel>{{ 'projects.create.planningPoker' | transloco }}</label>
+        <input
+          tuiSelect
+          formControlName="planningPoker"
+          data-testid="kn-project-settings-poker-select"
+          [readOnly]="!editable()"
+        />
+        <tui-data-list-wrapper *tuiDropdown [items]="pokerTypes" />
+      </tui-textfield>
+
+      <tui-textfield tuiChevron [stringify]="typeLabel()" [tuiTextfieldCleaner]="false">
+        <label tuiLabel>{{ 'projects.type.label' | transloco }}</label>
+        <input
+          tuiSelect
+          formControlName="type"
+          data-testid="kn-project-settings-type-select"
+          [readOnly]="!editable()"
+        />
+        <tui-data-list-wrapper *tuiDropdown [items]="projectTypes" />
+      </tui-textfield>
+      @if (editable()) {
+        <output
+          tuiNotification
+          size="s"
+          data-testid="kn-project-settings-type-description"
+          [appearance]="typeChanged() ? 'warning' : 'info'"
+        >
+          {{ 'projects.type.description.' + selectedType() | transloco }}
+          @if (typeChanged()) {
+            {{ 'project.settings.typeChangeHidden.' + selectedType() | transloco }}
+            {{ 'project.settings.typeChangeOnSave' | transloco }}
+          }
+        </output>
+      }
+
+      @if (canChangeVisibility()) {
+        <label tuiLabel>
+          <input
+            tuiSwitch
+            type="checkbox"
+            formControlName="privateProject"
+            data-testid="kn-project-settings-private-switch"
+          />
+          {{ 'projects.create.private' | transloco }}
+        </label>
+      } @else {
+        <tui-textfield [tuiTextfieldCleaner]="false">
+          <label tuiLabel>{{ 'project.settings.visibility' | transloco }}</label>
+          <input
+            tuiInput
+            data-testid="kn-project-settings-visibility"
+            [readOnly]="true"
+            [value]="
+              (form.controls.privateProject.value
+                ? 'project.settings.visibilityPrivate'
+                : 'project.settings.visibilityPublic'
+              ) | transloco
+            "
+            [attr.aria-describedby]="editable() ? 'kn-project-settings-visibility-hint' : null"
+          />
+        </tui-textfield>
+        @if (editable()) {
+          <p
+            class="kn-section-hint"
+            id="kn-project-settings-visibility-hint"
+            data-testid="kn-project-settings-visibility-hint"
+          >
+            {{ 'project.settings.visibilityOwnerOnly' | transloco }}
+          </p>
+        }
+      }
+
+      @if (editable()) {
+        <footer>
+          <button
+            tuiButton
+            size="m"
+            type="submit"
+            data-testid="kn-project-settings-save-button"
+            [loading]="loading()"
+          >
+            {{ 'common.save' | transloco }}
+          </button>
+        </footer>
+      }
+    </form>
+  </section>
+
+  @if (context.canExport()) {
+    <section
+      tuiCardLarge="compact"
+      appearance="outline-grayscale"
+      class="stack"
+      aria-labelledby="kn-project-settings-export-title"
+      data-testid="kn-project-settings-export"
+    >
+      <header tuiHeader="h6">
+        <h2 tuiTitle id="kn-project-settings-export-title">
+          {{ 'project.settings.exportTitle' | transloco }}
+        </h2>
+      </header>
+      <p class="kn-section-hint">{{ 'project.settings.exportHint' | transloco }}</p>
+      <footer class="actions">
+        <a
+          tuiButton
+          appearance="secondary"
+          size="m"
+          iconStart="@tui.download"
+          download
+          data-testid="kn-project-settings-export-button"
+          [href]="exportUrl()"
+        >
+          {{ 'project.settings.exportButton' | transloco }}
+        </a>
+      </footer>
+    </section>
+  }
+
+  @if (context.canArchive() || context.canUnarchive() || context.canDelete()) {
+    <section
+      appearance="outline-destructive"
+      tuiCardLarge="compact"
+      class="stack"
+      aria-labelledby="kn-project-settings-danger-title"
+      data-testid="kn-project-settings-danger-zone"
+    >
+      <header tuiHeader="h6">
+        <h2 tuiTitle id="kn-project-settings-danger-title">
+          {{ 'project.settings.dangerZone' | transloco }}
+        </h2>
+      </header>
+      <p class="kn-section-hint" data-testid="kn-project-settings-danger-hint">
+        {{ dangerZoneHint() | transloco }}
+      </p>
+      <footer class="actions">
+        @if (context.canArchive()) {
+          <button
+            tuiButton
+            appearance="secondary"
+            size="m"
+            type="button"
+            data-testid="kn-project-settings-archive-button"
+            (click)="archive()"
+          >
+            {{ 'project.settings.archive' | transloco }}
+          </button>
+        }
+        @if (context.canUnarchive()) {
+          <button
+            tuiButton
+            appearance="secondary"
+            size="m"
+            type="button"
+            data-testid="kn-project-settings-unarchive-button"
+            (click)="unarchive()"
+          >
+            {{ 'project.settings.unarchive' | transloco }}
+          </button>
+        }
+        @if (context.canDelete()) {
+          <button
+            tuiButton
+            appearance="secondary-destructive"
+            size="m"
+            type="button"
+            data-testid="kn-project-settings-delete-button"
+            (click)="remove()"
+          >
+            {{ 'project.settings.delete' | transloco }}
+          </button>
+        }
+      </footer>
+    </section>
+  }
+</div>

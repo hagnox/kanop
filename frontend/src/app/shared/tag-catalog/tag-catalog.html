@@ -1,0 +1,162 @@
+<section
+  tuiCardLarge="compact"
+  appearance="outline-grayscale"
+  class="catalog"
+  [attr.aria-labelledby]="projectId() === null ? null : 'kn-tag-catalog-title'"
+  data-testid="kn-tag-catalog"
+>
+  @if (projectId() !== null || (editable() && editing() === null)) {
+    <header tuiHeader="h6" class="head">
+      @if (projectId() !== null) {
+        <h2 tuiTitle id="kn-tag-catalog-title">{{ 'tags.catalog.projectTitle' | transloco }}</h2>
+      }
+      @if (editable() && editing() === null) {
+        <button
+          tuiButton
+          size="s"
+          appearance="secondary"
+          type="button"
+          iconStart="@tui.plus"
+          data-testid="kn-tag-catalog-new"
+          (click)="editing.set({ kind: 'new' })"
+        >
+          {{ 'tags.catalog.new' | transloco }}
+        </button>
+      }
+    </header>
+  }
+
+  @if (editing()?.kind === 'new') {
+    <kn-tag-form [projectId]="projectId()" (saved)="onSaved($event)" (cancelled)="onCancelled()" />
+  }
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-tag-catalog-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+    </div>
+  } @else if (failed()) {
+    <p class="kn-section-hint" role="alert" data-testid="kn-tag-catalog-error">
+      {{ 'common.loadFailed' | transloco }}
+      <button
+        tuiButton
+        size="xs"
+        appearance="flat"
+        type="button"
+        data-testid="kn-tag-catalog-retry"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </p>
+  } @else if (own().length === 0 && editing()?.kind !== 'new') {
+    <p class="kn-section-hint" data-testid="kn-tag-catalog-empty">
+      {{ (editable() ? 'tags.catalog.emptyEditable' : 'tags.catalog.empty') | transloco }}
+    </p>
+  } @else {
+    <ul class="tags" data-testid="kn-tag-catalog-list">
+      @for (tag of own(); track tag.id) {
+        <li class="tag" [attr.data-testid]="'kn-tag-' + tag.id">
+          <div class="summary">
+            <span
+              class="chip"
+              tuiHintOverflow
+              [class.archived]="tag.archived"
+              [style.background]="tag.color"
+              [style.color]="textColor(tag)"
+              [attr.data-testid]="'kn-tag-' + tag.id + '-name'"
+              >{{ tag.name }}</span
+            >
+            @if (tag.archived) {
+              <span
+                tuiBadge
+                size="s"
+                appearance="neutral"
+                [attr.data-testid]="'kn-tag-' + tag.id + '-archived'"
+                >{{ 'tags.catalog.archivedBadge' | transloco }}</span
+              >
+            }
+            @if (tag.description) {
+              <span class="description" tuiHintOverflow>{{ tag.description }}</span>
+            }
+            <span class="spacer"></span>
+            @if (editable()) {
+              @if (!isEdited(tag)) {
+                <button
+                  tuiIconButton
+                  size="xs"
+                  appearance="flat"
+                  type="button"
+                  iconStart="@tui.pencil"
+                  [attr.aria-label]="'tags.catalog.edit' | transloco: { name: tag.name }"
+                  [attr.data-testid]="'kn-tag-' + tag.id + '-edit'"
+                  (click)="editing.set({ kind: 'edit', tag })"
+                ></button>
+              }
+              <button
+                tuiIconButton
+                size="xs"
+                appearance="action-destructive"
+                type="button"
+                iconStart="@tui.trash"
+                [attr.aria-label]="'tags.catalog.delete' | transloco: { name: tag.name }"
+                [attr.data-testid]="'kn-tag-' + tag.id + '-delete'"
+                (click)="remove(tag)"
+              ></button>
+            }
+          </div>
+          @if (isEdited(tag)) {
+            <kn-tag-form
+              [projectId]="projectId()"
+              [tag]="tag"
+              (saved)="onSaved($event)"
+              (cancelled)="onCancelled()"
+            />
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+@if (globals().length > 0) {
+  <section
+    tuiCardLarge="compact"
+    appearance="outline-grayscale"
+    class="catalog"
+    aria-labelledby="kn-tag-catalog-global-title"
+    data-testid="kn-tag-catalog-global"
+  >
+    <header tuiHeader="h6" class="head">
+      <h2 tuiTitle id="kn-tag-catalog-global-title">
+        {{ 'tags.catalog.globalTitle' | transloco }}
+      </h2>
+    </header>
+    <p class="kn-section-hint">{{ 'tags.catalog.globalReadOnly' | transloco }}</p>
+    <ul class="tags">
+      @for (tag of globals(); track tag.id) {
+        <li class="tag" [attr.data-testid]="'kn-tag-' + tag.id">
+          <div class="summary">
+            <span
+              class="chip"
+              tuiHintOverflow
+              [class.archived]="tag.archived"
+              [style.background]="tag.color"
+              [style.color]="textColor(tag)"
+              [attr.data-testid]="'kn-tag-' + tag.id + '-name'"
+              >{{ tag.name }}</span
+            >
+            @if (tag.archived) {
+              <span tuiBadge size="s" appearance="neutral">{{
+                'tags.catalog.archivedBadge' | transloco
+              }}</span>
+            }
+            @if (tag.description) {
+              <span class="description" tuiHintOverflow>{{ tag.description }}</span>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+}

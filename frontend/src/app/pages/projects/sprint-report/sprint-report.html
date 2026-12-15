@@ -1,0 +1,64 @@
+@if (name()) {
+  <p class="subtitle" tuiHintOverflow data-testid="kn-report-sprint-name">{{ name() }}</p>
+}
+@if (loading()) {
+  <div class="skeleton" role="status" data-testid="kn-report-sprint-loading" [tuiSkeleton]="true">
+    <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+  </div>
+} @else if (failed()) {
+  <tui-block-status size="m" role="alert" data-testid="kn-report-sprint-error">
+    <h4>{{ 'reports.loadError' | transloco }}</h4>
+    {{ failureMessage() }}
+    <button
+      tuiButton
+      appearance="secondary"
+      size="s"
+      type="button"
+      data-testid="kn-report-sprint-retry-button"
+      (click)="retry()"
+    >
+      {{ 'reports.retry' | transloco }}
+    </button>
+  </tui-block-status>
+} @else if (report(); as report) {
+  @if (report.state === 'WAIT') {
+    <tui-block-status size="m" role="status" data-testid="kn-report-sprint-not-started">
+      <tui-icon icon="@tui.calendar-clock" tuiSlot="top" class="status-icon" />
+      {{ 'reports.empty.notStarted' | transloco }}
+    </tui-block-status>
+  } @else {
+    <div class="toolbar">
+      <kn-report-tabs
+        testid="kn-report-sprint"
+        [labelPrefix]="'reports.sprint.tabs.'"
+        [label]="'reports.open' | transloco"
+        [tabs]="tabs"
+        [active]="tab()"
+        (selected)="selectTab($event)"
+      />
+      @if (tab() === 'remaining' && baseline(); as hours) {
+        <span tuiBadge size="m" appearance="neutral" data-testid="kn-report-sprint-baseline">{{
+          'reports.baseline' | transloco: { hours: (hours | localizedNumber) }
+        }}</span>
+      }
+    </div>
+
+    @if (recorded()) {
+      <kn-report-chart
+        [testid]="'kn-report-sprint-' + tab()"
+        [categories]="categories()"
+        [integer]="tab() === 'tasks'"
+        [series]="series()"
+        [caption]="'reports.sprint.tabs.' + tab() | transloco"
+        [axisName]="axisKey() | transloco"
+        [categoryName]="'reports.axis.day' | transloco"
+        [unit]="unit()"
+      />
+    } @else {
+      <tui-block-status size="m" role="status" data-testid="kn-report-sprint-no-data">
+        <tui-icon icon="@tui.chart-line" tuiSlot="top" class="status-icon" />
+        {{ 'reports.empty.noData' | transloco }}
+      </tui-block-status>
+    }
+  }
+}

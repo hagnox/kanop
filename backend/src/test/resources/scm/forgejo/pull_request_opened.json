@@ -1,0 +1,19 @@
+{
+  "action": "opened",
+  "number": 4,
+  "pull_request": {
+    "id": 12, "url": "https://forge.example.test/kanop-test/backend/pulls/4", "number": 4,
+    "user": {"id": 7, "login": "tm-fj", "full_name": "Tom Member", "email": "tm@example.org", "username": "tm-fj"},
+    "title": "KAN-1 Login form", "body": "Fixes KAN-T1",
+    "state": "open", "draft": false, "html_url": "https://forge.example.test/kanop-test/backend/pulls/4",
+    "mergeable": true, "merged": false, "merged_at": null, "merge_commit_sha": null,
+    "base": {"label": "main", "ref": "main", "sha": "6113728f27ae82c7b1a177c8d03f9e96e0adf246", "repo_id": 1},
+    "head": {"label": "feature/KAN-1-login", "ref": "feature/KAN-1-login", "sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678", "repo_id": 1},
+    "created_at": "2026-11-20T05:07:15Z", "updated_at": "2026-11-20T05:07:15Z", "closed_at": null
+  },
+  "requested_reviewer": null,
+  "repository": {"id": 1, "owner": {"id": 3, "login": "kanop-test"}, "name": "backend", "full_name": "kanop-test/backend", "private": true, "html_url": "https://forge.example.test/kanop-test/backend", "clone_url": "https://forge.example.test/kanop-test/backend.git", "default_branch": "main"},
+  "sender": {"id": 7, "login": "tm-fj", "login_name": "", "full_name": "Tom Member", "email": "tm-fj@noreply.forge.example.test", "username": "tm-fj"},
+  "commit_id": "",
+  "review": null
+}

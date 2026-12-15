@@ -1,0 +1,12 @@
+{
+  "name": "reject-forbidden-name",
+  "description": "Refuses stories whose name contains the word forbidden",
+  "on": "story.created",
+  "mode": "sync",
+  "runAs": "hookbot",
+  "filter": { "projectKeys": ["SCR"] },
+  "script": {
+    "type": "text/javascript",
+    "source": "export default function (input) { return input.story.name.includes('forbidden') ? { reject: 'Story names must not contain <b>forbidden</b>' } : {}; }"
+  }
+}

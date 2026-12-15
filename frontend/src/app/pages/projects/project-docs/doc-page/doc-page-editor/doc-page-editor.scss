@@ -1,0 +1,139 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.toolbar {
+  padding: 0.125rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--tui-radius-m);
+  background: var(--tui-background-neutral-1);
+}
+
+// One line at any width (two rows took 86 px of a phone's height once stuck): what does not fit
+// scrolls, and the faded edge tells that more tools are there. The fade is wider than the gap
+// between two buttons, so it always dims part of a button rather than an empty gap.
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  // Room for the buttons' focus outline, which the scrolling box would cut.
+  padding: 0.125rem;
+  // A tool brought into view stops clear of the faded edge.
+  scroll-padding-inline: 3rem;
+
+  > * {
+    flex-shrink: 0;
+  }
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+// The whole-page editor is longer than the window: its tools, and the Write / Preview tabs when
+// the preview is not beside the source, stay at hand under the page's header (with Save and
+// Cancel, stuck too) while the page scrolls. Opaque, so the text scrolling under them stays hidden.
+.top_sticky {
+  position: sticky;
+  inset-block-start: calc(
+    var(--kn-header-height) + var(--kn-window-bar-height) + var(--kn-doc-stuck-header, 0px)
+  );
+  z-index: 1;
+  background: var(--tui-background-base);
+
+  .toolbar {
+    background: linear-gradient(var(--tui-background-neutral-1) 0 0), var(--tui-background-base);
+  }
+}
+
+.panes {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.panes_split {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  row-gap: 0;
+}
+
+// Side by side, the source pane's children join the grid: the field and the preview share the
+// first row and end level, the error and the help line go below the field.
+.panes_split > .pane:not(.preview) {
+  display: contents;
+
+  > * {
+    grid-column: 1;
+  }
+}
+
+.panes_split > .preview {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.pane {
+  min-inline-size: 0;
+}
+
+.source {
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  tab-size: 2;
+}
+
+.preview {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--tui-radius-m);
+}
+
+// Side by side, the preview is as tall as the source field (its zero height leaves the row to
+// the field) and a longer preview scrolls on its own, with a scrollbar that shows.
+.panes_split .preview {
+  // The source's label sits 0.5rem inside its field: the preview's label lines up with it.
+  padding-block-start: 0.5rem;
+  block-size: 0;
+  min-block-size: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tui-text-tertiary) transparent;
+}
+
+.preview:focus-visible {
+  outline: 2px solid var(--tui-border-focus);
+  outline-offset: 2px;
+}
+
+// Not a heading: a section editor sits inside the page's rendered Markdown, whose heading styles
+// would reach it and push it below the source's label.
+.preview-title {
+  display: block;
+  margin: 0 0 0.5rem;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.help {
+  margin: 0.25rem 0 0;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}

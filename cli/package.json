@@ -1,0 +1,27 @@
+{
+  "name": "@kanop/cli",
+  "version": "0.17.0",
+  "description": "Command line client for Kanop, driven by the Kanop MCP tool catalogue",
+  "scripts": {
+    "test": "vitest run",
+    "build": "tsc",
+    "test:watch": "vitest"
+  },
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  },
+  "bin": {
+    "kanop": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "private": true
+}

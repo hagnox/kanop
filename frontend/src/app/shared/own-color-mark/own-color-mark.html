@@ -1,0 +1,15 @@
+@if (color(); as color) {
+  @let label =
+    paletteName()
+      ? ('common.ownColor'
+        | transloco: { name: ('common.colorNames.' + paletteName() | transloco) })
+      : ('common.customColor' | transloco: { value: color });
+  <span
+    class="mark"
+    role="img"
+    data-testid="kn-own-color-mark"
+    [style.background]="color"
+    [attr.aria-label]="label"
+    [tuiHint]="label"
+  ></span>
+}

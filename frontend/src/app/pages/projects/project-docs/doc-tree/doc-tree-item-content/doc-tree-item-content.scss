@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Taiga's tree item content layout, kept as it is: rows of a level line up whether or not they
+// have a chevron.
+:host {
+  display: flex;
+  align-items: center;
+}
+
+:host-context(tui-tree-item._expandable):not(._expandable) {
+  padding-inline-start: 2rem;
+}
+
+.chevron {
+  flex: none;
+  margin-inline-end: 0.5rem;
+  border-radius: 100%;
+  transition: transform var(--tui-duration, 0.3s) var(--tui-curve-productive-standard, ease-in-out);
+}
+
+.chevron_open {
+  transform: rotate(90deg);
+}

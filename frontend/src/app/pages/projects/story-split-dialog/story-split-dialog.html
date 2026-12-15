@@ -1,0 +1,72 @@
+<p class="hint">{{ 'backlog.split.hint' | transloco }}</p>
+<form
+  id="kn-story-split-form"
+  tuiForm="m"
+  novalidate
+  data-testid="kn-story-split-form"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+  @for (control of names.controls; track control; let i = $index) {
+    <div class="row">
+      <tui-textfield class="name" [invalid]="!!error(i)">
+        <label tuiLabel>{{ 'backlog.split.name' | transloco: { index: i + 1 } }}</label>
+        <input
+          tuiInput
+          autocomplete="off"
+          [formControl]="control"
+          [tuiAutoFocus]="i === 1"
+          [attr.data-testid]="'kn-story-split-name-' + i"
+        />
+      </tui-textfield>
+      @if (names.length > 2) {
+        <button
+          tuiIconButton
+          size="s"
+          appearance="flat"
+          type="button"
+          iconStart="@tui.x"
+          [attr.aria-label]="'backlog.split.remove' | transloco"
+          [attr.data-testid]="'kn-story-split-remove-' + i"
+          (click)="remove(i)"
+        ></button>
+      }
+    </div>
+    <tui-error [error]="error(i)" />
+  }
+  @if (names.length < max) {
+    <button
+      tuiButton
+      size="s"
+      appearance="flat"
+      type="button"
+      iconStart="@tui.plus"
+      class="add"
+      data-testid="kn-story-split-add-button"
+      (click)="add()"
+    >
+      {{ 'backlog.split.add' | transloco }}
+    </button>
+  }
+</form>
+
+<footer class="footer">
+  <button
+    tuiButton
+    appearance="secondary"
+    type="button"
+    data-testid="kn-story-split-cancel-button"
+    (click)="cancel()"
+  >
+    {{ 'common.cancel' | transloco }}
+  </button>
+  <button
+    tuiButton
+    type="submit"
+    form="kn-story-split-form"
+    data-testid="kn-story-split-submit-button"
+    [loading]="loading()"
+  >
+    {{ 'backlog.split.submit' | transloco: { count: names.length } }}
+  </button>
+</footer>

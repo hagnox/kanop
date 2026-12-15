@@ -1,0 +1,11 @@
+{
+  "name": "noisy-error",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": { "projectKeys": ["BOXNOISE"] },
+  "retry": { "max": 0 },
+  "script": {
+    "source": "export default function () { console.log('first\\u001b[31m red\\u202e txt.exe\\u0007'); throw new Error('line one\\nINFO forged log line\\u001b[0m\\u2028' + 'x'.repeat(3000)); }"
+  }
+}

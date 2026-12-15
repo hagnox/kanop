@@ -1,0 +1,17 @@
+{
+  "name": "invalid-roles-without-project",
+  "path": "no-project",
+  "methods": [
+    "GET"
+  ],
+  "auth": {
+    "type": "kanop",
+    "roles": [
+      "PRODUCT_OWNER"
+    ]
+  },
+  "runAs": "caller",
+  "script": {
+    "source": "export default function () { return { status: 200 }; }"
+  }
+}

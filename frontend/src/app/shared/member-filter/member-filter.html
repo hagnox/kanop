@@ -1,0 +1,76 @@
+@for (member of visible(); track member.id) {
+  <button
+    type="button"
+    class="member"
+    [class.pressed]="isSelected(member)"
+    [attr.aria-pressed]="isSelected(member)"
+    [attr.aria-label]="name(member)"
+    [attr.data-testid]="testId() + '-' + member.id"
+    [tuiHint]="name(member)"
+    (click)="toggle(member)"
+  >
+    <kn-user-avatar size="s" [user]="member" />
+  </button>
+}
+@if (moreCount() > 0) {
+  @let others =
+    hidden().length > 0 ? ('pageHeader.moreMembers' | transloco: { count: hidden().length }) : '';
+  @let formerCount =
+    former().length > 0
+      ? ('pageHeader.formerMembersCount' | transloco: { count: former().length })
+      : '';
+  @let picked =
+    pickedNames() ? ('pageHeader.pickedMembers' | transloco: { names: pickedNames() }) : '';
+  @let more = joined(['+' + moreCount(), others, formerCount, picked]);
+  <button
+    type="button"
+    class="member more"
+    tuiDropdownRole="listbox"
+    tuiDropdownLimitWidth="auto"
+    [class.pressed]="hiddenSelected() > 0"
+    [attr.aria-label]="more"
+    [tuiHint]="more"
+    [attr.data-testid]="testId() + '-more'"
+    [tuiDropdown]="rest"
+    [(tuiDropdownOpen)]="moreOpen"
+  >
+    +{{ moreCount() }}
+  </button>
+  <ng-template #rest>
+    <tui-data-list
+      size="s"
+      class="rest"
+      aria-multiselectable="true"
+      [attr.aria-label]="label()"
+      [attr.data-testid]="testId() + '-menu'"
+    >
+      @for (member of hidden(); track member.id) {
+        <ng-container *ngTemplateOutlet="option; context: { $implicit: member }" />
+      }
+      @if (former().length > 0) {
+        <tui-opt-group
+          [label]="'pageHeader.formerMembers' | transloco"
+          [attr.aria-label]="'pageHeader.formerMembers' | transloco"
+          [attr.data-testid]="testId() + '-former'"
+        >
+          @for (member of former(); track member.id) {
+            <ng-container *ngTemplateOutlet="option; context: { $implicit: member }" />
+          }
+        </tui-opt-group>
+      }
+    </tui-data-list>
+  </ng-template>
+  <ng-template #option let-member>
+    <button
+      tuiOption
+      type="button"
+      [attr.aria-selected]="isSelected(member)"
+      [attr.data-testid]="testId() + '-' + member.id"
+      [iconEnd]="isSelected(member) ? '@tui.check' : ''"
+      (click)="toggle(member)"
+    >
+      <kn-user-avatar size="xs" [user]="member" />
+      <span tuiHintOverflow class="option-name">{{ name(member) }}</span>
+    </button>
+  </ng-template>
+}

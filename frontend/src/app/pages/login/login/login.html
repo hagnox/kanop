@@ -1,0 +1,89 @@
+<main class="page">
+  <kn-preferences-switch floating />
+  <form
+    appearance="floating"
+    tuiCardLarge
+    tuiForm="m"
+    novalidate
+    data-testid="kn-login-form"
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+  >
+    <kn-login-brand
+      [logo]="logo()"
+      [message]="branding.settings().loginMessage"
+      [name]="branding.productName()"
+    />
+
+    <tui-textfield>
+      <label tuiLabel>{{ 'login.username' | transloco }}<span aria-hidden="true"> *</span></label>
+      <input
+        autocomplete="username"
+        formControlName="username"
+        required
+        tuiInput
+        data-testid="kn-login-username-input"
+      />
+    </tui-textfield>
+    <tui-error [error]="usernameError()" />
+
+    <tui-textfield>
+      <label tuiLabel>{{ 'login.password' | transloco }}<span aria-hidden="true"> *</span></label>
+      <input
+        autocomplete="current-password"
+        formControlName="password"
+        required
+        tuiInput
+        type="password"
+        data-testid="kn-login-password-input"
+      />
+      <tui-icon tuiPassword />
+    </tui-textfield>
+    <tui-error [error]="passwordError()" />
+
+    <footer>
+      <button tuiButton type="submit" data-testid="kn-login-submit-button" [loading]="loading()">
+        {{ 'login.submit' | transloco }}
+      </button>
+    </footer>
+
+    @if (providers().length) {
+      <div class="separator" role="separator" data-testid="kn-login-sso-separator">
+        <span>{{ 'login.sso.or' | transloco }}</span>
+      </div>
+      <div class="sso" data-testid="kn-login-sso-list">
+        @for (provider of providers(); track provider.id) {
+          <button
+            appearance="secondary"
+            tuiButton
+            type="button"
+            [attr.data-testid]="'kn-login-sso-button-' + provider.id"
+            (click)="ssoLogin(provider)"
+          >
+            {{ 'login.sso.signInWith' | transloco: { name: provider.name } }}
+          </button>
+        }
+      </div>
+    }
+
+    <p class="alt">
+      <a routerLink="/forgot-password" tuiLink data-testid="kn-login-forgot-link">{{
+        'login.forgot' | transloco
+      }}</a>
+    </p>
+    <p class="alt">
+      <a routerLink="/verify-email" tuiLink data-testid="kn-login-verify-link">{{
+        'login.verify' | transloco
+      }}</a>
+    </p>
+
+    @if (registrationEnabled()) {
+      <p class="alt">
+        {{ 'login.noAccount' | transloco }}
+        <a routerLink="/register" tuiLink data-testid="kn-login-register-link">{{
+          'login.register' | transloco
+        }}</a>
+      </p>
+    }
+  </form>
+</main>

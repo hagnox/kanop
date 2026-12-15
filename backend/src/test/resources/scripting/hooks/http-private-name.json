@@ -1,0 +1,11 @@
+{
+  "name": "http-private-name",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": { "projectKeys": ["BOXPRIV", "BOXSIIT", "BOX6TO4"] },
+  "retry": { "max": 0 },
+  "script": {
+    "source": "export default function (input, kanop) { kanop.http.request({ url: 'https://crm.example.test/tickets' }); }"
+  }
+}

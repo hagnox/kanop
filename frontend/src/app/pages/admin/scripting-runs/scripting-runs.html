@@ -1,0 +1,97 @@
+<div class="filters" role="group" [attr.aria-label]="'admin.filters' | transloco">
+  <kn-filter-select
+    label="admin.scripting.columns.kind"
+    optionKeyPrefix="admin.scripting.kind."
+    testId="kn-scripting-runs-kind-filter"
+    [options]="kinds"
+    [(value)]="kind"
+  />
+  <kn-filter-select
+    label="admin.scripting.columns.status"
+    optionKeyPrefix="admin.scripting.status."
+    testId="kn-scripting-runs-status-filter"
+    [options]="statuses"
+    [(value)]="status"
+  />
+</div>
+
+@if (runs.loading()) {
+  <div class="kn-skeleton-list" role="status" data-testid="kn-scripting-runs-loading">
+    <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+    @for (item of placeholders; track item) {
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+    }
+  </div>
+} @else if (runs.failureCode(); as code) {
+  <tui-block-status size="m" role="alert" data-testid="kn-scripting-runs-error">
+    <h4>{{ 'common.loadFailed' | transloco }}</h4>
+    {{ 'errors.' + code | transloco }}
+    <button
+      tuiButton
+      appearance="secondary"
+      size="s"
+      type="button"
+      data-testid="kn-scripting-runs-retry-button"
+      (click)="runs.load()"
+    >
+      {{ 'common.retry' | transloco }}
+    </button>
+  </tui-block-status>
+} @else if (runs.items().length) {
+  <div class="scroll">
+    <table tuiTable class="table" data-testid="kn-scripting-runs-table" [columns]="columns">
+      <thead>
+        <tr>
+          @for (column of columns; track column) {
+            <th tuiTh>{{ 'admin.scripting.columns.' + column | transloco }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody tuiTbody [data]="runs.items()">
+        @for (run of runs.items(); track run.id) {
+          <tr [attr.data-testid]="'kn-scripting-runs-row-' + run.id">
+            <td tuiTd>{{ run.startedAt | dateTime }}</td>
+            <td tuiTd>{{ 'admin.scripting.kind.' + run.kind | transloco }}</td>
+            <td tuiTd class="strong">{{ run.name }}</td>
+            <td tuiTd class="mono">{{ run.trigger }}</td>
+            <td tuiTd>
+              <kn-script-status-badge
+                data-testid="kn-scripting-runs-status"
+                [status]="run.status"
+              />
+            </td>
+            <td tuiTd data-testid="kn-scripting-runs-duration">{{ duration(run.durationMs) }}</td>
+            <td tuiTd>{{ run.runAs }}</td>
+            <td tuiTd>
+              @if (run.error) {
+                <span
+                  class="text error"
+                  tabindex="0"
+                  data-testid="kn-scripting-runs-error-text"
+                  [tuiHint]="run.error"
+                  >{{ run.error }}</span
+                >
+              } @else if (run.summary) {
+                <span class="text secondary" tuiHintOverflow>{{ run.summary }}</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (runs.pages() > 1) {
+    <div class="footer">
+      <tui-pagination
+        data-testid="kn-scripting-runs-pagination"
+        [index]="runs.page()"
+        [length]="runs.pages()"
+        (indexChange)="runs.load($event)"
+      />
+    </div>
+  }
+} @else {
+  <tui-block-status size="m" data-testid="kn-scripting-runs-empty">
+    <h4>{{ 'admin.scripting.noRuns' | transloco }}</h4>
+  </tui-block-status>
+}

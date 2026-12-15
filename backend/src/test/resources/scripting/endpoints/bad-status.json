@@ -1,0 +1,14 @@
+{
+  "name": "bad-status",
+  "path": "bad-status",
+  "methods": [
+    "GET"
+  ],
+  "auth": {
+    "type": "kanop"
+  },
+  "runAs": "caller",
+  "script": {
+    "source": "export default function () { return { status: 503, body: {} }; }"
+  }
+}

@@ -1,0 +1,42 @@
+---
+title: Gestion de projet agile assistée par l’IA
+description: Kanop est un outil auto-hébergé pour les équipes Scrum et Kanban, avec la documentation des projets, un assistant intégré, un serveur MCP pour les clients d’IA, une API REST et l’authentification unique.
+template: splash
+hero:
+  title: La gestion de projet agile, <span class="kn-accent">assistée par l’IA</span>
+  tagline: Le backlog, les sprints, les tableaux et la documentation des projets dans une application installée sur votre serveur. Demandez à l’assistant où en est le sprint, ou laissez-le préparer les prochaines modifications, que vous validez.
+  actions:
+    - text: Démarrer
+      link: /fr/getting-started/
+    - text: Projets et rôles
+      link: /fr/user-guide/projects-and-roles/
+---
+
+import Strength from '../../../components/Strength.astro';
+import Strengths from '../../../components/Strengths.astro';
+import tools from '../../../../../backend/src/test/resources/mcp-tools.json';
+
+<Strengths>
+	<Strength title="Scrum et Kanban" icon="list-format" href="/fr/user-guide/backlog/">
+		Classez le backlog, planifiez releases et sprints, suivez le travail sur un tableau des tâches ou un tableau Kanban, et consultez burndown, burnup et vélocité.
+	</Strength>
+	<Strength title="Assistant intégré" icon="sparkle" href="/fr/user-guide/assistant/">
+		Connectez un fournisseur de modèles et posez vos questions sur le projet. Vous validez les modifications proposées avant leur application.
+	</Strength>
+	<Strength title="Serveur MCP" icon="puzzle" href="/fr/api/mcp/">
+		{tools.length} outils permettent à votre client d’IA de consulter et de modifier les projets, avec les droits du compte utilisé pour la connexion.
+	</Strength>
+	<Strength title="Auto-hébergé" icon="server" href="/fr/getting-started/">
+		Lancez l’image Docker ou l’archive Java avec PostgreSQL. Connectez-vous avec des comptes locaux, OIDC ou SAML2.
+	</Strength>
+</Strengths>
+
+Dans l'onglet **Docs** de chaque projet, consignez les spécifications et les décisions de l'équipe.
+Pour automatiser le suivi des stories depuis vos scripts ou vos pipelines de CI, utilisez
+l'[API REST](/fr/api/rest/) ou le [client en ligne de commande](/fr/api/cli/).
+
+Pour essayer Kanop, [installez-le sur votre machine](/fr/getting-started/) avec Docker Compose ou Java.
+Après la première connexion, choisissez **Créer un projet d'exemple** pour ouvrir Peetic et suivre son sprint en cours.
+
+Kanop est un logiciel libre sous AGPL-3.0, gratuit et complet, sans fonctionnalité réservée : voir
+[Kanop est un logiciel libre](/fr/administration/editions/).

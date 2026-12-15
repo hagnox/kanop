@@ -1,0 +1,41 @@
+name: CLA
+
+# Asks the author of each pull request to sign the contributor license agreement (CLA.md) by posting the sentence
+# below as a comment, and fails the check until every author has signed. Signatures are stored in
+# signatures/cla.json on the branch cla-signatures of this repository: create that branch once from main, and do
+# not protect it. The pull request is locked after the merge so that signature comments cannot be edited.
+#
+# pull_request_target runs this workflow from the base branch with a write token: it never checks out the pull
+# request's code.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, closed]
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  cla:
+    if: >-
+      github.event_name == 'pull_request_target' ||
+      (github.event.issue.pull_request &&
+       (contains(github.event.comment.body, 'recheck') ||
+        contains(github.event.comment.body, 'I hereby sign the CLA')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+      statuses: write
+    steps:
+      - uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08 # v2.6.1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          path-to-document: https://github.com/hagnox/kanop/blob/main/CLA.md
+          path-to-signatures: signatures/cla.json
+          branch: cla-signatures
+          allowlist: dependabot[bot]

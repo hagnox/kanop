@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.summary {
+  margin: 0;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--tui-radius-m);
+  overflow: hidden;
+}
+
+.caption {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  background: var(--tui-background-neutral-1);
+  font: var(--tui-typography-ui-s);
+  font-weight: bold;
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 3ch 3ch 1.5ch minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0 0.75rem;
+  font: var(--tui-typography-code-s);
+  min-inline-size: 0;
+}
+
+.number {
+  color: var(--tui-text-secondary);
+  text-align: end;
+  user-select: none;
+}
+
+.sign {
+  font-weight: bold;
+  user-select: none;
+}
+
+.text {
+  min-block-size: 1lh;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+// The row colour tells added from removed; the sign stays in the text colour because the
+// positive and negative text tokens reach only about 3.6:1 on the pale rows in the dark theme.
+.line_added {
+  background: var(--tui-status-positive-pale);
+}
+
+.line_removed {
+  background: var(--tui-status-negative-pale);
+}
+
+.block > .line {
+  grid-template-columns: 1.5ch minmax(0, 1fr);
+  padding-block: 0.25rem;
+}
+
+.fold {
+  padding: 0.25rem 0.75rem;
+  background: var(--tui-background-neutral-1);
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+  text-align: center;
+}

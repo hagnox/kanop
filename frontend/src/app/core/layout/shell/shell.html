@@ -1,0 +1,280 @@
+<a
+  class="skip-link"
+  href="#kn-main"
+  data-testid="kn-shell-skip-link"
+  (click)="skipToMain($event)"
+  >{{ 'shell.skipToContent' | transloco }}</a
+>
+<header tuiNavigationHeader data-testid="kn-shell-header">
+  @if (drawerMode()) {
+    <button
+      #menuButton
+      tuiIconButton
+      type="button"
+      appearance="flat-grayscale"
+      size="s"
+      iconStart="@tui.menu"
+      class="menu"
+      data-testid="kn-shell-sidebar-button"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="sidebar.drawerOpen()"
+      [attr.aria-keyshortcuts]="shortcut"
+      (click)="sidebar.drawerOpen.set(true)"
+    >
+      {{ drawerOpenLabel() | transloco }}
+    </button>
+  }
+  <a
+    tuiNavigationLogo
+    routerLink="/projects"
+    class="logo"
+    data-testid="kn-shell-logo"
+    [attr.aria-label]="branding.productName()"
+  >
+    <kn-app-logo [src]="branding.settings().logoDark?.url ?? null" />
+  </a>
+  <!-- On a phone the projects, teams and spaces move into the navigation drawer. -->
+  @if (!drawerMode()) {
+    <span class="separator" aria-hidden="true"></span>
+    @if (backLink(); as link) {
+      <a
+        appearance="flat-grayscale"
+        iconStart="@tui.arrow-left"
+        size="s"
+        tuiButton
+        class="back"
+        data-testid="kn-shell-back-to-project"
+        [routerLink]="link"
+        [attr.aria-label]="'shell.backToProject' | transloco: { name: backName() }"
+      >
+        <span class="back-name" tuiHintOverflow>{{ backName() }}</span>
+      </a>
+    }
+    <kn-project-switcher [page]="page()" [project]="context.project()" />
+    <kn-team-switcher />
+    <a
+      tuiButton
+      tuiTheme="dark"
+      appearance="flat-grayscale"
+      size="s"
+      routerLink="/spaces"
+      class="spaces-link"
+      data-testid="kn-shell-spaces-link"
+      [attr.aria-current]="spacesOpen() ? 'page' : null"
+    >
+      {{ 'spaces.nav.label' | transloco }}
+    </a>
+    <a
+      tuiButton
+      tuiTheme="dark"
+      appearance="flat-grayscale"
+      size="s"
+      routerLink="/portfolios"
+      class="spaces-link"
+      data-testid="kn-shell-portfolios-link"
+      [attr.aria-current]="portfoliosOpen() ? 'page' : null"
+    >
+      {{ 'portfolios.nav.label' | transloco }}
+    </a>
+  }
+  <kn-create-menu />
+  <span class="spacer"></span>
+
+  <kn-global-search />
+  @if (assistantOffered() || assistant.open()) {
+    <button
+      #assistantButton
+      tuiIconButton
+      type="button"
+      appearance="flat-grayscale"
+      iconStart="@tui.sparkles"
+      class="assistant-button"
+      data-testid="kn-shell-assistant-button"
+      aria-controls="kn-assistant-panel"
+      [attr.aria-expanded]="assistant.open()"
+      [attr.aria-haspopup]="assistant.overlay() ? 'dialog' : null"
+      [attr.aria-keyshortcuts]="assistantShortcut"
+      [tuiHint]="'assistant.button' | transloco: { key: assistantShortcut }"
+      (click)="toggleAssistant()"
+    >
+      {{ 'assistant.title' | transloco }}
+    </button>
+  }
+  <kn-notifications-menu />
+
+  <span
+    knAppTheme
+    class="user-trigger"
+    tuiDropdownAlign="end"
+    tuiDropdownRole="dialog"
+    [tuiDropdown]="menu"
+    [(tuiDropdownOpen)]="menuOpen"
+  >
+    <button
+      #userButton
+      tuiTheme="dark"
+      type="button"
+      class="user"
+      knHintWhileClosed
+      data-testid="kn-shell-user-menu-button"
+      [attr.aria-label]="'shell.userMenu' | transloco: { name: displayName() }"
+      [tuiHint]="displayName()"
+    >
+      <kn-user-avatar
+        size="m"
+        ring="var(--tui-border-hover)"
+        data-testid="kn-shell-user-avatar"
+        [name]="displayName()"
+        [user]="me()"
+      />
+    </button>
+    <ng-template #menu>
+      <div tuiCell class="identity" data-testid="kn-shell-user-menu-identity">
+        <kn-user-avatar size="m" [name]="displayName()" [user]="me()" />
+        <span tuiTitle>
+          <span knPopupLabel class="identity-name" data-testid="kn-shell-user-menu-name">{{
+            displayName()
+          }}</span>
+          <span tuiSubtitle class="identity-meta" data-testid="kn-shell-user-menu-meta">{{
+            me()?.admin
+              ? me()?.username + ' · ' + ('profile.info.administrator' | transloco)
+              : me()?.username
+          }}</span>
+        </span>
+      </div>
+      <tui-data-list>
+        <button
+          iconStart="@tui.list-checks"
+          tuiAutoFocus
+          tuiOption
+          type="button"
+          data-testid="kn-shell-my-tasks-button"
+          (click)="openPage('/my-tasks')"
+        >
+          {{ 'shell.myTasks' | transloco }}
+        </button>
+        <button
+          iconStart="@tui.user-round"
+          tuiOption
+          type="button"
+          data-testid="kn-shell-profile-button"
+          (click)="openPage('/profile')"
+        >
+          {{ 'shell.profile' | transloco }}
+        </button>
+        <button
+          iconStart="@tui.settings"
+          tuiOption
+          type="button"
+          data-testid="kn-shell-settings-button"
+          (click)="openPage('/settings')"
+        >
+          {{ 'shell.settings' | transloco }}
+        </button>
+        @if (sourceUrl(); as url) {
+          <a
+            iconStart="@tui.code-xml"
+            rel="noopener noreferrer"
+            target="_blank"
+            tuiOption
+            data-testid="kn-shell-source-link"
+            [href]="url"
+            (click)="menuOpen.set(false)"
+          >
+            {{ 'shell.sourceCode' | transloco }}
+          </a>
+        }
+        <hr />
+        <button
+          iconStart="@tui.log-out"
+          tuiOption
+          type="button"
+          data-testid="kn-shell-logout-button"
+          (click)="logout()"
+        >
+          {{ 'shell.logout' | transloco }}
+        </button>
+      </tui-data-list>
+    </ng-template>
+  </span>
+</header>
+
+<div class="body">
+  @if (!drawerMode()) {
+    @switch (area()) {
+      @case ('project') {
+        <kn-project-sidebar
+          [expanded]="!sidebar.collapsed()"
+          (toggle)="sidebar.toggleCollapsed()"
+        />
+      }
+      @case ('account') {
+        <kn-account-sidebar
+          [expanded]="!sidebar.collapsed()"
+          (toggle)="sidebar.toggleCollapsed()"
+        />
+      }
+    }
+  }
+  <main #main id="kn-main" tabindex="-1" tuiNavigationMain>
+    <router-outlet />
+  </main>
+  @if (assistant.docked()) {
+    <aside
+      id="kn-assistant-panel"
+      class="assistant"
+      data-kn-assistant-column
+      data-testid="kn-assistant-panel"
+      aria-labelledby="kn-assistant-panel-title"
+    >
+      <kn-assistant-panel (closed)="closeAssistant()" />
+    </aside>
+  }
+</div>
+
+<tui-drawer
+  *tuiPopup="assistant.open() && assistant.overlay()"
+  id="kn-assistant-panel"
+  class="assistant-dialog"
+  [class.assistant-dialog_full]="assistant.fullScreen()"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="kn-assistant-panel-title"
+  tuiFocusTrap
+  data-testid="kn-assistant-panel"
+  [overlay]="true"
+>
+  <kn-assistant-panel [overlay]="true" (closed)="closeAssistant()" />
+</tui-drawer>
+
+<tui-drawer
+  *tuiPopup="drawerMode() && sidebar.drawerOpen()"
+  direction="start"
+  class="drawer"
+  role="dialog"
+  aria-modal="true"
+  tuiFocusTrap
+  data-testid="kn-shell-sidebar-drawer"
+  [attr.aria-label]="drawerLabel() | transloco"
+  [overlay]="true"
+  (click.self)="closeDrawer()"
+  (keydown.escape)="closeDrawer()"
+>
+  @switch (area()) {
+    @case ('project') {
+      <kn-project-sidebar [drawer]="true" (toggle)="closeDrawer()" />
+    }
+    @case ('account') {
+      <kn-account-sidebar [drawer]="true" (toggle)="closeDrawer()" />
+    }
+    @default {
+      <kn-sidebar
+        testId="kn-app-sidebar"
+        label="shell.navigation.label"
+        [current]="appEntry()"
+        [drawer]="true"
+        (toggle)="closeDrawer()"
+      />
+    }
+  }
+</tui-drawer>

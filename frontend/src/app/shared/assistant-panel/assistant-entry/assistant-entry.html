@@ -1,0 +1,60 @@
+@let item = message();
+@switch (item.role) {
+  @case ('USER') {
+    <div class="user" data-testid="kn-assistant-entry-user">
+      <span tuiMessage appearance="primary" class="bubble">{{ item.content }}</span>
+    </div>
+  }
+  @case ('ASSISTANT') {
+    @if (item.content) {
+      <div tuiMessage class="bubble assistant" data-testid="kn-assistant-entry-assistant">
+        <kn-markdown-view [source]="item.content" />
+      </div>
+    }
+  }
+  @default {
+    @if (waiting()) {
+      <kn-assistant-confirmation
+        [busy]="busy()"
+        [message]="item"
+        (cancelled)="cancelled.emit($event)"
+        (confirmed)="confirmed.emit($event)"
+      />
+    } @else {
+      <div
+        class="tool"
+        [attr.data-outcome]="outcome()"
+        [attr.data-testid]="'kn-assistant-entry-tool-' + outcome()"
+      >
+        <tui-icon class="tool-icon" [icon]="icon()" />
+        <div class="tool-body">
+          <span class="tool-label">{{
+            'assistant.tool.' + outcome() | transloco: { what: label() }
+          }}</span>
+          @if (detail(); as text) {
+            <span class="tool-detail" data-testid="kn-assistant-entry-tool-detail">{{ text }}</span>
+          }
+          @if (links().length > 0) {
+            <span class="links">
+              @for (link of links(); track link.kind + link.id) {
+                <a
+                  tuiLink
+                  data-testid="kn-assistant-entry-link"
+                  [queryParams]="link.queryParams"
+                  [routerLink]="link.commands"
+                  (click)="opened.emit()"
+                  >{{
+                    (link.name
+                      ? 'assistant.links.' + link.kind + 'Named'
+                      : 'assistant.links.' + link.kind
+                    ) | transloco: { id: link.id, name: link.name }
+                  }}</a
+                >
+              }
+            </span>
+          }
+        </div>
+      </div>
+    }
+  }
+}

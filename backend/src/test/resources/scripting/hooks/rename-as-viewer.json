@@ -1,0 +1,11 @@
+{
+  "name": "rename-as-viewer",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookviewer",
+  "filter": { "projectKeys": ["SCRPERM"] },
+  "retry": { "max": 0 },
+  "script": {
+    "source": "export default function (input, kanop) { kanop.stories.update(input.projectKey, input.story.id, { name: 'Renamed by a script' }); }"
+  }
+}

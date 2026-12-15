@@ -1,0 +1,66 @@
+<form class="plan" data-testid="kn-sprint-plan-form" (submit)="submit($event)">
+  @if (data.stories.length === 0) {
+    <p class="empty" data-testid="kn-sprint-plan-empty">
+      {{ 'planning.plan.empty' | transloco }}
+    </p>
+  } @else {
+    <p>{{ 'planning.plan.hint' | transloco }}</p>
+    <label class="row all">
+      <input
+        tuiCheckbox
+        tuiAutoFocus
+        type="checkbox"
+        size="s"
+        data-testid="kn-sprint-plan-all"
+        [ngModel]="allSelected()"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="toggleAll($event)"
+      />
+      {{ 'planning.plan.all' | transloco }}
+    </label>
+    <ul class="stories" role="list" data-testid="kn-sprint-plan-list">
+      @for (story of data.stories; track story.id) {
+        <li>
+          <label class="row">
+            <input
+              tuiCheckbox
+              type="checkbox"
+              size="s"
+              [attr.data-testid]="'kn-sprint-plan-story-' + story.uid"
+              [ngModel]="selected().has(story.id)"
+              [ngModelOptions]="{ standalone: true }"
+              (ngModelChange)="toggle(story, $event)"
+            />
+            <span class="key">{{ data.pkey }}-{{ story.uid }}</span>
+            <span class="name">{{ story.name }}</span>
+            <span class="effort">{{ story.effort ?? 0 | localizedNumber }}</span>
+          </label>
+        </li>
+      }
+    </ul>
+    <p class="total" aria-live="polite" data-testid="kn-sprint-plan-total">
+      {{
+        'planning.plan.total' | transloco: { count: count(), points: (points() | localizedNumber) }
+      }}
+    </p>
+  }
+  <footer>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-sprint-plan-cancel-button"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      type="submit"
+      data-testid="kn-sprint-plan-submit-button"
+      [disabled]="count() === 0"
+    >
+      {{ 'planning.plan.submit' | transloco: { count: count() } }}
+    </button>
+  </footer>
+</form>

@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: block;
+}
+
+.swatches {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// The derived colour on the exact surface its ratio was measured on (not the page theme).
+.sample {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 3.5rem;
+  block-size: 2.5rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--tui-radius-m);
+  overflow: hidden;
+  font: var(--tui-typography-body-m);
+  font-weight: 700;
+}
+
+.line {
+  position: absolute;
+  inset-inline: 0.5rem;
+  inset-block-end: 0;
+  block-size: var(--kn-nav-underline);
+}
+
+.hex {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

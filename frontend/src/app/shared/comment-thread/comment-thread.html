@@ -1,0 +1,257 @@
+<section class="thread" data-testid="kn-comment-thread" [attr.aria-labelledby]="domId() + '-title'">
+  <ng-template #titleText>
+    @if (loaded() && comments().length > 0) {
+      {{ 'comments.titleCount' | transloco: { count: comments().length } }}
+    } @else {
+      {{ 'comments.title' | transloco }}
+    }
+  </ng-template>
+  @if (headingLevel() === 4) {
+    <h4 class="title" tabindex="-1" data-testid="kn-comment-thread-title" [id]="domId() + '-title'">
+      <ng-container [ngTemplateOutlet]="titleText" />
+    </h4>
+  } @else {
+    <h3 class="title" tabindex="-1" data-testid="kn-comment-thread-title" [id]="domId() + '-title'">
+      <ng-container [ngTemplateOutlet]="titleText" />
+    </h3>
+  }
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-comment-thread-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(50)"></div>
+      }
+    </div>
+  } @else if (failed()) {
+    <div
+      tuiNotification
+      appearance="negative"
+      size="s"
+      class="error"
+      role="alert"
+      data-testid="kn-comment-thread-error"
+    >
+      {{ 'comments.loadError' | transloco }}
+      <button
+        tuiButton
+        size="xs"
+        appearance="secondary"
+        type="button"
+        data-testid="kn-comment-thread-retry-button"
+        (click)="retry()"
+      >
+        {{ 'comments.retry' | transloco }}
+      </button>
+    </div>
+  } @else if (comments().length === 0) {
+    <p class="muted" role="status" data-testid="kn-comment-thread-empty">
+      {{ 'comments.empty' | transloco }}
+    </p>
+  } @else {
+    <ol class="list" data-testid="kn-comment-thread-list">
+      @for (comment of comments(); track comment.id) {
+        <li class="item" [attr.data-testid]="'kn-comment-' + comment.id">
+          <kn-user-avatar [user]="comment.author" />
+          <div class="content">
+            <div class="meta">
+              <span
+                class="author"
+                tuiHintOverflow
+                [attr.data-testid]="'kn-comment-' + comment.id + '-author'"
+                >{{ authorName(comment) }}</span
+              >
+              <time
+                class="muted"
+                [attr.datetime]="comment.createdAt"
+                [attr.title]="absolute(comment.createdAt)"
+                [attr.data-testid]="'kn-comment-' + comment.id + '-date'"
+                >{{ relative(comment.createdAt) }}</time
+              >
+              @if (comment.editedAt; as editedAt) {
+                <span
+                  tuiBadge
+                  size="s"
+                  appearance="neutral"
+                  [attr.title]="absolute(editedAt)"
+                  [attr.data-testid]="'kn-comment-' + comment.id + '-edited'"
+                  >{{ 'comments.edited' | transloco }}</span
+                >
+              }
+              @if (hasMenu(comment) && editingId() !== comment.id) {
+                <button
+                  tuiIconButton
+                  size="xs"
+                  appearance="flat"
+                  type="button"
+                  class="menu"
+                  iconStart="@tui.ellipsis"
+                  [attr.aria-label]="
+                    'comments.actionsFor'
+                      | transloco
+                        : { author: authorName(comment), date: absolute(comment.createdAt) }
+                  "
+                  [attr.data-testid]="'kn-comment-' + comment.id + '-menu'"
+                  [tuiDropdown]="menu"
+                  tuiDropdownRole="menu"
+                  tuiDropdownAlign="end"
+                  [tuiDropdownOpen]="menuId() === comment.id"
+                  (tuiDropdownOpenChange)="openMenu(comment, $event)"
+                >
+                  {{ 'comments.actions' | transloco }}
+                  <ng-template #menu>
+                    <tui-data-list class="row-menu">
+                      @if (comment.canEdit) {
+                        <button
+                          tuiOption
+                          type="button"
+                          iconStart="@tui.pencil"
+                          [attr.data-testid]="'kn-comment-' + comment.id + '-edit'"
+                          (click)="startEdit(comment)"
+                        >
+                          {{ 'comments.edit' | transloco }}
+                        </button>
+                      }
+                      @if (comment.canDelete) {
+                        <button
+                          tuiOption
+                          type="button"
+                          class="kn-destructive"
+                          iconStart="@tui.trash"
+                          [attr.data-testid]="'kn-comment-' + comment.id + '-delete'"
+                          (click)="remove(comment)"
+                        >
+                          {{ 'comments.delete' | transloco }}
+                        </button>
+                      }
+                    </tui-data-list>
+                  </ng-template>
+                </button>
+              }
+            </div>
+            @if (editingId() === comment.id) {
+              <div class="editor">
+                <tui-textfield
+                  tuiTextfieldSize="m"
+                  [tuiTextfieldCleaner]="false"
+                  [invalid]="editorError() !== null"
+                >
+                  <textarea
+                    tuiTextarea
+                    [attr.aria-label]="
+                      'comments.editFor' | transloco: { author: authorName(comment) }
+                    "
+                    [attr.aria-invalid]="editorError() !== null"
+                    [attr.aria-describedby]="editorError() ? domId() + '-edit-error' : null"
+                    [attr.data-testid]="'kn-comment-' + comment.id + '-edit-input'"
+                    [formControl]="editor"
+                    [limit]="maxLength"
+                    [minRows]="2"
+                    [maxRows]="editMaxRows"
+                    (keydown.control.enter)="saveShortcut($event)"
+                    (keydown.meta.enter)="saveShortcut($event)"
+                    (keydown.escape)="cancelOnEscape($event)"
+                  ></textarea>
+                </tui-textfield>
+                <tui-error
+                  [id]="domId() + '-edit-error'"
+                  [error]="editorError()"
+                  [attr.data-testid]="'kn-comment-' + comment.id + '-edit-error'"
+                />
+                <div class="actions">
+                  <button
+                    tuiButton
+                    size="s"
+                    appearance="secondary"
+                    type="button"
+                    [attr.data-testid]="'kn-comment-' + comment.id + '-cancel-button'"
+                    (click)="cancelEdit()"
+                  >
+                    {{ 'common.cancel' | transloco }}
+                  </button>
+                  <button
+                    tuiButton
+                    size="s"
+                    appearance="primary"
+                    type="button"
+                    [attr.data-testid]="'kn-comment-' + comment.id + '-save-button'"
+                    (click)="saveEdit()"
+                    [disabled]="!canSaveEdit()"
+                    [loading]="savingEdit()"
+                  >
+                    {{ 'comments.save' | transloco }}
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <p class="body" [attr.data-testid]="'kn-comment-' + comment.id + '-body'">
+                @for (part of bodyParts().get(comment.id); track $index) {
+                  @if (part.url; as url) {
+                    <a tuiLink [href]="url" target="_blank" rel="noopener noreferrer">{{
+                      part.text
+                    }}</a>
+                  } @else {
+                    <span>{{ part.text }}</span>
+                  }
+                }
+              </p>
+            }
+          </div>
+        </li>
+      }
+    </ol>
+  }
+
+  @if (writable()) {
+    <div class="composer" data-testid="kn-comment-thread-form">
+      <tui-textfield
+        tuiTextfieldSize="m"
+        [tuiTextfieldCleaner]="false"
+        [invalid]="composerError() !== null"
+      >
+        <label tuiLabel>{{ 'comments.placeholder' | transloco }}</label>
+        <textarea
+          tuiTextarea
+          data-testid="kn-comment-thread-input"
+          [attr.aria-invalid]="composerError() !== null"
+          [attr.aria-describedby]="
+            domId() + '-shortcut' + (composerError() ? ' ' + domId() + '-input-error' : '')
+          "
+          [formControl]="composer"
+          [limit]="maxLength"
+          [minRows]="2"
+          [maxRows]="8"
+          (keydown.control.enter)="submitShortcut($event)"
+          (keydown.meta.enter)="submitShortcut($event)"
+        ></textarea>
+      </tui-textfield>
+      <tui-error
+        data-testid="kn-comment-thread-input-error"
+        [id]="domId() + '-input-error'"
+        [error]="composerError()"
+      />
+      <div class="actions composer-actions">
+        <span class="muted hint" [id]="domId() + '-shortcut'">{{
+          'comments.shortcut' | transloco
+        }}</span>
+        <button
+          tuiButton
+          size="s"
+          appearance="primary"
+          type="button"
+          iconStart="@tui.send"
+          (click)="post()"
+          data-testid="kn-comment-thread-submit-button"
+          [disabled]="!canPost()"
+          [loading]="posting()"
+        >
+          {{ 'comments.add' | transloco }}
+        </button>
+      </div>
+    </div>
+  } @else {
+    <p class="muted" data-testid="kn-comment-thread-readonly">
+      {{ readOnlyKey() | transloco }}
+    </p>
+  }
+</section>

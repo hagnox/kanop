@@ -1,0 +1,91 @@
+[
+  {
+    "schemas": ["urn:ietf:params:scim:schemas:core:2.0:Schema"],
+    "id": "urn:ietf:params:scim:schemas:core:2.0:User",
+    "name": "User",
+    "description": "Kanop account. Accounts are never deleted: DELETE disables the account.",
+    "attributes": [
+      {
+        "name": "userName", "type": "string", "multiValued": false, "required": true, "caseExact": false,
+        "mutability": "readWrite", "returned": "default", "uniqueness": "server",
+        "description": "Kanop username: 3 to 50 letters, digits, dots, dashes or underscores, stored in lower case."
+      },
+      {
+        "name": "name", "type": "complex", "multiValued": false, "required": true,
+        "mutability": "readWrite", "returned": "default", "uniqueness": "none",
+        "subAttributes": [
+          {"name": "givenName", "type": "string", "multiValued": false, "required": true, "caseExact": false,
+           "mutability": "readWrite", "returned": "default", "uniqueness": "none"},
+          {"name": "familyName", "type": "string", "multiValued": false, "required": true, "caseExact": false,
+           "mutability": "readWrite", "returned": "default", "uniqueness": "none"},
+          {"name": "formatted", "type": "string", "multiValued": false, "required": false, "caseExact": false,
+           "mutability": "readOnly", "returned": "default", "uniqueness": "none"}
+        ]
+      },
+      {
+        "name": "displayName", "type": "string", "multiValued": false, "required": false, "caseExact": false,
+        "mutability": "readOnly", "returned": "default", "uniqueness": "none"
+      },
+      {
+        "name": "emails", "type": "complex", "multiValued": true, "required": true,
+        "mutability": "readWrite", "returned": "default", "uniqueness": "none",
+        "description": "Kanop keeps one address: the primary one, else the work one, else the first.",
+        "subAttributes": [
+          {"name": "value", "type": "string", "multiValued": false, "required": true, "caseExact": false,
+           "mutability": "readWrite", "returned": "default", "uniqueness": "server"},
+          {"name": "type", "type": "string", "multiValued": false, "required": false, "caseExact": false,
+           "canonicalValues": ["work"], "mutability": "readWrite", "returned": "default", "uniqueness": "none"},
+          {"name": "primary", "type": "boolean", "multiValued": false, "required": false,
+           "mutability": "readWrite", "returned": "default"}
+        ]
+      },
+      {
+        "name": "active", "type": "boolean", "multiValued": false, "required": false,
+        "mutability": "readWrite", "returned": "default",
+        "description": "false disables the account, ends its sessions and revokes its tokens."
+      },
+      {
+        "name": "groups", "type": "complex", "multiValued": true, "required": false,
+        "mutability": "readOnly", "returned": "default",
+        "subAttributes": [
+          {"name": "value", "type": "string", "multiValued": false, "required": false, "caseExact": false,
+           "mutability": "readOnly", "returned": "default", "uniqueness": "none"},
+          {"name": "$ref", "type": "reference", "referenceTypes": ["Group"], "multiValued": false,
+           "required": false, "caseExact": false, "mutability": "readOnly", "returned": "default",
+           "uniqueness": "none"},
+          {"name": "display", "type": "string", "multiValued": false, "required": false, "caseExact": false,
+           "mutability": "readOnly", "returned": "default", "uniqueness": "none"}
+        ]
+      }
+    ],
+    "meta": {"resourceType": "Schema"}
+  },
+  {
+    "schemas": ["urn:ietf:params:scim:schemas:core:2.0:Schema"],
+    "id": "urn:ietf:params:scim:schemas:core:2.0:Group",
+    "name": "Group",
+    "description": "Kanop team created by the directory, owned by the administrator of the token. A team that has projects cannot be deleted.",
+    "attributes": [
+      {
+        "name": "displayName", "type": "string", "multiValued": false, "required": true, "caseExact": false,
+        "mutability": "readWrite", "returned": "default", "uniqueness": "server",
+        "description": "Team name, 255 characters at most, unique without regard to case."
+      },
+      {
+        "name": "members", "type": "complex", "multiValued": true, "required": false,
+        "mutability": "readWrite", "returned": "default",
+        "description": "Team members managed by the directory, with the Team Member role; ids of Kanop users.",
+        "subAttributes": [
+          {"name": "value", "type": "string", "multiValued": false, "required": false, "caseExact": false,
+           "mutability": "immutable", "returned": "default", "uniqueness": "none"},
+          {"name": "$ref", "type": "reference", "referenceTypes": ["User"], "multiValued": false,
+           "required": false, "caseExact": false, "mutability": "immutable", "returned": "default",
+           "uniqueness": "none"},
+          {"name": "display", "type": "string", "multiValued": false, "required": false, "caseExact": false,
+           "mutability": "readOnly", "returned": "default", "uniqueness": "none"}
+        ]
+      }
+    ],
+    "meta": {"resourceType": "Schema"}
+  }
+]

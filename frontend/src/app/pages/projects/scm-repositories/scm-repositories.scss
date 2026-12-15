@@ -1,0 +1,87 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/breakpoints';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.title {
+  margin: 0;
+  font: var(--tui-typography-heading-h6);
+}
+
+.repositories {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.repository {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  padding-block-end: 0.5rem;
+  border-block-end: 1px solid var(--tui-border-normal);
+}
+
+.path,
+.connection {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.path {
+  flex: 0 1 auto;
+  font-weight: bold;
+}
+
+.connection {
+  flex: 1 1 0;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+// `tuiForm` pulls every `tui-error` up by one gap: inside a grid cell it overlapped the field.
+.cell tui-error {
+  margin-block-start: 0;
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media #{breakpoints.$phone} {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sync {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  font: var(--tui-typography-body-s);
+}

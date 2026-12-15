@@ -1,0 +1,175 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: block;
+  min-inline-size: 0;
+  container-type: inline-size;
+}
+
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.header {
+  flex-wrap: wrap;
+  align-items: flex-start;
+  row-gap: 0.5rem;
+}
+
+.heading {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+
+// A narrow panel has no room for the button beside the title: it goes under it, as on the page.
+@container (max-inline-size: 36rem) {
+  .heading {
+    flex-basis: 100%;
+  }
+}
+
+.title {
+  margin: 0;
+  font: var(--tui-typography-heading-h5);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  flex-shrink: 0;
+}
+
+.skeleton-title {
+  max-inline-size: 20rem;
+}
+
+.versions {
+  max-block-size: 16rem;
+  overflow-y: auto;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--tui-radius-m);
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+// Side by side once the panel leaves room for the text next to the list.
+@container (min-width: 48rem) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .versions {
+    position: sticky;
+    // Level with the page tree beside it (project-docs.scss).
+    inset-block-start: calc(var(--kn-header-height) + var(--kn-window-bar-height) + 1rem);
+    max-block-size: calc(100vh - var(--kn-header-height) - var(--kn-window-bar-height) - 2rem);
+  }
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.version {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.5rem 0.75rem;
+  color: var(--tui-text-primary);
+  text-decoration: none;
+  border-inline-start: 3px solid transparent;
+  transition: background 150ms;
+
+  &:hover {
+    background: var(--tui-background-neutral-1-hover);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tui-background-accent-1);
+    outline-offset: -2px;
+  }
+}
+
+li + li .version {
+  border-block-start: 1px solid var(--tui-border-normal);
+}
+
+.version_selected {
+  background: var(--tui-background-neutral-1);
+  border-inline-start-color: var(--tui-background-accent-1);
+}
+
+.version-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: var(--tui-typography-ui-m);
+}
+
+.version-title,
+.version-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.version-title {
+  font: var(--tui-typography-body-s);
+}
+
+.version-meta {
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-ui-s);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.compare {
+  inline-size: 12rem;
+}
+
+.restore {
+  margin-inline-start: auto;
+}
+
+.read {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.read-title {
+  margin: 0;
+  font: var(--tui-typography-heading-h5);
+  overflow-wrap: anywhere;
+}
+
+.read-meta,
+.empty {
+  margin: 0;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}

@@ -1,0 +1,262 @@
+@if (ordered().length === 0) {
+  <tui-block-status size="m" role="status" data-testid="kn-release-list-empty">
+    <h4>{{ 'planning.releases.emptyTitle' | transloco }}</h4>
+    {{ 'planning.releases.empty' | transloco }}
+  </tui-block-status>
+} @else {
+  <ol class="releases" data-testid="kn-release-list">
+    @for (release of ordered(); track release.id) {
+      <!-- The card anchors the menu, so it opens beside the card instead of over it. -->
+      <li
+        class="release"
+        [class.selected]="selectedId() === release.id"
+        [attr.data-testid]="'kn-release-' + release.id"
+        [tuiDropdown]="menu"
+        tuiDropdownRole="menu"
+        tuiDropdownSided
+        tuiDropdownAlign="end"
+        [tuiDropdownEnabled]="!phone()"
+        [tuiDropdownOpen]="!phone() && openMenu() === release.id"
+        (tuiDropdownOpenChange)="setMenu(release.id, $event)"
+      >
+        <button
+          type="button"
+          class="main"
+          [attr.aria-current]="selectedId() === release.id ? 'true' : null"
+          [attr.data-testid]="'kn-release-' + release.id + '-select'"
+          (click)="select.emit(release)"
+        >
+          <span
+            class="name"
+            [tuiHintOverflow]="release.name"
+            [attr.data-testid]="'kn-release-' + release.id + '-name'"
+            >{{ release.name }}</span
+          >
+          <span
+            tuiBadge
+            size="s"
+            [appearance]="appearance(release.state)"
+            [iconStart]="icon(release.state)"
+            [attr.data-testid]="'kn-release-' + release.id + '-state'"
+            >{{ 'planning.state.' + release.state | transloco }}</span
+          >
+          <span class="dates" [attr.data-testid]="'kn-release-' + release.id + '-dates'">{{
+            range(release)
+          }}</span>
+          <span class="count" [attr.data-testid]="'kn-release-' + release.id + '-sprints'">{{
+            'planning.releases.sprintCount'
+              | pluralKey: release.sprintCount
+              | transloco: { count: release.sprintCount }
+          }}</span>
+          <progress
+            tuiProgressBar
+            size="xs"
+            max="100"
+            [value]="progress(release)"
+            [attr.aria-label]="'planning.releases.progress' | transloco"
+            [attr.data-testid]="'kn-release-' + release.id + '-progress'"
+          ></progress>
+        </button>
+
+        @if (actionsOf(release); as actions) {
+          <div class="transitions">
+            @if (actions.activate) {
+              <button
+                tuiButton
+                size="xs"
+                type="button"
+                iconStart="@tui.play"
+                [attr.data-testid]="'kn-release-' + release.id + '-activate'"
+                (click)="activate.emit(release)"
+              >
+                {{ 'planning.releases.activate' | transloco }}
+              </button>
+            }
+            @if (actions.close) {
+              <button
+                tuiButton
+                size="xs"
+                appearance="secondary"
+                type="button"
+                iconStart="@tui.flag"
+                [attr.data-testid]="'kn-release-' + release.id + '-close'"
+                (click)="close.emit(release)"
+              >
+                {{ 'planning.releases.close' | transloco }}
+              </button>
+            }
+            @if (actions.reopen) {
+              <button
+                tuiButton
+                size="xs"
+                appearance="secondary"
+                type="button"
+                iconStart="@tui.rotate-ccw"
+                [attr.data-testid]="'kn-release-' + release.id + '-reopen'"
+                (click)="reopen.emit(release)"
+              >
+                {{ 'planning.releases.reopen' | transloco }}
+              </button>
+            }
+            @if (phone()) {
+              <button
+                tuiIconButton
+                size="xs"
+                appearance="flat"
+                type="button"
+                iconStart="@tui.ellipsis"
+                aria-haspopup="dialog"
+                [attr.aria-label]="'planning.releases.menu' | transloco: { name: release.name }"
+                [attr.data-testid]="'kn-release-' + release.id + '-menu'"
+                (click)="openSheet(menu, release)"
+              >
+                {{ 'planning.releases.menu' | transloco: { name: release.name } }}
+              </button>
+            } @else {
+              <button
+                #tuiDropdownHost
+                tuiIconButton
+                size="xs"
+                appearance="flat"
+                type="button"
+                iconStart="@tui.ellipsis"
+                [attr.aria-label]="'planning.releases.menu' | transloco: { name: release.name }"
+                [attr.data-testid]="'kn-release-' + release.id + '-menu'"
+              >
+                {{ 'planning.releases.menu' | transloco: { name: release.name } }}
+              </button>
+            }
+          </div>
+        }
+        <ng-template #menu>
+          @if (actionsOf(release); as actions) {
+            <tui-data-list class="row-menu">
+              @if (actions.activate) {
+                <button
+                  tuiOption
+                  type="button"
+                  iconStart="@tui.play"
+                  [attr.data-testid]="'kn-release-' + release.id + '-menu-activate'"
+                  (click)="choose(activate, release)"
+                >
+                  {{ 'planning.releases.activate' | transloco }}
+                </button>
+              }
+              @if (actions.reopen) {
+                <button
+                  tuiOption
+                  type="button"
+                  iconStart="@tui.rotate-ccw"
+                  [attr.data-testid]="'kn-release-' + release.id + '-menu-reopen'"
+                  (click)="choose(reopen, release)"
+                >
+                  {{ 'planning.releases.reopen' | transloco }}
+                </button>
+              }
+              @if (actions.close) {
+                <button
+                  tuiOption
+                  type="button"
+                  iconStart="@tui.flag"
+                  [attr.data-testid]="'kn-release-' + release.id + '-menu-close'"
+                  (click)="choose(close, release)"
+                >
+                  {{ 'planning.releases.close' | transloco }}
+                </button>
+              }
+              <hr />
+              @if (actions.createSprint && release.id === selectedId()) {
+                <button
+                  tuiOption
+                  type="button"
+                  iconStart="@tui.plus"
+                  [attr.data-testid]="'kn-release-' + release.id + '-new-sprint'"
+                  (click)="choose(createSprint, release)"
+                >
+                  {{ 'planning.sprints.create' | transloco }}
+                </button>
+              }
+              @if (actions.generateSprints && release.id === selectedId()) {
+                <button
+                  tuiOption
+                  type="button"
+                  iconStart="@tui.calendar-plus"
+                  [attr.data-testid]="'kn-release-' + release.id + '-generate-sprints'"
+                  (click)="choose(generateSprints, release)"
+                >
+                  {{ 'planning.sprints.generate' | transloco }}
+                </button>
+              }
+              <hr />
+              @if (actions.autoPlan && release.id === selectedId()) {
+                <button
+                  tuiOption
+                  type="button"
+                  iconStart="@tui.wand-sparkles"
+                  [attr.data-testid]="'kn-release-' + release.id + '-menu-autoplan'"
+                  (click)="choose(autoPlan, release)"
+                >
+                  {{ 'planning.sprints.autoPlan' | transloco }}
+                </button>
+              }
+              @if (actions.unplanAll && release.id === selectedId()) {
+                <button
+                  tuiOption
+                  type="button"
+                  iconStart="@tui.list-x"
+                  [attr.data-testid]="'kn-release-' + release.id + '-menu-unplan-all'"
+                  (click)="choose(unplanAll, release)"
+                >
+                  {{ 'planning.sprints.unplanAll' | transloco }}
+                </button>
+              }
+              <hr />
+              <button
+                tuiOption
+                type="button"
+                iconStart="@tui.file-text"
+                [attr.data-testid]="'kn-release-' + release.id + '-notes'"
+                (click)="choose(generateNotes, release)"
+              >
+                {{ 'notes.generate' | transloco }}
+              </button>
+              <button
+                tuiOption
+                type="button"
+                iconStart="@tui.info"
+                [attr.data-testid]="'kn-release-' + release.id + '-details'"
+                (click)="choose(details, release)"
+              >
+                {{ 'planning.sprints.details' | transloco }}
+              </button>
+              @if (actions.edit) {
+                <button
+                  tuiOption
+                  type="button"
+                  iconStart="@tui.pencil"
+                  [attr.data-testid]="'kn-release-' + release.id + '-edit'"
+                  (click)="choose(edit, release)"
+                >
+                  {{ 'common.edit' | transloco }}
+                </button>
+              }
+              <hr />
+              @if (actions.delete) {
+                <button
+                  tuiOption
+                  type="button"
+                  class="kn-destructive"
+                  iconStart="@tui.trash"
+                  [attr.data-testid]="'kn-release-' + release.id + '-delete'"
+                  (click)="choose(remove, release)"
+                >
+                  {{ 'common.delete' | transloco }}
+                </button>
+              }
+            </tui-data-list>
+          }
+        </ng-template>
+      </li>
+    }
+  </ol>
+}

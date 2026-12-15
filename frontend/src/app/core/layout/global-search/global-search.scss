@@ -1,0 +1,196 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Inline, the field keeps the size and end margin Taiga's navigation header gives a textfield
+// (12rem + 1.75rem).
+:host {
+  --kn-search-open-width: min(20rem, calc(100vw - 2rem));
+
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  block-size: var(--kn-hit-area);
+}
+
+// The wrapper carries the app theme for the results (knAppTheme); the ground keeps the header's.
+.anchor {
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+}
+
+.ground {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  border-radius: var(--tui-radius-m);
+  background: var(--kn-header-background);
+}
+
+.field {
+  min-inline-size: 0;
+}
+
+.shortcut {
+  padding: 0 0.375rem;
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--tui-radius-xs);
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-ui-xs);
+}
+
+.toggle {
+  --tui-icon-size: var(--kn-icon-ml);
+
+  display: none;
+}
+
+// A search icon next to the bell that takes only its own width from the project tabs (en 1280 with
+// the longest project name had 37px to spare): no gap on either side, the bell's 44px button and the
+// tab padding already space the icons and labels. In use, the field widens to the start over the
+// navigation (absolute, so the tabs neither move nor fold) on the ground of the bar.
+@mixin collapsed {
+  inline-size: var(--tui-height-s);
+  margin-inline: -0.5rem;
+
+  .toggle {
+    display: inline-flex;
+    block-size: var(--kn-hit-area);
+  }
+
+  .anchor {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: none;
+    inline-size: var(--kn-search-open-width);
+  }
+
+  .field {
+    flex: 1;
+    inline-size: auto;
+    margin: 0;
+  }
+
+  .shortcut {
+    display: none;
+  }
+}
+
+@mixin collapsed-expanded {
+  .toggle {
+    visibility: hidden;
+  }
+
+  .anchor {
+    display: flex;
+  }
+}
+
+// Below 64rem the field folds to its search button: from 48rem the projects, teams and spaces menus
+// take the room.
+@media (max-width: 63.98rem) {
+  :host {
+    @include collapsed;
+  }
+
+  :host(.expanded) {
+    @include collapsed-expanded;
+  }
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  inline-size: min(30rem, calc(100vw - 2rem));
+  padding: 0.25rem;
+  box-sizing: border-box;
+}
+
+.header {
+  margin: 0;
+  padding: 0.5rem 0.5rem 0.25rem;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-ui-xs);
+  overflow-wrap: anywhere;
+}
+
+.state {
+  margin: 0;
+  padding: 1rem 0.5rem;
+  color: var(--tui-text-secondary);
+}
+
+.row {
+  gap: 0.75rem;
+}
+
+.text {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.line {
+  display: flex;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.ref {
+  flex: none;
+  color: var(--tui-text-secondary);
+  font-weight: 600;
+}
+
+// A plain block: with display:flex the text sits in an anonymous item and the ellipsis never renders.
+.name,
+.project {
+  display: block;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  font-weight: 500;
+}
+
+.badge {
+  flex: none;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.25rem 0.5rem 0.5rem;
+}
+
+// Taiga's subtitle is a flex box, which ignores the line clamp.
+.text .excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.more {
+  gap: 0.5rem;
+  color: var(--tui-text-action);
+  font: var(--tui-typography-body-s);
+}
+
+.more-failed {
+  margin: 0;
+  padding: 0 0.5rem 0.5rem;
+  color: var(--tui-status-negative);
+  font: var(--tui-typography-body-xs);
+}
+
+.tags {
+  margin-block: 0.125rem;
+}

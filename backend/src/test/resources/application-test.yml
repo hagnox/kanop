@@ -1,0 +1,110 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:kanop;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  security:
+    oauth2:
+      client:
+        registration:
+          oidc-test:
+            client-id: kanop-test
+            client-secret: test-only-not-a-secret
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope: openid,profile,email
+            provider: oidc-test
+        provider:
+          oidc-test:
+            authorization-uri: https://idp.example.test/authorize
+            token-uri: https://idp.example.test/token
+            jwk-set-uri: https://idp.example.test/jwks
+            user-info-uri: https://idp.example.test/userinfo
+            user-name-attribute: sub
+    saml2:
+      relyingparty:
+        registration:
+          saml-test:
+            assertingparty:
+              entity-id: https://idp.example.test/saml
+              singlesignon:
+                url: https://idp.example.test/saml/sso
+                sign-request: false
+              verification:
+                credentials:
+                  - certificate-location: classpath:sso/idp-test.crt
+          # The POST binding answers with Spring Security's auto-submit page instead of a redirect.
+          saml-post-test:
+            assertingparty:
+              entity-id: https://idp.example.test/saml-post
+              singlesignon:
+                url: https://idp.example.test/saml/sso-post
+                binding: post
+                sign-request: false
+              verification:
+                credentials:
+                  - certificate-location: classpath:sso/idp-test.crt
+
+kanop:
+  push:
+    heartbeat: 300ms
+  images:
+    # The busy-decoder scenarios wait this long for a permit.
+    decode-wait: 200ms
+  assistant:
+    # Test-only key (base64 of the ASCII text "test-only-kanop-assist-key-32-by"), never used outside tests.
+    encryption-key: dGVzdC1vbmx5LWthbm9wLWFzc2lzdC1rZXktMzItYnk=
+    http-timeout: 2s
+    chat-timeout: 5s
+  scm:
+    # Test-only key (base64 of the ASCII text "test-only-kanop-scm-key-32-bytes"), never used outside tests.
+    encryption-key: dGVzdC1vbmx5LWthbm9wLXNjbS1rZXktMzItYnl0ZXM=
+    allowed-hosts: github.com,gitlab.com,bitbucket.org,http://forge.example.test:8443
+    internal-hosts: http://127.0.0.1
+    poll-interval: 200ms
+    # Small enough for the scenarios to go past it (default 100).
+    unmatched-tags-per-repository: 3
+    # Small enough for generated answers to go past them (defaults 8 MiB, 2 MiB, 60 s).
+    issue-import:
+      list-max-bytes: 32768
+      issue-max-bytes: 16384
+      deadline: 2s
+    # No background thread: the scenarios run the poller themselves (defaults 20, 5, 200).
+    ci-poll:
+      enabled: false
+      max-per-run: 2
+      max-per-connection: 1
+      max-per-repository: 3
+  scripting:
+    dir: target/test-classes/scripting
+    poll-interval: 200ms
+    limits:
+      statements: 9000000000000000000
+      timeout: 20s
+      sync-timeout: 5s
+      http-timeout: 1s
+      http-max-response-bytes: 65536
+      run-wait: 300ms
+  auth:
+    # The scenarios register accounts and provision SSO accounts: both are off by default.
+    registration-enabled: true
+    token:
+      allow-generated-key: true
+    # A list replaces the one of application.yml: kanop-mcp is repeated beside a client granted the API scope.
+    clients:
+      - client-id: kanop-mcp
+        redirect-uris: http://127.0.0.1:6274/oauth/callback
+        scopes: openid,profile,kanop.mcp
+      - client-id: kanop-api-test
+        redirect-uris: http://127.0.0.1:6274/oauth/callback
+        scopes: openid,kanop.api
+    # Small limits, so the scenarios reach each of them with a few sign-ins.
+    lockout:
+      max-attempts: 3
+      source-max-attempts: 6
+      account-max-attempts: 10
+    sso:
+      auto-provision: true
+      names:
+        oidc-test: Test OIDC
+      saml-picture-attribute: avatarUrl

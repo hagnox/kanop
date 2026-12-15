@@ -1,0 +1,36 @@
+# Registrations of the Keycloak test realm (compose.sso.yml), for development and the SSO end-to-end tests only.
+# Not part of the jar: load it with SPRING_CONFIG_IMPORT=file:docker/keycloak/sso-test.yml from the repository root.
+# Needs KANOP_OIDC_CLIENT_SECRET, KANOP_SAML_SP_KEY and KANOP_SAML_SP_CERT; KANOP_KEYCLOAK_URL defaults to http://localhost:8090.
+
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: kanop
+            client-secret: ${KANOP_OIDC_CLIENT_SECRET}
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope: openid,profile,email
+        provider:
+          keycloak:
+            issuer-uri: ${KANOP_KEYCLOAK_URL:http://localhost:8090}/realms/kanop
+    saml2:
+      relyingparty:
+        registration:
+          keycloak-saml:
+            entity-id: "{baseUrl}/saml2/service-provider-metadata/{registrationId}"
+            signing:
+              credentials:
+                - private-key-location: ${KANOP_SAML_SP_KEY}
+                  certificate-location: ${KANOP_SAML_SP_CERT}
+            assertingparty:
+              metadata-uri: ${KANOP_KEYCLOAK_URL:http://localhost:8090}/realms/kanop/protocol/saml/descriptor
+
+kanop:
+  auth:
+    sso:
+      names:
+        keycloak: Keycloak (OIDC)
+        keycloak-saml: Keycloak (SAML)

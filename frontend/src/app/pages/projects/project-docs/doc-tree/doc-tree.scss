@@ -1,0 +1,138 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../../shared/breakpoints';
+@use '../../../../shared/current-row';
+
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.tree {
+  display: block;
+  min-inline-size: 0;
+}
+
+// Taiga indents each level by the width of its chevron; the top level needs no offset.
+tui-tree {
+  min-inline-size: 0;
+}
+
+// `tui-expand` is a grid whose track grows to the rows' min-content width: without the containment, opening
+// a page made its sub-page rows as wide as their full titles, past the panel.
+.row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  contain: inline-size;
+  min-block-size: 2rem;
+  padding-inline-end: 0.25rem;
+  border-radius: var(--tui-radius-s);
+  transition:
+    background-color var(--tui-duration, 0.15s) ease-in-out,
+    box-shadow var(--tui-duration, 0.15s) ease-in-out;
+
+  &:hover {
+    background: var(--tui-background-neutral-1);
+  }
+}
+
+// Taiga gives nested leaves the chevron's room, not top-level ones: line them up with their open siblings.
+.row_rootLeaf {
+  margin-inline-start: 2rem;
+}
+
+.row_selected,
+.row_selected:hover {
+  @include current-row.current-row;
+
+  .icon {
+    color: inherit;
+  }
+}
+
+.row_before {
+  box-shadow: inset 0 0.125rem 0 var(--tui-background-accent-1);
+}
+
+.row_after {
+  box-shadow: inset 0 -0.125rem 0 var(--tui-background-accent-1);
+}
+
+.row_inside {
+  background: var(--tui-background-accent-1-hover);
+  box-shadow: inset 0 0 0 0.125rem var(--tui-background-accent-1);
+  color: var(--tui-text-primary-on-accent-1);
+
+  .icon {
+    color: inherit;
+  }
+}
+
+.link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  padding: 0.25rem 0.5rem;
+  border-radius: inherit;
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 0.125rem var(--tui-border-focus);
+  }
+}
+
+.icon {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--tui-text-secondary);
+}
+
+.title {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu {
+  flex: none;
+  opacity: 0;
+  transition: opacity var(--tui-duration, 0.15s) ease-in-out;
+}
+
+.row:hover .menu,
+.row:focus-within .menu,
+.row_selected .menu,
+.menu[aria-expanded='true'] {
+  opacity: 1;
+}
+
+@media (hover: none), #{breakpoints.$phone} {
+  .menu {
+    opacity: 1;
+  }
+}
+
+// The preview is a clone of the row appended to the body: give it a surface so it does not print over the rows.
+.row.cdk-drag-preview {
+  background: var(--tui-background-elevation-2);
+  box-shadow: var(--tui-shadow-popup);
+  color: var(--tui-text-primary);
+}
+
+// Sorting is off: the slot stays where the page was, as a faded copy of its row.
+.cdk-drag-placeholder {
+  opacity: 0.4;
+}
+
+.cdk-drop-list-dragging .row:not(.cdk-drag-placeholder, .cdk-drag-preview) {
+  cursor: grabbing;
+}

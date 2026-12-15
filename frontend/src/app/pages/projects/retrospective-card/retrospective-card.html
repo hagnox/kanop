@@ -1,0 +1,151 @@
+<article
+  class="card"
+  [class.mine]="card().mine"
+  [attr.data-testid]="testId()"
+  [attr.data-mine]="card().mine"
+>
+  @if (editing()) {
+    <form class="edit" (ngSubmit)="submit()" (keydown.escape)="cancel()">
+      <tui-textfield>
+        <label tuiLabel>{{ 'retrospective.card.text' | transloco }}</label>
+        <textarea
+          tuiTextarea
+          name="text"
+          [minRows]="2"
+          [maxRows]="6"
+          [attr.maxlength]="max"
+          [ngModel]="draft()"
+          (ngModelChange)="draft.set($event)"
+          [attr.data-testid]="testId() + '-input'"
+        ></textarea>
+      </tui-textfield>
+      <footer class="edit-actions">
+        <button
+          tuiButton
+          size="xs"
+          appearance="secondary"
+          type="button"
+          [attr.data-testid]="testId() + '-cancel'"
+          (click)="cancel()"
+        >
+          {{ 'common.cancel' | transloco }}
+        </button>
+        <button
+          tuiButton
+          size="xs"
+          appearance="primary"
+          type="submit"
+          [disabled]="!canSave()"
+          [attr.data-testid]="testId() + '-save'"
+        >
+          {{ 'common.save' | transloco }}
+        </button>
+      </footer>
+    </form>
+  } @else {
+    <p class="text" [attr.data-testid]="testId() + '-text'">{{ card().text }}</p>
+  }
+  <footer class="footer">
+    @if (card().mine) {
+      <span tuiBadge size="s" appearance="info" [attr.data-testid]="testId() + '-mine'">{{
+        'retrospective.card.mine' | transloco
+      }}</span>
+    }
+    @if (card().action; as action) {
+      <span
+        tuiBadge
+        size="s"
+        appearance="positive"
+        class="action"
+        [attr.data-testid]="testId() + '-action'"
+        [attr.data-kind]="action.kind"
+        >{{
+          'retrospective.action.' + (action.kind === 'TASK' ? 'taskRef' : 'storyRef')
+            | transloco: { ref: actionRef(), name: action.name }
+        }}</span
+      >
+    }
+    <span class="spacer"></span>
+    @if (voteEnabled()) {
+      <button
+        tuiButton
+        size="xs"
+        type="button"
+        iconStart="@tui.thumbs-up"
+        [appearance]="card().voted ? 'primary' : 'secondary'"
+        [attr.aria-pressed]="card().voted"
+        [attr.aria-label]="
+          (card().voted ? 'retrospective.card.unvote' : 'retrospective.card.vote')
+            | transloco: { count: card().votes }
+        "
+        [disabled]="busy()"
+        [attr.data-testid]="testId() + '-vote'"
+        (click)="toggleVote.emit(card())"
+      >
+        {{ card().votes }}
+      </button>
+    } @else {
+      <span
+        class="votes"
+        [attr.aria-label]="'retrospective.card.votes' | transloco: { count: card().votes }"
+        [attr.data-testid]="testId() + '-votes'"
+        >{{ 'retrospective.card.votes' | transloco: { count: card().votes } }}</span
+      >
+    }
+    @if (canAct() && !card().action && !editing()) {
+      <button
+        tuiIconButton
+        size="xs"
+        appearance="flat"
+        type="button"
+        iconStart="@tui.list-todo"
+        [attr.aria-label]="'retrospective.action.menu' | transloco"
+        [attr.data-testid]="testId() + '-act'"
+        [tuiDropdown]="menu"
+        tuiDropdownRole="menu"
+        tuiDropdownAlign="end"
+        [tuiDropdownOpen]="menuOpen()"
+        (tuiDropdownOpenChange)="menuOpen.set($event)"
+      >
+        <ng-template #menu>
+          <tui-data-list>
+            @for (item of actions; track item.key) {
+              <button
+                tuiOption
+                type="button"
+                [attr.data-testid]="testId() + '-act-' + item.key"
+                (click)="pick(item.request)"
+              >
+                {{ 'retrospective.action.' + item.key | transloco }}
+              </button>
+            }
+          </tui-data-list>
+        </ng-template>
+      </button>
+    }
+    @if (card().canEdit && !editing()) {
+      <button
+        tuiIconButton
+        size="xs"
+        appearance="flat"
+        type="button"
+        iconStart="@tui.pencil"
+        [attr.aria-label]="'common.edit' | transloco"
+        [attr.data-testid]="testId() + '-edit'"
+        (click)="startEdit()"
+      ></button>
+    }
+    @if (card().canDelete && !editing()) {
+      <button
+        tuiIconButton
+        size="xs"
+        appearance="flat"
+        type="button"
+        iconStart="@tui.trash"
+        [attr.aria-label]="'common.delete' | transloco"
+        [attr.data-testid]="testId() + '-delete'"
+        (click)="remove.emit(card())"
+      ></button>
+    }
+  </footer>
+</article>

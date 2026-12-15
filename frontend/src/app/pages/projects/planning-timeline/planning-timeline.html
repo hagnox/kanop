@@ -1,0 +1,52 @@
+@if (rows().length > 0) {
+  <div
+    class="timeline"
+    role="group"
+    data-testid="kn-planning-timeline"
+    [attr.aria-label]="'planning.timeline.label' | transloco"
+  >
+    <div class="axis" aria-hidden="true">
+      @for (month of months(); track month.left) {
+        <span class="month" [style.inset-inline-start.%]="month.left">{{ month.label }}</span>
+      }
+    </div>
+    <div class="track">
+      @for (row of rows(); track row.release.id) {
+        <button
+          type="button"
+          class="release"
+          [class.selected]="row.release.id === selectedId()"
+          [style.inset-inline-start.%]="row.left"
+          [style.inline-size.%]="row.width"
+          [attr.aria-pressed]="row.release.id === selectedId()"
+          [attr.data-testid]="'kn-planning-timeline-release-' + row.release.id"
+          [tuiHint]="row.release.name"
+          (click)="select.emit(row.release)"
+        >
+          <span class="name">{{ row.release.name }}</span>
+        </button>
+        @for (item of row.sprints; track item.sprint.id) {
+          <span
+            class="sprint"
+            role="img"
+            [attr.data-state]="item.sprint.state"
+            [style.inset-inline-start.%]="item.left"
+            [style.inline-size.%]="item.width"
+            [attr.aria-label]="sprintLabel(item.sprint, item.number)"
+            [attr.data-testid]="'kn-planning-timeline-sprint-' + item.sprint.id"
+            [tuiHint]="sprintLabel(item.sprint, item.number)"
+            >{{ item.number }}</span
+          >
+        }
+      }
+      @if (today(); as today) {
+        <span
+          class="today"
+          data-testid="kn-planning-timeline-today"
+          aria-hidden="true"
+          [style.inset-inline-start.%]="today"
+        ></span>
+      }
+    </div>
+  </div>
+}

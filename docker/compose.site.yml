@@ -1,0 +1,18 @@
+# Product site, run from the repository root, after scripts/site-versions.sh (it prepares the sources of every
+# version): docker compose -f docker/compose.site.yml up -d --build
+name: kanop-site
+
+services:
+  site:
+    build:
+      context: ..
+      dockerfile: docker/site.Dockerfile
+    image: kanop-site:local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${KANOP_SITE_PORT:-8082}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true

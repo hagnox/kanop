@@ -1,0 +1,9 @@
+{
+  "name": "invalid-zone",
+  "cron": "0 0 3 * * *",
+  "zone": "Mars/Olympus",
+  "runAs": "schedbot",
+  "script": {
+    "source": "export default function () {}"
+  }
+}

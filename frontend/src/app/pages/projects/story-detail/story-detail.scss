@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.detail {
+  --kn-comment-thread-sticky-offset: 4.5rem;
+  min-inline-size: 0;
+  outline: none;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+// Legacy: uid, follow star and actions on one row, the title below at full width, wrapping.
+.heading {
+  flex: 1 0 100%;
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  order: 1;
+}
+
+.workflow {
+  display: flex;
+  margin-inline-start: auto;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.estimate {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+// Legacy pairs Effort | Sprint on one row: the select fills its column beside the clear button.
+.effort {
+  flex: 1 1 0;
+  min-inline-size: 4.5rem;
+}
+
+.actions {
+  position: sticky;
+  inset-block-end: 0;
+  margin-block-start: auto;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  padding-block: 0.75rem;
+  background: var(--tui-background-elevation-1);
+  border-block-start: 1px solid var(--tui-border-normal);
+}
+
+.muted {
+  margin: 0;
+  color: var(--tui-text-secondary);
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tab[hidden] {
+  display: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.row.even {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-inline-size: 0;
+}
+
+// A grid track never gets shorter than the field it holds (the name textarea grows after layout
+// and used to overlap the next row).
+.cell:not(:empty) {
+  min-block-size: 2.8125rem;
+}
+
+.cell input {
+  text-overflow: ellipsis;
+}
+
+.uid {
+  color: var(--tui-text-secondary);
+  white-space: nowrap;
+}
+
+// The form follows the width of the panel (35% of the window, or the whole window in focus mode),
+// not the window: two columns only when each field has room for its label.
+form {
+  container-type: inline-size;
+}
+
+@container (max-width: 32rem) {
+  .row,
+  .row.even:not(.fields) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Effort | Sprint (then Value | Creator) stay paired in the 35% panel, as in legacy.
+@container (max-width: 18rem) {
+  .row.fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

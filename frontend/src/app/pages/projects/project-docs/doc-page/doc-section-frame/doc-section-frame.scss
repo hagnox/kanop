@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// A card in the flow of the page, so that the sections around it read as the page itself.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  padding: 1rem;
+  border: 1px solid var(--tui-border-focus);
+  border-radius: var(--tui-radius-l);
+  background: var(--tui-background-base);
+}
+
+.title {
+  margin: 0;
+  font: var(--tui-typography-body-s);
+  font-weight: bold;
+  color: var(--tui-text-secondary);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-block-start: 0.25rem;
+}

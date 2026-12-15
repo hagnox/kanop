@@ -1,0 +1,17 @@
+{
+  "name": "http-redirect",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": {
+    "projectKeys": [
+      "BOXREDIR"
+    ]
+  },
+  "retry": {
+    "max": 0
+  },
+  "script": {
+    "source": "export default function (input, kanop) { kanop.comments.add(input.projectKey, 'STORY', input.story.id, (() => { const r = kanop.http.request({ url: 'http://local.example.test/redirect' }); return 'status=' + r.status + ' location=' + r.headers.location; })()); }"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "always-fails",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": { "projectKeys": ["SCRFAIL"] },
+  "retry": { "max": 2, "backoffSeconds": 0 },
+  "script": { "source": "export default function () { throw new Error('remote system unavailable'); }" }
+}

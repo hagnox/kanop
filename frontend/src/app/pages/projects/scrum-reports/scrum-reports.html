@@ -1,0 +1,65 @@
+<section class="reports kn-page" data-testid="kn-scrum-reports-page">
+  <kn-page-header testId="kn-scrum-reports-title" [heading]="'project.tabs.reports' | transloco">
+    <kn-page-toolbar data-testid="kn-scrum-reports-bar">
+      <kn-report-tabs
+        testid="kn-scrum-reports"
+        [labelPrefix]="'reports.project.tabs.'"
+        [label]="'project.tabs.reports' | transloco"
+        [tabs]="tabs"
+        [active]="tab()"
+        (selected)="selectTab($event)"
+      />
+    </kn-page-toolbar>
+  </kn-page-header>
+
+  @if (loading()) {
+    <div class="skeleton" role="status" data-testid="kn-scrum-reports-loading" [tuiSkeleton]="true">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+    </div>
+  } @else if (failed()) {
+    <tui-block-status size="m" role="alert" data-testid="kn-scrum-reports-error">
+      <h4>{{ 'reports.loadError' | transloco }}</h4>
+      {{ failureMessage() }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-scrum-reports-retry-button"
+        (click)="retry()"
+      >
+        {{ 'reports.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else {
+    <div class="panel" data-testid="kn-scrum-reports-panel">
+      @if (tab() === 'cumulativeFlow') {
+        <kn-cumulative-flow
+          testid="kn-scrum-reports-cumulative-flow"
+          [points]="cumulativeFlow()?.points ?? []"
+        />
+      } @else if (tab() === 'parkingLot') {
+        <kn-parking-lot
+          testid="kn-scrum-reports-parking-lot"
+          [features]="parkingLot()?.features ?? []"
+        />
+      } @else if (categories().length === 0) {
+        <tui-block-status size="m" role="status" data-testid="kn-scrum-reports-no-closed-sprints">
+          <tui-icon icon="@tui.chart-column" tuiSlot="top" class="status-icon" />
+          {{ 'reports.empty.noClosedSprints' | transloco }}
+        </tui-block-status>
+      } @else {
+        <kn-report-chart
+          testid="kn-scrum-reports-velocity"
+          kind="bar"
+          [categories]="categories()"
+          [shortCategories]="shortCategories()"
+          [series]="series()"
+          [caption]="'reports.project.tabs.velocity' | transloco"
+          [axisName]="'reports.axis.points' | transloco"
+          [categoryName]="'reports.axis.sprint' | transloco"
+        />
+      }
+    </div>
+  }
+</section>

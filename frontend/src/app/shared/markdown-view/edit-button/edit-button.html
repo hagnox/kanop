@@ -1,0 +1,35 @@
+@if (text(); as text) {
+  <button
+    tuiButton
+    appearance="secondary"
+    [size]="size()"
+    type="button"
+    [iconStart]="icon()"
+    tuiHintDescribe
+    tuiHintDirection="top"
+    [tuiHint]="blocked()"
+    [tuiAppearanceState]="blocked() ? 'disabled' : null"
+    [attr.aria-disabled]="blocked() ? true : null"
+    [attr.aria-label]="label()"
+    [attr.data-testid]="testId()"
+    (click)="press()"
+  >
+    {{ text }}
+  </button>
+} @else {
+  <button
+    tuiIconButton
+    appearance="flat-grayscale"
+    size="s"
+    type="button"
+    [iconStart]="icon()"
+    tuiHintDescribe
+    tuiHintDirection="top"
+    [tuiAppearanceState]="blocked() ? 'disabled' : null"
+    [attr.aria-disabled]="blocked() ? true : null"
+    [attr.aria-label]="label()"
+    [attr.data-testid]="testId()"
+    [tuiHint]="blocked() ?? hint() ?? label()"
+    (click)="press()"
+  ></button>
+}

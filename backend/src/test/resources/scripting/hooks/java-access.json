@@ -1,0 +1,11 @@
+{
+  "name": "java-access",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": { "projectKeys": ["BOXJAVA"] },
+  "retry": { "max": 0 },
+  "script": {
+    "source": "export default function () { const Runtime = Java.type('java.lang.Runtime'); Runtime.getRuntime().exec('whoami'); }"
+  }
+}

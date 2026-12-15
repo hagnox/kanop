@@ -1,0 +1,22 @@
+<div tuiNotification appearance="warning" size="s" role="status" [attr.data-testid]="testId()">
+  <span tuiTitle class="body">
+    <span knClampHint class="text" [attr.data-testid]="testId() + '-text'">{{
+      change().actor
+        ? ('live.changedBy' | transloco: { user: change().actor })
+        : ('live.changedElsewhere' | transloco)
+    }}</span>
+    <span tuiSubtitle class="keep">{{ 'live.keepEdits' | transloco }}</span>
+    <span>
+      <!-- The notification's default outline button has a faint border in the dark theme. -->
+      <button
+        tuiButton
+        appearance="secondary-grayscale"
+        type="button"
+        [attr.data-testid]="testId() + '-reload'"
+        (click)="reload.emit()"
+      >
+        {{ 'live.reload' | transloco }}
+      </button>
+    </span>
+  </span>
+</div>

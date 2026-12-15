@@ -1,0 +1,8 @@
+{
+  "name": "ticker",
+  "cron": "* * * * * *",
+  "runAs": "schedbot",
+  "script": {
+    "source": "export default function (input, kanop) { return { tick: input.firedAt }; }"
+  }
+}

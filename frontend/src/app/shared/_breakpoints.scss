@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Viewport widths, the same as Taiga UI's media: phone below 768 px, tablet below 1024 px.
+// Use them as `@media #{breakpoints.$phone}` so every page switches layout at the same width.
+$phone: '(max-width: 47.9375rem)';
+// Below 480 px the page header puts its actions on a row of their own, under the title.
+$narrow-phone: '(max-width: 29.98rem)';
+$above-phone: '(min-width: 48rem)';
+$tablet: '(max-width: 63.9375rem)';

@@ -1,0 +1,51 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-only
+import Default from '@astrojs/starlight/components/Sidebar.astro';
+import SiteTabs from './SiteTabs.astro';
+import VersionSelect from './VersionSelect.astro';
+import { siteNav } from './site-nav';
+
+const { locale, id } = Astro.locals.starlightRoute;
+const nav = siteNav(locale, id);
+---
+
+<div class="md:sl-hidden kn-mobile-nav">
+	<SiteTabs nav={nav} class="kn-mobile-tabs" />
+	<a class="kn-pill-button" href={nav.start.href}>{nav.start.label}</a>
+</div>
+{/* In the sidebar rather than the header: the header of these pages has no room left for it at 1200 to 1350 px. */}
+<div class="kn-sidebar-version">
+	<VersionSelect />
+</div>
+<Default />
+
+<style>
+	.kn-mobile-nav {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding-bottom: 1rem;
+		margin-bottom: 1rem;
+		border-bottom: 1px solid var(--sl-color-hairline-light);
+	}
+
+	/* Starlight's md:sl-hidden loses to the scoped rule above, so the phone menu showed in the desktop sidebar. */
+	@media (min-width: 50rem) {
+		.kn-mobile-nav {
+			display: none;
+		}
+	}
+
+	.kn-sidebar-version:has(kn-version-select:not([hidden])) {
+		padding-bottom: 0.75rem;
+		margin-bottom: 0.75rem;
+		border-bottom: 1px solid var(--sl-color-hairline-light);
+	}
+
+	.kn-mobile-nav :global(.kn-mobile-tabs) {
+		display: flex;
+		flex-wrap: wrap;
+	}
+</style>

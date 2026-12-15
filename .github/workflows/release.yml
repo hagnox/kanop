@@ -1,0 +1,98 @@
+name: Release
+
+# A tag vX.Y.Z whose version equals the one in pom.xml builds and tests the release, pushes the image tags
+# X.Y.Z, X.Y and X (only X.Y.Z for a pre-release such as 1.0.0-rc.1) and creates the GitHub release with the
+# two archives of scripts/release-build.sh, kanop-X.Y.Z.tar.gz and kanop-X.Y.Z.zip, their SHA-256 in the notes.
+#
+# The image goes to ghcr.io/<owner>/kanop. The repository variable KANOP_IMAGE names another one, with its
+# registry host, such as docker.io/<namespace>/kanop; for a registry other than ghcr.io, set the secrets
+# KANOP_REGISTRY_USERNAME and KANOP_REGISTRY_TOKEN. A new ghcr.io package is private until its visibility is
+# changed in the package settings.
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      packages: write
+    env:
+      KANOP_IMAGE_VARIABLE: ${{ vars.KANOP_IMAGE }}
+      KANOP_SOURCE_URL: ${{ github.server_url }}/${{ github.repository }}
+      MAVEN_OPTS: -Xmx2g
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Refuse a tag outside the default branch
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: git merge-base --is-ancestor "$GITHUB_SHA" "origin/$DEFAULT_BRANCH"
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26'
+
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - id: registry
+        run: |
+          # Image names are lower case, owners and variables may not be.
+          image=${KANOP_IMAGE_VARIABLE:-ghcr.io/$GITHUB_REPOSITORY_OWNER/kanop}
+          image=${image,,}
+          [[ $image =~ ^[a-z0-9.-]+(:[0-9]+)?(/[a-z0-9._-]+)+$ ]] || { echo "not an image name: $image" >&2; exit 1; }
+          echo "KANOP_IMAGE=$image" >> "$GITHUB_ENV"
+          echo "host=${image%%/*}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ steps.registry.outputs.host }}
+          username: ${{ secrets.KANOP_REGISTRY_USERNAME || github.actor }}
+          password: ${{ secrets.KANOP_REGISTRY_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Build, test and push the image
+        run: >-
+          scripts/release-build.sh --expect-version "${GITHUB_REF_NAME#v}" --image "$KANOP_IMAGE"
+          --push --platforms linux/amd64,linux/arm64
+
+      - name: Publish the release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          files=("target/release/kanop-$version.tar.gz" "target/release/kanop-$version.zip")
+          flags=()
+          case "$version" in *-*) flags+=(--prerelease) ;; esac
+          sums=$(cd target/release && sha256sum "kanop-$version.tar.gz" "kanop-$version.zip")
+          notes=$(printf '%s\n' \
+            "Archives for Java 25: \`kanop-$version.tar.gz\` (Linux, macOS) and \`kanop-$version.zip\` (Windows)." \
+            "The command line client is in the archive: \`npm install -g ./cli/kanop-cli-$version.tgz\`." \
+            "Docker image: \`$KANOP_IMAGE:$version\`. The Docker page of the documentation gives the compose file to copy." \
+            "Read the upgrade notes of every version since yours before upgrading." \
+            "" \
+            "SHA-256:" \
+            "" \
+            "\`\`\`" \
+            "$sums" \
+            "\`\`\`")
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" "${flags[@]}" --title "Kanop $version" --verify-tag \
+            --notes "$notes"

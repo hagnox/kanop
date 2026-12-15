@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../header-menu';
+
+:host {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.key {
+  flex: none;
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--tui-radius-xs);
+  background: var(--kn-accent);
+  color: var(--kn-accent-on);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  letter-spacing: 0.02em;
+}
+
+.row {
+  gap: 0.625rem;
+}
+
+.lock,
+.check {
+  flex: none;
+  font-size: var(--kn-icon-s);
+}
+
+.lock {
+  color: var(--tui-text-secondary);
+}
+
+.check {
+  color: var(--kn-accent-text);
+}

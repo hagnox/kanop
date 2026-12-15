@@ -1,0 +1,77 @@
+<main class="page">
+  <kn-preferences-switch floating />
+  <section appearance="floating" tuiCardLarge data-testid="kn-consent-card">
+    <header tuiHeader>
+      <h1 tuiTitle>
+        {{ 'consent.title' | transloco }}
+        @if (consent(); as consent) {
+          <span tuiSubtitle data-testid="kn-consent-client">{{
+            'consent.subtitle' | transloco: { client: consent.clientName }
+          }}</span>
+        }
+      </h1>
+    </header>
+
+    @if (!complete) {
+      <div appearance="warning" tuiNotification role="alert" data-testid="kn-consent-incomplete">
+        {{ 'consent.incomplete' | transloco }}
+      </div>
+    } @else if (failed()) {
+      <div appearance="negative" tuiNotification role="alert" data-testid="kn-consent-error">
+        {{ 'consent.loadError' | transloco }}
+      </div>
+    } @else if (consent(); as consent) {
+      @if (consent.scopes.length) {
+        <p class="intro">{{ 'consent.requested' | transloco }}</p>
+        <ul class="scopes" data-testid="kn-consent-scopes">
+          @for (scope of consent.scopes; track scope) {
+            <li tuiCell="s" [attr.data-testid]="'kn-consent-scope-' + scope">
+              <tui-icon icon="@tui.key-round" />
+              <span tuiTitle>{{ description(scope) }}</span>
+            </li>
+          }
+        </ul>
+      }
+      @if (consent.approvedScopes.length) {
+        <p class="intro">{{ 'consent.approved' | transloco }}</p>
+        <ul class="scopes" data-testid="kn-consent-approved">
+          @for (scope of consent.approvedScopes; track scope) {
+            <li tuiCell="s" [attr.data-testid]="'kn-consent-approved-' + scope">
+              <tui-icon icon="@tui.check" />
+              <span tuiTitle>{{ description(scope) }}</span>
+            </li>
+          }
+        </ul>
+      }
+      <p class="trust">{{ 'consent.trust' | transloco }}</p>
+      <footer>
+        <button
+          appearance="secondary"
+          tuiButton
+          type="button"
+          data-testid="kn-consent-cancel-button"
+          [disabled]="sending() === 'allow'"
+          [loading]="sending() === 'cancel'"
+          (click)="answer('cancel')"
+        >
+          {{ 'consent.cancel' | transloco }}
+        </button>
+        <button
+          tuiButton
+          type="button"
+          data-testid="kn-consent-allow-button"
+          [disabled]="sending() === 'cancel'"
+          [loading]="sending() === 'allow'"
+          (click)="answer('allow')"
+        >
+          {{ 'consent.allow' | transloco }}
+        </button>
+      </footer>
+    } @else {
+      <div class="loading" role="status" data-testid="kn-consent-loading">
+        <span [tuiSkeleton]="'x'.repeat(40)"></span>
+        <span [tuiSkeleton]="'x'.repeat(30)"></span>
+      </div>
+    }
+  </section>
+</main>

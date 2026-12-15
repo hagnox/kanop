@@ -1,0 +1,101 @@
+<div class="scroll">
+  <table tuiTable class="kn-stacked-table" data-testid="kn-import-people-table" [columns]="columns">
+    <thead>
+      <tr>
+        <th tuiTh class="person-column">{{ 'projects.import.person' | transloco }}</th>
+        <th tuiTh class="roles-column">{{ 'projects.import.fileRoles' | transloco }}</th>
+        <th tuiTh>{{ 'projects.import.kanopUser' | transloco }}</th>
+      </tr>
+    </thead>
+    <tbody tuiTbody [data]="users()">
+      @for (user of users(); track user.fileUserId) {
+        <tr [attr.data-testid]="'kn-import-people-row-' + user.fileUserId">
+          <td tuiTd>
+            <span class="person">
+              <span class="name">{{ name(user) }}</span>
+              <span class="details"
+                >{{ user.username }}
+                @if (user.email) {
+                  · {{ user.email }}
+                }
+              </span>
+            </span>
+          </td>
+          <td tuiTd [attr.data-label]="'projects.import.fileRoles' | transloco">
+            <span class="roles">
+              @if (user.teamRole; as teamRole) {
+                <span tuiBadge appearance="info">{{ 'roles.' + teamRole | transloco }}</span>
+              }
+              @for (role of user.projectRoles; track role) {
+                <span tuiBadge appearance="neutral">{{ 'roles.' + role | transloco }}</span>
+              }
+            </span>
+          </td>
+          <td tuiTd class="user-cell">
+            <div class="user">
+              @if (chosen(user); as picked) {
+                <span class="picked">
+                  <span
+                    class="picked-name"
+                    [attr.data-testid]="'kn-import-people-chosen-' + user.fileUserId"
+                    >{{ label(picked) }}</span
+                  >
+                  @if (!isChanging(user)) {
+                    <button
+                      tuiButton
+                      appearance="flat"
+                      size="xs"
+                      type="button"
+                      [attr.data-testid]="'kn-import-people-change-' + user.fileUserId"
+                      (click)="change(user, true)"
+                    >
+                      {{ 'projects.import.change' | transloco }}
+                    </button>
+                  }
+                </span>
+              } @else {
+                <span
+                  class="nobody"
+                  [attr.data-testid]="'kn-import-people-nobody-' + user.fileUserId"
+                >
+                  {{ 'projects.import.nobody' | transloco }}
+                </span>
+              }
+              @if (!chosen(user) || isChanging(user)) {
+                <kn-user-search
+                  label="projects.import.kanopUser"
+                  [testId]="'kn-import-people-user-' + user.fileUserId"
+                  (selectedChange)="choose(user, $event)"
+                />
+              }
+              @if (isChanging(user)) {
+                <span class="changing">
+                  <button
+                    tuiButton
+                    appearance="flat"
+                    size="xs"
+                    type="button"
+                    [attr.data-testid]="'kn-import-people-keep-' + user.fileUserId"
+                    (click)="change(user, false)"
+                  >
+                    {{ 'projects.import.keep' | transloco }}
+                  </button>
+                  <button
+                    tuiButton
+                    appearance="flat"
+                    size="xs"
+                    type="button"
+                    [attr.data-testid]="'kn-import-people-set-nobody-' + user.fileUserId"
+                    (click)="nobody(user)"
+                  >
+                    {{ 'projects.import.setNobody' | transloco }}
+                  </button>
+                </span>
+              }
+            </div>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

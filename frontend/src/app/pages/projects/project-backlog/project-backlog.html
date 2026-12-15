@@ -1,0 +1,384 @@
+<kn-details-drawer
+  [open]="selectedId() !== null || bulkStories().length > 1"
+  [knRevealSelected]="bulkStories().length > 1 ? null : selectedId()"
+  [focus]="detailFocus()"
+>
+  <section class="backlog" data-testid="kn-project-backlog-page">
+    <kn-page-header
+      testId="kn-project-backlog-title"
+      [heading]="'project.tabs.backlog' | transloco"
+    >
+      @if (!loading() && !failed()) {
+        <span
+          knPageActions
+          class="total"
+          aria-live="polite"
+          data-testid="kn-project-backlog-total"
+          >{{
+            'backlog.filter.total'
+              | transloco: { count: shown().length, points: (shownPoints() | localizedNumber) }
+          }}</span
+        >
+      }
+      @if (canCreateStory()) {
+        <button
+          knPageActions
+          tuiButton
+          size="s"
+          appearance="primary"
+          type="button"
+          iconStart="@tui.plus"
+          data-testid="kn-project-backlog-create-story-button"
+          (click)="createStory()"
+        >
+          {{ 'backlog.create.open' | transloco }}
+        </button>
+      }
+      <ng-template knPageMenu>
+        <tui-data-list>
+          <a
+            tuiOption
+            iconStart="@tui.printer"
+            data-testid="kn-project-backlog-print"
+            [routerLink]="printLink()"
+            [queryParams]="printQuery()"
+          >
+            {{ 'print.action' | transloco }}
+          </a>
+          @if (canImportIssues()) {
+            <button
+              tuiOption
+              type="button"
+              iconStart="@tui.download"
+              data-testid="kn-project-backlog-import-issues-button"
+              (click)="importIssues()"
+            >
+              {{ 'backlog.import.open' | transloco }}
+            </button>
+          }
+        </tui-data-list>
+      </ng-template>
+      <kn-page-toolbar data-testid="kn-project-backlog-bar">
+        <div
+          class="kn-window-pills"
+          role="group"
+          data-testid="kn-project-backlog-views"
+          [attr.aria-label]="'backlog.views.label' | transloco"
+        >
+          @for (name of views; track name) {
+            <button
+              tuiButton
+              size="s"
+              type="button"
+              [appearance]="view() === name ? 'primary' : 'flat-grayscale'"
+              [attr.aria-pressed]="view() === name"
+              [attr.data-testid]="'kn-project-backlog-view-' + name"
+              (click)="view.set(name)"
+            >
+              {{ 'backlog.views.' + name | transloco }}
+              @if (!loading() && !failed()) {
+                ({{ storiesOf(name).length }})
+              }
+            </button>
+          }
+        </div>
+        @if (!loading() && !failed()) {
+          <div
+            class="filters"
+            role="search"
+            data-testid="kn-project-backlog-filters"
+            [class.filters_tags]="storyTags().length > 0 || tagFilter() !== null"
+            [attr.aria-label]="'backlog.filter.label' | transloco"
+          >
+            <kn-page-search
+              testId="kn-project-backlog-search-input"
+              [label]="'backlog.filter.search' | transloco"
+              [(value)]="search"
+            />
+            <kn-member-filter
+              testId="kn-project-backlog-member-filter"
+              [label]="'backlog.filter.creators' | transloco"
+              [current]="currentMembers()"
+              [members]="creators()"
+              [(selected)]="creatorFilter"
+            />
+            <tui-textfield
+              tuiHintDescribe="kn-project-backlog-feature-input"
+              [tuiHintDirection]="hintAbove"
+              tuiChevron
+              tuiTextfieldSize="s"
+              tuiDropdownLimitWidth="min"
+              class="select select_name"
+              [stringify]="featureLabel"
+              [tuiHint]="
+                featureFilter() === null
+                  ? null
+                  : ('backlog.filter.valueHint'
+                    | transloco
+                      : {
+                          filter: ('backlog.filter.feature' | transloco),
+                          value: featureLabel(featureFilter()!),
+                        })
+              "
+            >
+              <input
+                tuiSelect
+                [attr.aria-label]="'backlog.filter.feature' | transloco"
+                [placeholder]="'backlog.filter.feature' | transloco"
+                id="kn-project-backlog-feature-input"
+                knSelectStart
+                data-testid="kn-project-backlog-feature-filter"
+                [ngModel]="featureFilter()"
+                (ngModelChange)="featureFilter.set($event)"
+              />
+              <tui-data-list-wrapper *tuiDropdown [items]="featureIds()" />
+            </tui-textfield>
+            <tui-textfield
+              tuiHintDescribe="kn-project-backlog-type-input"
+              [tuiHintDirection]="hintAbove"
+              tuiChevron
+              tuiTextfieldSize="s"
+              tuiDropdownLimitWidth="min"
+              class="select"
+              [stringify]="typeLabel"
+              [tuiHint]="
+                typeFilter() === null
+                  ? null
+                  : ('backlog.filter.valueHint'
+                    | transloco
+                      : {
+                          filter: ('backlog.filter.type' | transloco),
+                          value: typeLabel(typeFilter()!),
+                        })
+              "
+            >
+              <input
+                tuiSelect
+                [attr.aria-label]="'backlog.filter.type' | transloco"
+                [placeholder]="'backlog.filter.type' | transloco"
+                id="kn-project-backlog-type-input"
+                knSelectStart
+                data-testid="kn-project-backlog-type-filter"
+                [ngModel]="typeFilter()"
+                (ngModelChange)="typeFilter.set($event)"
+              />
+              <tui-data-list-wrapper *tuiDropdown [items]="types" />
+            </tui-textfield>
+            <!-- A link may name a tag or actor the project no longer has: the select still shows it. -->
+            @if (storyTags().length > 0 || tagFilter() !== null) {
+              <tui-textfield
+                tuiHintDescribe="kn-project-backlog-tag-input"
+                [tuiHintDirection]="hintAbove"
+                tuiChevron
+                tuiTextfieldSize="s"
+                tuiDropdownLimitWidth="min"
+                class="select select_name"
+                [tuiHint]="
+                  tagFilter() === null
+                    ? null
+                    : ('backlog.filter.valueHint'
+                      | transloco
+                        : { filter: ('backlog.filter.tag' | transloco), value: tagFilter() })
+                "
+              >
+                <input
+                  tuiSelect
+                  [attr.aria-label]="'backlog.filter.tag' | transloco"
+                  [placeholder]="'backlog.filter.tag' | transloco"
+                  id="kn-project-backlog-tag-input"
+                  knSelectStart
+                  data-testid="kn-project-backlog-tag-filter"
+                  [ngModel]="tagFilter()"
+                  (ngModelChange)="tagFilter.set($event)"
+                />
+                <tui-data-list-wrapper *tuiDropdown [items]="storyTags()" />
+              </tui-textfield>
+            }
+            @if (actors().length > 0 || actorFilter() !== null) {
+              <tui-textfield
+                tuiHintDescribe="kn-project-backlog-actor-input"
+                [tuiHintDirection]="hintAbove"
+                tuiChevron
+                tuiTextfieldSize="s"
+                tuiDropdownLimitWidth="min"
+                class="select select_name"
+                [stringify]="actorLabel"
+                [tuiHint]="
+                  actorFilter() === null
+                    ? null
+                    : ('backlog.filter.valueHint'
+                      | transloco
+                        : {
+                            filter: ('backlog.filter.actor' | transloco),
+                            value: actorLabel(actorFilter()!),
+                          })
+                "
+              >
+                <input
+                  tuiSelect
+                  [attr.aria-label]="'backlog.filter.actor' | transloco"
+                  [placeholder]="'backlog.filter.actor' | transloco"
+                  id="kn-project-backlog-actor-input"
+                  knSelectStart
+                  data-testid="kn-project-backlog-actor-filter"
+                  [ngModel]="actorFilter()"
+                  (ngModelChange)="actorFilter.set($event)"
+                />
+                <tui-data-list-wrapper *tuiDropdown [items]="actorIds()" />
+              </tui-textfield>
+            }
+            @if (projectId(); as projectId) {
+              <kn-saved-filters
+                [projectId]="projectId"
+                [filters]="filters()"
+                [filtering]="filtering()"
+                [canSave]="canCreateStory()"
+                [canShare]="canShareFilters()"
+                (apply)="applyFilters($event)"
+              />
+            }
+            @if (filtering()) {
+              <!-- Own row: appearing beside the filters, it shrank the search and moved them. -->
+              <div class="status">
+                <button
+                  tuiButton
+                  size="s"
+                  appearance="flat"
+                  type="button"
+                  iconStart="@tui.x"
+                  data-testid="kn-project-backlog-clear-filters-button"
+                  (click)="clearFilters()"
+                >
+                  {{ 'backlog.filter.clear' | transloco }}
+                </button>
+                @if (canManageBacklog()) {
+                  <span class="hint" data-testid="kn-project-backlog-reorder-hint">
+                    <tui-icon icon="@tui.info" />
+                    {{ 'backlog.filter.reorderDisabled' | transloco }}
+                  </span>
+                }
+              </div>
+            }
+          </div>
+        }
+        <div class="kn-window-actions">
+          <kn-display-mode-switch
+            testId="kn-project-backlog-mode"
+            [modes]="modes"
+            [(mode)]="mode"
+          />
+        </div>
+      </kn-page-toolbar>
+    </kn-page-header>
+
+    @if (archived()) {
+      <output
+        tuiNotification
+        appearance="warning"
+        size="s"
+        data-testid="kn-project-backlog-archived-notice"
+      >
+        {{
+          (adminOnArchived() ? 'common.archivedAdminNotice' : 'backlog.archivedNotice') | transloco
+        }}
+      </output>
+    }
+
+    @if (loading()) {
+      <div class="kn-skeleton-list" role="status" data-testid="kn-project-backlog-loading">
+        <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+        @for (item of placeholders; track item) {
+          <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+        }
+      </div>
+    } @else if (failed()) {
+      <tui-block-status size="m" role="alert" data-testid="kn-project-backlog-error">
+        <h4>{{ 'common.loadFailed' | transloco }}</h4>
+        {{ 'errors.UNKNOWN' | transloco }}
+        <button
+          tuiButton
+          appearance="secondary"
+          size="s"
+          type="button"
+          data-testid="kn-project-backlog-retry-button"
+          (click)="retry()"
+        >
+          {{ 'common.retry' | transloco }}
+        </button>
+      </tui-block-status>
+    } @else {
+      @if (noMatch()) {
+        <tui-block-status size="m" role="status" data-testid="kn-project-backlog-no-match">
+          <h4>{{ 'backlog.filter.noMatchTitle' | transloco }}</h4>
+          {{ 'backlog.filter.noMatch' | transloco }}
+          <button
+            tuiButton
+            appearance="secondary"
+            size="s"
+            type="button"
+            data-testid="kn-project-backlog-no-match-clear-button"
+            (click)="clearFilters()"
+          >
+            {{ 'backlog.filter.clear' | transloco }}
+          </button>
+        </tui-block-status>
+      } @else {
+        <kn-story-list
+          [bucket]="bucket()"
+          [mode]="mode()"
+          [stories]="shown()"
+          [features]="features()"
+          [pkey]="pkey()"
+          [canReorder]="canReorder()"
+          [canCreate]="view() === 'sandbox' && canCreateStory()"
+          [firstStory]="all().length === 0"
+          [selectedId]="selectedId()"
+          [selectedIds]="bulkIds()"
+          [votingIds]="pokerVotes.storyIds()"
+          (open)="openStory($event)"
+          (move)="moveStory($event)"
+          (create)="createStory()"
+          (tag)="tagFilter.set($event)"
+          (select)="selectStories($event)"
+        />
+      }
+    }
+  </section>
+
+  <ng-container ngProjectAs="[knDetails]">
+    @if (bulkStories().length > 1) {
+      @if (projectId(); as projectId) {
+        <kn-story-bulk
+          [projectId]="projectId"
+          [stories]="bulkStories()"
+          [features]="features()"
+          [pkey]="pkey()"
+          (changed)="refresh()"
+          (cleared)="clearBulk()"
+        />
+      }
+    }
+    @if (selectedId(); as id) {
+      @if (projectId(); as projectId) {
+        <kn-story-detail
+          [projectId]="projectId"
+          [storyId]="id"
+          [initialStory]="linkedStory()"
+          [pkey]="pkey()"
+          [features]="features()"
+          [candidates]="allStories()"
+          [returnFocus]="['kn-project-backlog-view-' + view()]"
+          [hasPrevious]="neighbour(-1) !== null"
+          [hasNext]="neighbour(1) !== null"
+          [(tab)]="detailTab"
+          [(focus)]="detailFocus"
+          (previous)="openNeighbour(-1)"
+          (next)="openNeighbour(1)"
+          (closed)="closeStory()"
+          (changed)="refresh()"
+          (deleted)="onStoryDeleted()"
+        />
+      }
+    }
+  </ng-container>
+</kn-details-drawer>

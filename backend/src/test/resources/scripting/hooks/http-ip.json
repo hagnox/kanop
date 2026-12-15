@@ -1,0 +1,17 @@
+{
+  "name": "http-ip",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": {
+    "projectKeys": [
+      "BOXIP"
+    ]
+  },
+  "retry": {
+    "max": 0
+  },
+  "script": {
+    "source": "export default function (input, kanop) { kanop.http.request({ url: 'https://127.0.0.1/admin' }); }"
+  }
+}

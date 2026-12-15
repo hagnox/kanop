@@ -1,0 +1,89 @@
+<aside knAppTheme class="aside" [attr.data-testid]="testId()" [tuiNavigationAside]="expanded()">
+  <ng-content select="[knSidebarHeader]" />
+
+  <nav class="nav" [attr.aria-label]="label() | transloco">
+    @for (section of sections(); track section.id) {
+      <h2 class="section" [attr.data-testid]="testId() + '-' + section.id">
+        {{ section.label | transloco }}
+      </h2>
+      <ng-container *ngTemplateOutlet="list; context: { $implicit: section.entries }" />
+    }
+    @if (bottom().length) {
+      <ng-container
+        *ngTemplateOutlet="list; context: { $implicit: bottom(), pinned: !drawer() }"
+      />
+    }
+    @if (drawer()) {
+      <h2 class="section" [attr.data-testid]="testId() + '-' + app.id">
+        {{ app.label | transloco }}
+      </h2>
+      <ng-container *ngTemplateOutlet="list; context: { $implicit: app.entries }" />
+    }
+  </nav>
+
+  <footer class="footer">
+    <hr />
+    @if (drawer()) {
+      <button
+        type="button"
+        class="entry"
+        [attr.data-testid]="testId() + '-close'"
+        (click)="toggle.emit()"
+      >
+        <tui-icon icon="@tui.x" />
+        <span class="label">{{ 'sidebar.close' | transloco }}</span>
+      </button>
+    } @else {
+      @let toggleLabel = (expanded() ? 'sidebar.collapse' : 'sidebar.expand') | transloco;
+      <button
+        type="button"
+        class="entry"
+        tuiHintDirection="end"
+        [attr.data-testid]="testId() + '-toggle'"
+        [attr.aria-expanded]="expanded()"
+        [attr.aria-keyshortcuts]="shortcut"
+        [tuiHint]="expanded() ? null : toggleLabel + ' (' + shortcut + ')'"
+        (click)="toggle.emit()"
+      >
+        <tui-icon [icon]="expanded() ? '@tui.panel-left-close' : '@tui.panel-left-open'" />
+        <span class="label">{{ toggleLabel }}</span>
+      </button>
+    }
+  </footer>
+
+  <ng-template #list let-entries let-pinned="pinned">
+    <ul class="entries" [class.bottom]="pinned">
+      @for (entry of entries; track entry.id) {
+        <li>
+          <ng-container *ngTemplateOutlet="item; context: { $implicit: entry }" />
+          @if (entry.children?.length) {
+            <ul class="entries children">
+              @for (child of entry.children; track child.id) {
+                <li>
+                  <ng-container *ngTemplateOutlet="item; context: { $implicit: child }" />
+                </li>
+              }
+            </ul>
+          }
+        </li>
+      }
+    </ul>
+  </ng-template>
+
+  <ng-template #item let-entry>
+    @let label = entry.label | transloco;
+    <a
+      class="entry"
+      tuiHintDirection="end"
+      [routerLink]="entry.link"
+      [class.current]="current() === entry.id"
+      [class.open]="!!entry.children?.length"
+      [attr.aria-current]="current() === entry.id ? 'page' : null"
+      [attr.data-testid]="entry.testId"
+      [tuiHint]="expanded() ? null : label"
+    >
+      <tui-icon [icon]="entry.icon" />
+      <span class="label">{{ label }}</span>
+    </a>
+  </ng-template>
+</aside>

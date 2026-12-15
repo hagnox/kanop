@@ -1,0 +1,158 @@
+@let item = story();
+@let uid = item.uid;
+<button
+  type="button"
+  class="story-open"
+  [id]="'kn-board-story-' + uid + '-open'"
+  [attr.data-testid]="'kn-board-story-' + uid + '-open'"
+  (click)="open('details')"
+  (focus)="nameHint.refresh()"
+>
+  <span class="uid" [style.--kn-key-digits]="keyDigits()">{{ label() }}</span>
+  <span
+    #nameHint="knClampHint"
+    class="story-name"
+    knClampHint
+    [tuiHintDescribe]="'kn-board-story-' + uid + '-open'"
+    >{{ item.name }}</span
+  >
+  @if (item.tags.length > 0) {
+    <kn-note-tags
+      [tags]="item.tags"
+      [max]="null"
+      [attr.data-testid]="'kn-board-story-' + uid + '-tags'"
+    />
+  }
+</button>
+<div class="lane-meta">
+  <span class="effort" [attr.data-testid]="'kn-board-story-' + uid + '-effort'">{{
+    'storyNote.effort'
+      | transloco: { value: item.effort === null ? '?' : (item.effort | localizedNumber) }
+  }}</span>
+  @if (testIcon(); as icon) {
+    <tui-icon
+      role="img"
+      class="test-state"
+      [icon]="icon"
+      [attr.data-state]="item.testState"
+      [tuiHint]="'backlog.testState.' + item.testState | transloco"
+      [attr.aria-label]="'backlog.testState.' + item.testState | transloco"
+      [attr.data-testid]="'kn-board-story-' + uid + '-test-state'"
+    />
+  }
+  <span class="counters">
+    @for (counter of counters(); track counter.tab) {
+      @let hint =
+        'board.story.counter'
+          | transloco: { tab: ('details.tabs.' + counter.tab | transloco), count: counter.count };
+      <button
+        tuiButton
+        size="xs"
+        appearance="flat"
+        type="button"
+        class="counter"
+        [class.empty]="counter.count === 0"
+        [iconStart]="counter.icon"
+        [tuiHint]="hint"
+        [attr.aria-label]="hint"
+        [attr.data-testid]="'kn-board-story-' + uid + '-' + counter.tab"
+        (click)="open(counter.tab)"
+      >
+        {{ counter.count > 0 ? counter.count : '' }}
+      </button>
+    }
+  </span>
+  @if (progress(); as progress) {
+    <span
+      class="progress"
+      [tuiHint]="'board.story.progress' | transloco: { done: progress.done, total: progress.total }"
+      [attr.data-testid]="'kn-board-story-' + uid + '-progress'"
+    >
+      <progress
+        tuiProgressBar
+        size="s"
+        [max]="progress.total"
+        [value]="progress.done"
+        [attr.aria-label]="
+          'board.story.progress' | transloco: { done: progress.done, total: progress.total }
+        "
+      ></progress>
+      <span aria-hidden="true">{{ progress.done }}/{{ progress.total }}</span>
+    </span>
+  }
+  <span
+    tuiBadge
+    size="s"
+    [appearance]="appearance()"
+    [iconStart]="stateIcon()"
+    [attr.data-testid]="'kn-board-story-' + uid + '-state'"
+    >{{ 'backlog.state.' + item.state | transloco }}</span
+  >
+  <span
+    [tuiHint]="'board.fields.estimation' | transloco"
+    [attr.data-testid]="'kn-board-story-' + uid + '-remaining'"
+    >{{
+      'board.task.remainingValue'
+        | transloco: { value: (item.remainingTime ?? 0 | localizedNumber) }
+    }}</span
+  >
+</div>
+<div class="lane-actions">
+  @for (shortcut of shortcuts(); track shortcut) {
+    <button
+      tuiButton
+      size="xs"
+      appearance="secondary"
+      type="button"
+      class="shortcut"
+      [iconStart]="menuItems[shortcut].icon"
+      [attr.aria-label]="
+        (shortcut === 'done' ? 'planning.story.markDone' : 'planning.story.markUndone')
+          | transloco: { id: label() }
+      "
+      [attr.data-testid]="'kn-board-story-' + uid + '-' + shortcut"
+      (click)="run(shortcut)"
+    >
+      {{ menuItems[shortcut].labelKey | transloco }}
+    </button>
+  }
+  <button
+    tuiIconButton
+    size="xs"
+    appearance="flat"
+    type="button"
+    iconStart="@tui.ellipsis"
+    [attr.aria-label]="'board.story.menu' | transloco: { id: label() }"
+    [attr.data-testid]="'kn-board-story-' + uid + '-menu'"
+    [tuiDropdown]="menu"
+    tuiDropdownRole="menu"
+    tuiDropdownAlign="end"
+    [(tuiDropdownOpen)]="menuOpen"
+  >
+    {{ 'board.story.menu' | transloco: { id: label() } }}
+    <ng-template #menu>
+      <tui-data-list>
+        <button
+          tuiOption
+          type="button"
+          iconStart="@tui.panel-right-open"
+          [attr.data-testid]="'kn-board-story-' + uid + '-menu-details'"
+          (click)="open('details')"
+        >
+          {{ 'details.tabs.details' | transloco }}
+        </button>
+        @for (entry of actions(); track entry) {
+          <button
+            tuiOption
+            type="button"
+            [iconStart]="menuItems[entry].icon"
+            [attr.data-testid]="'kn-board-story-' + uid + '-menu-' + entry"
+            (click)="run(entry)"
+          >
+            {{ menuItems[entry].labelKey | transloco }}
+          </button>
+        }
+      </tui-data-list>
+    </ng-template>
+  </button>
+</div>

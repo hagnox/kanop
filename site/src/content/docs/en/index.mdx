@@ -1,0 +1,41 @@
+---
+title: Agile project management powered by AI
+description: Kanop is a self-hosted tool for Scrum and Kanban teams, with project docs, a built-in assistant, an MCP server for AI clients, a REST API and single sign-on.
+template: splash
+hero:
+  title: Agile project management, <span class="kn-accent">powered by AI</span>
+  tagline: Backlog, sprints, boards and project docs in one application that runs on your own server. Ask the assistant how the sprint is going, or let it prepare the next changes for you to confirm.
+  actions:
+    - text: Start
+      link: /en/getting-started/
+    - text: Projects and roles
+      link: /en/user-guide/projects-and-roles/
+---
+
+import Strength from '../../../components/Strength.astro';
+import Strengths from '../../../components/Strengths.astro';
+import tools from '../../../../../backend/src/test/resources/mcp-tools.json';
+
+<Strengths>
+	<Strength title="Scrum and Kanban" icon="list-format" href="/en/user-guide/backlog/">
+		Rank the backlog, plan releases and sprints, follow the work on a task board or a Kanban board, and read the burndown, burnup and velocity.
+	</Strength>
+	<Strength title="Built-in assistant" icon="sparkle" href="/en/user-guide/assistant/">
+		Connect a model provider, then ask questions about the project. Changes the assistant prepares wait for your confirmation.
+	</Strength>
+	<Strength title="MCP server" icon="puzzle" href="/en/api/mcp/">
+		{tools.length} tools let your own AI client read and update projects, with the permissions of the account it signs in with.
+	</Strength>
+	<Strength title="Self-hosted" icon="server" href="/en/getting-started/">
+		Run the Docker image or the Java archive with PostgreSQL. Sign in with local accounts, OIDC or SAML2.
+	</Strength>
+</Strengths>
+
+Use the **Docs** tab in each project to record specifications and team decisions. To update stories from
+scripts or CI pipelines, use the [REST API](/en/api/rest/) or [command line client](/en/api/cli/).
+
+To try Kanop, [install it locally](/en/getting-started/) with Docker Compose or Java.
+After signing in, select **Create a sample project** to open Peetic and explore its active sprint.
+
+Kanop is free software under the AGPL-3.0, free of charge and with every feature included: see
+[Kanop is free software](/en/administration/editions/).

@@ -1,0 +1,113 @@
+<section class="page" data-testid="kn-admin-access-page">
+  <kn-page-header
+    [heading]="heading | transloco"
+    [subtitle]="'admin.access.intro' | transloco"
+    [crumbs]="crumbs"
+  />
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-admin-access-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  } @else if (failureCode(); as code) {
+    <tui-block-status size="m" role="alert" data-testid="kn-admin-access-error">
+      <h4>{{ 'common.loadFailed' | transloco }}</h4>
+      {{ 'errors.' + code | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-admin-access-retry-button"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (access(); as access) {
+    <div class="kn-page-narrow cards">
+      @if (!upgradeNoticeClosed()) {
+        <div
+          tuiNotification
+          appearance="info"
+          size="m"
+          class="notice"
+          data-testid="kn-admin-access-upgrade-notice"
+        >
+          <span tuiTitle>
+            {{ 'admin.access.upgrade.title' | transloco }}
+            <span tuiSubtitle>{{ 'admin.access.upgrade.text' | transloco }}</span>
+          </span>
+          <button
+            tuiIconButton
+            appearance="icon"
+            size="xs"
+            type="button"
+            iconStart="@tui.x"
+            data-testid="kn-admin-access-upgrade-close"
+            [attr.aria-label]="'admin.access.upgrade.close' | transloco"
+            (click)="closeUpgradeNotice()"
+          ></button>
+        </div>
+      }
+
+      @for (which of switches; track which) {
+        @let locked = lockedBy(access, which);
+        @let on = enabled(access, which);
+        @let id = 'kn-admin-access-' + which;
+        <section
+          appearance="outline-grayscale"
+          tuiCardLarge="compact"
+          [attr.aria-labelledby]="id + '-title'"
+          [attr.data-testid]="id"
+        >
+          <div class="head">
+            <header tuiHeader="h6">
+              <h2 tuiTitle>
+                <span class="title" [id]="id + '-title'">
+                  @if (locked) {
+                    <tui-icon icon="@tui.lock" class="lock" aria-hidden="true" />
+                  }
+                  {{ 'admin.access.' + which + '.title' | transloco }}
+                </span>
+                <span tuiSubtitle [id]="id + '-cuts'">{{
+                  'admin.access.' + which + '.cuts' | transloco
+                }}</span>
+                <span tuiSubtitle [id]="id + '-keeps'">{{
+                  'admin.access.' + which + '.keeps' | transloco
+                }}</span>
+              </h2>
+            </header>
+            <span class="control">
+              <input
+                tuiSwitch
+                type="checkbox"
+                [formControl]="controls[which]"
+                [attr.aria-labelledby]="id + '-title'"
+                [attr.aria-describedby]="id + '-cuts ' + id + '-keeps ' + id + '-state'"
+                [attr.aria-busy]="saving() === which"
+                [attr.data-testid]="id + '-switch'"
+              />
+            </span>
+          </div>
+          <p class="state" [id]="id + '-state'" [attr.data-testid]="id + '-state'">
+            {{
+              'admin.access.' + which + stateKey(access, which)
+                | transloco: { count: active(access, which) }
+            }}
+          </p>
+          @if (locked) {
+            <p tuiNotification appearance="warning" size="s" [attr.data-testid]="id + '-locked'">
+              {{ 'admin.access.locked' | transloco: { property: locked } }}
+            </p>
+          }
+        </section>
+      }
+
+      <p class="hint" data-testid="kn-admin-access-why">{{ 'admin.access.why' | transloco }}</p>
+    </div>
+  }
+</section>

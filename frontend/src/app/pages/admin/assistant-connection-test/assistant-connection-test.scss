@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.test {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.result {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.outcome {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+  color: var(--tui-text-negative);
+  overflow-wrap: anywhere;
+
+  &.ok {
+    color: var(--tui-text-positive);
+  }
+
+  tui-icon {
+    flex: none;
+    font-size: 1.25rem;
+  }
+}
+
+.hint {
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}

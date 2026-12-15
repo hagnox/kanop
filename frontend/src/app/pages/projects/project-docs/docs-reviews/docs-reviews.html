@@ -1,0 +1,103 @@
+<section class="reviews" data-testid="kn-docs-reviews">
+  <header tuiHeader>
+    <hgroup tuiTitle>
+      <h3>{{ 'docs.codeLink.reviews.title' | transloco }}</h3>
+    </hgroup>
+  </header>
+
+  @switch (state()) {
+    @case ('loading') {
+      <div class="kn-skeleton-list" role="status" data-testid="kn-docs-reviews-loading">
+        <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+        @for (item of placeholders; track item) {
+          <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+        }
+      </div>
+    }
+    @case ('failed') {
+      <tui-block-status size="m" role="alert" data-testid="kn-docs-reviews-error">
+        <h4>{{ 'docs.codeLink.reviews.failed' | transloco }}</h4>
+        <button
+          tuiButton
+          appearance="secondary"
+          size="s"
+          type="button"
+          data-testid="kn-docs-reviews-retry-button"
+          (click)="reload()"
+        >
+          {{ 'common.retry' | transloco }}
+        </button>
+      </tui-block-status>
+    }
+    @default {
+      @if (pages().length === 0) {
+        <tui-block-status size="m" data-testid="kn-docs-reviews-empty">
+          <tui-icon tuiSlot="top" icon="@tui.circle-check" class="empty-icon" />
+          <h4>{{ 'docs.codeLink.reviews.empty' | transloco }}</h4>
+          {{ 'docs.codeLink.reviews.emptyText' | transloco }}
+          <a
+            tuiButton
+            appearance="secondary"
+            size="s"
+            routerLink=".."
+            data-testid="kn-docs-reviews-back-link"
+            >{{ 'docs.codeLink.reviews.back' | transloco }}</a
+          >
+        </tui-block-status>
+      } @else {
+        <ul class="list">
+          @for (page of pages(); track page.pageId) {
+            <li
+              tuiCardLarge="compact"
+              appearance="outline-grayscale"
+              [attr.data-testid]="'kn-docs-reviews-row-' + page.pageId"
+            >
+              <div class="main">
+                <div class="head">
+                  <a
+                    tuiLink
+                    class="page"
+                    data-testid="kn-docs-reviews-page-link"
+                    [routerLink]="['..', page.pageId]"
+                    ><span class="reference">{{ page.reference }}</span> {{ page.title }}</a
+                  >
+                  @if (canWrite()) {
+                    <button
+                      tuiButton
+                      appearance="secondary"
+                      size="s"
+                      type="button"
+                      iconStart="@tui.check"
+                      class="mark"
+                      [attr.data-testid]="'kn-docs-reviews-mark-button-' + page.pageId"
+                      [loading]="marking() === page.pageId"
+                      (click)="markReviewed(page)"
+                    >
+                      {{ 'docs.codeLink.markReviewed' | transloco }}
+                    </button>
+                  }
+                </div>
+                <small class="repository" data-testid="kn-docs-reviews-repository">
+                  {{ 'docs.codeLink.reviews.in' | transloco }}
+                  @if (page.repositoryWebUrl) {
+                    <a
+                      tuiLink
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-testid="kn-docs-reviews-repository-link"
+                      [href]="page.repositoryWebUrl"
+                      >{{ page.repositoryPath }}</a
+                    >
+                  } @else {
+                    {{ page.repositoryPath }}
+                  }
+                </small>
+                <kn-doc-review-links [reviews]="page.reviews" />
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</section>

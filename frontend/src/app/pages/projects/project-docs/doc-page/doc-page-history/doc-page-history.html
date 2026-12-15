@@ -1,0 +1,252 @@
+@switch (state()) {
+  @case ('loading') {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-doc-history-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      <div class="kn-skeleton-row skeleton-title" [tuiSkeleton]="'x'.repeat(20)"></div>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  }
+  @case ('failed') {
+    <tui-block-status size="m" role="alert" data-testid="kn-doc-history-error">
+      <h4>{{ 'common.loadFailed' | transloco }}</h4>
+      {{ 'errors.UNKNOWN' | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-doc-history-retry-button"
+        (click)="retry()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  }
+  @case ('missing') {
+    <kn-not-found-state
+      titleKey="docs.tree.notFoundTitle"
+      messageKey="errors.DOC_PAGE_NOT_FOUND"
+      messageTestId="kn-doc-history-not-found"
+      backLinkTestId="kn-doc-history-back"
+      backLabelKey="docs.tree.backToDocs"
+      [backLink]="backLink()"
+    />
+  }
+  @case ('ready') {
+    <article class="history" data-testid="kn-doc-history">
+      <header tuiHeader class="header">
+        <hgroup tuiTitle class="heading">
+          <h3 class="title" data-testid="kn-doc-history-title">
+            {{ 'docs.history.title' | transloco: { title: title() } }}
+          </h3>
+          <p tuiSubtitle data-testid="kn-doc-history-meta">
+            @if (reference()) {
+              {{ reference() }} ·
+            }
+            {{
+              (versions().length === 1 ? 'docs.history.countOne' : 'docs.history.countOther')
+                | transloco: { count: versions().length }
+            }}
+          </p>
+        </hgroup>
+        <div tuiAccessories class="actions">
+          <a
+            tuiButton
+            appearance="secondary"
+            size="s"
+            iconStart="@tui.arrow-left"
+            data-testid="kn-doc-history-page-link"
+            [routerLink]="pageLink()"
+          >
+            {{ 'docs.history.backToPage' | transloco }}
+          </a>
+        </div>
+      </header>
+
+      <div class="layout">
+        <nav class="versions" [attr.aria-label]="'docs.history.versions' | transloco">
+          <ol class="list" data-testid="kn-doc-history-versions">
+            @for (version of versions(); track version.number) {
+              <li>
+                <a
+                  class="version"
+                  queryParamsHandling="merge"
+                  replaceUrl
+                  [class.version_selected]="version.number === selected()?.number"
+                  [attr.aria-current]="version.number === selected()?.number ? 'true' : null"
+                  [attr.data-testid]="'kn-doc-history-version-' + version.number"
+                  [routerLink]="[]"
+                  [queryParams]="{ version: version.number, compare: null }"
+                >
+                  <span class="version-head">
+                    <strong>{{
+                      'docs.history.version' | transloco: { number: version.number }
+                    }}</strong>
+                    @if (version.number === current()) {
+                      <span tuiBadge appearance="info" size="s">{{
+                        'docs.history.current' | transloco
+                      }}</span>
+                    }
+                  </span>
+                  <span class="version-title" tuiHintOverflow>{{ version.title }}</span>
+                  <span class="version-meta">
+                    {{ author(version) }} ·
+                    <time
+                      [attr.datetime]="version.createdAt"
+                      [tuiHint]="version.createdAt | dateTime"
+                      >{{ version.createdAt | dateTime: 'relative' }}</time
+                    >
+                    <span class="kn-visually-hidden">({{ version.createdAt | dateTime }})</span>
+                  </span>
+                </a>
+              </li>
+            }
+          </ol>
+        </nav>
+
+        @if (selected(); as version) {
+          <section class="content" data-testid="kn-doc-history-content">
+            <div class="toolbar">
+              <tui-segmented
+                size="s"
+                role="group"
+                data-testid="kn-doc-history-views"
+                [attr.aria-label]="'docs.history.views' | transloco"
+                [activeItemIndex]="viewIndex()"
+                (activeItemIndexChange)="selectView($event)"
+              >
+                @for (item of views; track item) {
+                  <button type="button" [attr.data-testid]="'kn-doc-history-view-' + item">
+                    {{ 'docs.history.view.' + item | transloco }}
+                  </button>
+                }
+              </tui-segmented>
+              @if (view() === 'changes' && others().length > 0) {
+                <tui-textfield
+                  tuiChevron
+                  class="compare"
+                  tuiTextfieldSize="m"
+                  [tuiTextfieldCleaner]="false"
+                  [stringify]="stringifyVersion()"
+                >
+                  <label tuiLabel>{{ 'docs.history.compareWith' | transloco }}</label>
+                  <input
+                    tuiSelect
+                    data-testid="kn-doc-history-compare"
+                    [ngModel]="compareWith()?.number ?? null"
+                    [ngModelOptions]="{ standalone: true }"
+                    (ngModelChange)="selectCompare($event)"
+                  />
+                  <tui-data-list-wrapper *tuiDropdown [items]="others()" />
+                </tui-textfield>
+              }
+              @if (canRestore()) {
+                <button
+                  tuiButton
+                  appearance="secondary"
+                  size="s"
+                  type="button"
+                  iconStart="@tui.history"
+                  class="restore"
+                  data-testid="kn-doc-history-restore-button"
+                  [loading]="restoring()"
+                  (click)="restore()"
+                >
+                  {{ 'docs.history.restoreThis' | transloco }}
+                </button>
+              }
+            </div>
+
+            @if (view() === 'read') {
+              @if (content.hasValue() ? content.value() : null; as read) {
+                <div class="read" data-testid="kn-doc-history-read">
+                  <h4 class="read-title" data-testid="kn-doc-history-read-title">
+                    {{ read.title }}
+                  </h4>
+                  <p class="read-meta">
+                    <time
+                      tabindex="0"
+                      tuiHintDescribe
+                      [attr.datetime]="read.createdAt"
+                      [tuiHint]="read.createdAt | dateTime"
+                      >{{
+                        'docs.history.savedBy'
+                          | transloco
+                            : {
+                                number: read.number,
+                                name: author(read),
+                                date: (read.createdAt | dateTime: 'relative'),
+                              }
+                      }}</time
+                    >
+                  </p>
+                  @if (read.body.trim()) {
+                    <kn-markdown-view data-testid="kn-doc-history-body" [source]="read.body" />
+                  } @else {
+                    <p class="empty" data-testid="kn-doc-history-empty-body">
+                      {{ 'docs.history.emptyBody' | transloco }}
+                    </p>
+                  }
+                </div>
+              } @else if (content.error()) {
+                <tui-block-status size="m" role="alert" data-testid="kn-doc-history-read-error">
+                  {{ 'docs.history.readFailed' | transloco }}
+                  <button
+                    tuiButton
+                    appearance="secondary"
+                    size="s"
+                    type="button"
+                    (click)="content.reload()"
+                  >
+                    {{ 'common.retry' | transloco }}
+                  </button>
+                </tui-block-status>
+              } @else {
+                <div class="kn-skeleton-list" role="status">
+                  <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+                  @for (item of placeholders; track item) {
+                    <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+                  }
+                </div>
+              }
+            } @else if (others().length === 0) {
+              <tui-block-status size="m" data-testid="kn-doc-history-single">
+                <h4>{{ 'docs.history.singleTitle' | transloco }}</h4>
+                {{ 'docs.history.single' | transloco }}
+              </tui-block-status>
+            } @else if (diff.hasValue() ? diff.value() : null; as changes) {
+              <kn-doc-version-diff
+                data-testid="kn-doc-history-diff"
+                [diff]="changes"
+                [fromTitle]="diffTitles().from"
+                [toTitle]="diffTitles().to"
+              />
+            } @else if (diff.error()) {
+              <tui-block-status size="m" role="alert" data-testid="kn-doc-history-diff-error">
+                {{ 'docs.history.compareFailed' | transloco }}
+                <button
+                  tuiButton
+                  appearance="secondary"
+                  size="s"
+                  type="button"
+                  (click)="diff.reload()"
+                >
+                  {{ 'common.retry' | transloco }}
+                </button>
+              </tui-block-status>
+            } @else {
+              <div class="kn-skeleton-list" role="status">
+                <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+                @for (item of placeholders; track item) {
+                  <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+                }
+              </div>
+            }
+          </section>
+        }
+      </div>
+    </article>
+  }
+}

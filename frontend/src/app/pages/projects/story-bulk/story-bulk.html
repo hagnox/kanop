@@ -1,0 +1,115 @@
+<section
+  class="bulk"
+  data-testid="kn-story-bulk"
+  [attr.aria-label]="'backlog.bulk.label' | transloco"
+>
+  <header class="head">
+    <h2 class="heading" data-testid="kn-story-bulk-title">
+      {{ 'backlog.bulk.title' | transloco: { count: stories().length } }}
+    </h2>
+    <button
+      tuiIconButton
+      appearance="flat"
+      size="s"
+      type="button"
+      iconStart="@tui.x"
+      data-testid="kn-story-bulk-clear-button"
+      [attr.aria-label]="'backlog.bulk.clear' | transloco"
+      (click)="cleared.emit()"
+    ></button>
+  </header>
+
+  <ul class="keys" data-testid="kn-story-bulk-stories">
+    @for (story of stories(); track story.id) {
+      <li>
+        <span class="uid">{{ pkey() }}-{{ story.uid }}</span> {{ story.name }}
+      </li>
+    }
+  </ul>
+
+  @if (canAccept()) {
+    <button
+      tuiButton
+      size="s"
+      appearance="primary"
+      type="button"
+      iconStart="@tui.thumbs-up"
+      data-testid="kn-story-bulk-accept-button"
+      [loading]="busy()"
+      (click)="accept()"
+    >
+      {{ 'backlog.bulk.accept' | transloco }}
+    </button>
+  }
+  @if (canEdit()) {
+    <div class="row">
+      <tui-textfield tuiChevron tuiTextfieldSize="m" class="field" [stringify]="featureLabel">
+        <label tuiLabel>{{ 'backlog.fields.feature' | transloco }}</label>
+        <input
+          tuiSelect
+          data-testid="kn-story-bulk-feature-select"
+          [ngModel]="featureId()"
+          (ngModelChange)="featureId.set($event)"
+        />
+        <tui-data-list-wrapper *tuiDropdown [items]="featureIds()" />
+      </tui-textfield>
+      <button
+        tuiButton
+        size="s"
+        appearance="secondary"
+        type="button"
+        data-testid="kn-story-bulk-feature-button"
+        [loading]="busy()"
+        (click)="setFeature()"
+      >
+        {{ 'backlog.bulk.apply' | transloco }}
+      </button>
+    </div>
+    <div class="row">
+      <tui-textfield tuiChevron tuiTextfieldSize="m" class="field">
+        <label tuiLabel>{{ 'backlog.bulk.tag' | transloco }}</label>
+        <input
+          tuiSelect
+          data-testid="kn-story-bulk-tag-select"
+          (focus)="reloadTags()"
+          [ngModel]="tag()"
+          (ngModelChange)="tag.set($event)"
+        />
+        <tui-data-list *tuiDropdown [emptyContent]="'tags.noMatch' | transloco">
+          @for (option of tagOptions(); track option.id) {
+            <button tuiOption type="button" [value]="option.name">
+              <kn-tag-option [tag]="option" />
+            </button>
+          }
+        </tui-data-list>
+      </tui-textfield>
+      <button
+        tuiButton
+        size="s"
+        appearance="secondary"
+        type="button"
+        data-testid="kn-story-bulk-tag-button"
+        [disabled]="!tag()"
+        [loading]="busy()"
+        (click)="addTag()"
+      >
+        {{ 'backlog.bulk.addTag' | transloco }}
+      </button>
+    </div>
+  }
+  @if (canDelete()) {
+    <button
+      tuiButton
+      size="s"
+      appearance="action-destructive"
+      type="button"
+      iconStart="@tui.trash"
+      class="delete"
+      data-testid="kn-story-bulk-delete-button"
+      [loading]="busy()"
+      (click)="remove()"
+    >
+      {{ 'backlog.bulk.delete' | transloco: { count: stories().length } }}
+    </button>
+  }
+</section>

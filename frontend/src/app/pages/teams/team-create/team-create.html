@@ -1,0 +1,17 @@
+<section
+  tuiCardLarge="compact"
+  appearance="outline-grayscale"
+  class="card"
+  aria-labelledby="kn-team-create-title"
+  data-testid="kn-team-create"
+>
+  <header tuiHeader="h6">
+    <h2 tuiTitle id="kn-team-create-title">
+      {{ 'teams.create.title' | transloco }}
+      <span tuiSubtitle data-testid="kn-team-create-help">{{
+        'teams.create.help' | transloco
+      }}</span>
+    </h2>
+  </header>
+  <kn-team-form (saved)="created($event)" />
+</section>

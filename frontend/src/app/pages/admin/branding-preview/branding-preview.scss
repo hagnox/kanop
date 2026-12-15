@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.surface {
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--tui-radius-l);
+  overflow: hidden;
+  background: var(--tui-background-base);
+  color: var(--tui-text-primary);
+  font: var(--tui-typography-body-m);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+}
+
+// A miniature of the shell header (`core/layout/shell`, `project-nav`) on the same tokens.
+.bar {
+  display: flex;
+  align-items: stretch;
+  gap: 0.75rem;
+  block-size: 3rem;
+  padding-inline: 0.75rem;
+  overflow: hidden;
+  background: var(--kn-header-background);
+  color: var(--tui-text-primary);
+  font: var(--tui-typography-body-s);
+
+  kn-app-logo {
+    flex: none;
+  }
+}
+
+.separator {
+  flex: none;
+  align-self: center;
+  inline-size: 1px;
+  block-size: 1.5rem;
+  background: var(--tui-border-normal);
+}
+
+.key {
+  flex: none;
+  align-self: center;
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--tui-radius-xs);
+  background: var(--kn-accent);
+  color: var(--kn-accent-on);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+.tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.375rem;
+  white-space: nowrap;
+
+  tui-icon {
+    font-size: var(--kn-icon-s);
+  }
+
+  &.active {
+    color: var(--kn-accent-text);
+    font-weight: 600;
+    box-shadow: inset 0 calc(-1 * var(--kn-nav-underline)) var(--kn-accent-line);
+  }
+}
+
+.page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.card {
+  margin: 0 1rem 1rem;
+}
+
+.alt {
+  justify-self: center;
+  text-align: center;
+}

@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: block;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--tui-border-normal);
+  border-inline-start: 3px solid var(--tui-status-info);
+  border-radius: var(--tui-radius-m);
+  background: var(--tui-background-base);
+}
+
+.deletion {
+  border-inline-start-color: var(--tui-status-negative);
+}
+
+.title,
+.item,
+.warning {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: var(--tui-typography-ui-m);
+  font-weight: 600;
+}
+
+.icon {
+  flex: none;
+  inline-size: var(--kn-icon-s);
+  block-size: var(--kn-icon-s);
+  color: var(--tui-text-secondary);
+}
+
+.deletion .icon {
+  color: var(--tui-status-negative);
+}
+
+.item,
+.warning {
+  font: var(--tui-typography-body-s);
+}
+
+.warning {
+  color: var(--tui-text-negative);
+}
+
+.key {
+  color: var(--tui-text-secondary);
+  white-space: nowrap;
+}
+
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  font: var(--tui-typography-body-s);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(5rem, auto) minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+dt {
+  color: var(--tui-text-secondary);
+}
+
+dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.before {
+  color: var(--tui-text-secondary);
+  text-decoration: line-through;
+}
+
+.arrow {
+  inline-size: var(--kn-icon-s);
+  block-size: var(--kn-icon-s);
+  color: var(--tui-text-tertiary);
+}
+
+.after {
+  font-weight: 600;
+}
+
+// A description on several lines is checked as it will be written.
+.before,
+.after {
+  white-space: pre-wrap;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}

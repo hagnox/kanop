@@ -1,0 +1,94 @@
+<section class="teams" data-testid="kn-teams-page">
+  <kn-page-header
+    testId="kn-teams-title"
+    [heading]="heading | transloco"
+    [subtitle]="subtitleKey() | transloco"
+    [crumbs]="crumbs"
+  >
+    <a
+      knPageActions
+      tuiButton
+      iconStart="@tui.plus"
+      size="s"
+      routerLink="."
+      data-testid="kn-teams-create-button"
+      >{{ 'teams.create.open' | transloco }}</a
+    >
+  </kn-page-header>
+
+  <div class="split">
+    <nav class="list" [attr.aria-label]="'teams.list' | transloco">
+      <tui-textfield iconStart="@tui.search" tuiTextfieldSize="m">
+        <label tuiLabel>{{ 'teams.search' | transloco }}</label>
+        <input
+          tuiInput
+          enterkeyhint="search"
+          autocomplete="off"
+          data-testid="kn-teams-search-input"
+          [ngModel]="search()"
+          (ngModelChange)="search.set($event ?? '')"
+        />
+      </tui-textfield>
+
+      @if (directory.loading()) {
+        <div class="kn-skeleton-list" role="status" data-testid="kn-teams-loading">
+          <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+          @for (item of placeholders; track item) {
+            <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(24)"></div>
+          }
+        </div>
+      } @else if (directory.failureCode(); as code) {
+        <tui-block-status size="m" role="alert" data-testid="kn-teams-error">
+          <h4>{{ 'teams.loadFailed' | transloco }}</h4>
+          {{ 'errors.' + code | transloco }}
+          <button
+            tuiButton
+            appearance="secondary"
+            size="s"
+            type="button"
+            data-testid="kn-teams-retry-button"
+            (click)="directory.load()"
+          >
+            {{ 'common.retry' | transloco }}
+          </button>
+        </tui-block-status>
+      } @else if (directory.empty()) {
+        <p class="note" data-testid="kn-teams-empty">{{ 'teams.none' | transloco }}</p>
+      } @else if (!shown().length) {
+        <p class="note" aria-live="polite" data-testid="kn-teams-no-match">
+          {{ 'teams.noMatch' | transloco }}
+        </p>
+      } @else {
+        <ul class="items">
+          @for (team of shown(); track team.id) {
+            <li>
+              <a
+                tuiCell
+                routerLinkActive="active"
+                ariaCurrentWhenActive="page"
+                class="item"
+                [routerLink]="[team.id]"
+                [attr.data-testid]="'kn-teams-item-' + team.id"
+              >
+                <span tuiTitle class="item-title">
+                  <span class="name" knClampHint data-testid="kn-teams-item-name">{{
+                    team.name
+                  }}</span>
+                  <span tuiSubtitle data-testid="kn-teams-item-projects">{{
+                    'teams.projectCount'
+                      | pluralKey: team.projects.length
+                      | transloco: { count: team.projects.length }
+                  }}</span>
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </nav>
+
+    <div class="detail">
+      <router-outlet />
+    </div>
+  </div>
+</section>

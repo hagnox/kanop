@@ -1,0 +1,97 @@
+<section
+  tuiCardLarge="compact"
+  appearance="outline-grayscale"
+  class="section"
+  data-testid="kn-scm-settings"
+>
+  @if (sectionError(); as code) {
+    <output
+      tuiNotification
+      appearance="warning"
+      size="s"
+      data-testid="kn-scm-section-error"
+      [attr.data-code]="code"
+    >
+      {{ 'errors.' + code | transloco }}
+    </output>
+  }
+
+  @if (context.canViewScmSettings()) {
+    @if (loading()) {
+      <div class="kn-skeleton-list" role="status" data-testid="kn-scm-loading">
+        <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+      </div>
+    } @else if (failed()) {
+      <p class="kn-section-hint" role="alert" data-testid="kn-scm-error">
+        {{ 'common.loadFailed' | transloco }}
+        <button
+          tuiButton
+          size="xs"
+          appearance="flat"
+          type="button"
+          data-testid="kn-scm-retry"
+          (click)="load()"
+        >
+          {{ 'common.retry' | transloco }}
+        </button>
+      </p>
+    } @else {
+      @if (!context.canManageScm()) {
+        <output tuiNotification appearance="info" size="s" data-testid="kn-scm-readonly">
+          {{
+            (context.project()?.archived ? 'scm.archivedNotice' : 'scm.readonlyNotice') | transloco
+          }}
+        </output>
+      }
+      <kn-scm-connections
+        class="block"
+        [projectId]="projectId()"
+        [connections]="connections()"
+        [editable]="context.canManageScm()"
+        (changed)="onChanged()"
+        (sectionError)="sectionError.set($event)"
+      />
+      <kn-scm-repositories
+        class="block"
+        [projectId]="projectId()"
+        [connections]="connections()"
+        [editable]="context.canManageScm()"
+        [issueSyncApp]="issueSync()"
+        (sectionError)="sectionError.set($event)"
+      />
+      <kn-scm-reference-settings
+        class="block"
+        [projectId]="projectId()"
+        [pkey]="pkey()"
+        [editable]="context.canManageScm()"
+        (sectionError)="sectionError.set($event)"
+      />
+      @if (automation()) {
+        <kn-scm-rules
+          class="block"
+          [projectId]="projectId()"
+          [editable]="context.canManageScm()"
+          [kanban]="context.isKanban()"
+        />
+      } @else {
+        <p class="kn-section-hint block" data-testid="kn-scm-rules-app-off">
+          {{ 'scm.rules.appOff' | transloco }}
+          <a tuiLink routerLink="../apps" data-testid="kn-scm-rules-app-link">
+            {{ 'scm.rules.appOffLink' | transloco }}
+          </a>
+        </p>
+      }
+    }
+  } @else {
+    <p class="kn-section-hint" data-testid="kn-scm-members-hint">
+      {{ 'scm.membersHint' | transloco }}
+    </p>
+    <kn-scm-repositories
+      class="block"
+      [projectId]="projectId()"
+      [editable]="false"
+      [issueSyncApp]="issueSync()"
+    />
+  }
+</section>

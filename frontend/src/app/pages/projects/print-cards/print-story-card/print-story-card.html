@@ -1,0 +1,60 @@
+<article
+  class="kn-print-card"
+  data-testid="kn-print-story"
+  [attr.data-story]="story().ref"
+  [class.banded]="feature() !== null"
+  [style.--kn-card-band]="feature()?.color ?? null"
+>
+  <header class="head">
+    <span class="key" data-testid="kn-print-story-key">{{ story().ref }}</span>
+    <span class="type">
+      <tui-icon [icon]="typeIcon()" />
+      {{ 'backlog.type.' + story().type | transloco }}
+    </span>
+    @if (story().effort !== null) {
+      <span class="effort" data-testid="kn-print-story-effort">{{
+        'backlog.detail.points' | pluralKey: story().effort | transloco: { value: story().effort }
+      }}</span>
+    }
+    <span
+      class="state kn-state-dot"
+      data-testid="kn-print-story-state"
+      [style.--kn-dot]="'var(--kn-state-' + story().state + ')'"
+      >{{ 'backlog.state.' + story().state | transloco }}</span
+    >
+  </header>
+  <h3 class="name" knClampHint data-testid="kn-print-story-name">{{ story().name }}</h3>
+  @if (story().description) {
+    <p
+      class="description"
+      knClampHint
+      data-testid="kn-print-story-description"
+      [textContent]="story().description"
+    ></p>
+  }
+  <dl class="facts">
+    @if (feature(); as item) {
+      <div>
+        <dt>{{ 'print.feature' | transloco }}</dt>
+        <dd><kn-feature-chip [name]="item.name" [color]="item.color" /></dd>
+      </div>
+    }
+    @if (dependsOn(); as item) {
+      <div data-testid="kn-print-story-depends">
+        <dt>{{ 'backlog.fields.dependsOn' | transloco }}</dt>
+        <dd knClampHint>{{ item.ref }} {{ item.name }}</dd>
+      </div>
+    }
+    @if (tests().length > 0) {
+      <div data-testid="kn-print-story-tests">
+        <dt>{{ 'print.tests' | transloco }}</dt>
+        <dd>
+          @for (entry of tests(); track entry.key; let last = $last) {
+            {{ entry.key | pluralKey: entry.count | transloco: { count: entry.count }
+            }}{{ last ? '' : ', ' }}
+          }
+        </dd>
+      </div>
+    }
+  </dl>
+</article>

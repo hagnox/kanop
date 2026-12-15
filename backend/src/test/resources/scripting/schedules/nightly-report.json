@@ -1,0 +1,10 @@
+{
+  "name": "nightly-report",
+  "description": "Posts the visible project to the CRM",
+  "cron": "0 0 3 1 1 *",
+  "zone": "Europe/Paris",
+  "runAs": "schedbot",
+  "script": {
+    "file": "nightly-report.mjs"
+  }
+}

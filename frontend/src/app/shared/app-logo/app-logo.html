@@ -1,0 +1,37 @@
+@if (url() && !failed()) {
+  <img
+    alt=""
+    class="image"
+    data-testid="kn-app-logo-image"
+    [src]="url()"
+    (error)="failed.set(true)"
+  />
+} @else {
+  <svg
+    aria-hidden="true"
+    class="mark"
+    data-testid="kn-app-logo-mark"
+    viewBox="0 0 32 32"
+    focusable="false"
+  >
+    <rect class="stem" x="4" y="4" width="7" height="24" rx="3.5" />
+    <rect
+      class="accent"
+      x="11.2"
+      y="7.6"
+      width="16"
+      height="7"
+      rx="3.5"
+      transform="rotate(-38 19.2 11.1)"
+    />
+    <rect
+      class="accent"
+      x="12.6"
+      y="17.6"
+      width="14.4"
+      height="7"
+      rx="3.5"
+      transform="rotate(40 19.8 21.1)"
+    />
+  </svg>
+}

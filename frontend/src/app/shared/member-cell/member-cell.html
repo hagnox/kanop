@@ -1,0 +1,35 @@
+<span class="who">
+  <kn-user-avatar [user]="user()" />
+  <span
+    #name
+    class="name"
+    [attr.data-testid]="testIdPrefix() + '-name'"
+    [tuiHint]="nameOverflows() ? hint : null"
+    (mouseenter)="nameOverflows.set(name.scrollWidth > name.clientWidth)"
+    >{{ label() }}</span
+  >
+</span>
+<ng-template #hint>
+  <span class="hint">
+    {{ fullName() }}
+    <span class="login" [attr.data-testid]="testIdPrefix() + '-hint-login'"
+      >({{ user().username }})</span
+    >
+  </span>
+</ng-template>
+@if (owner()) {
+  <span tuiBadge appearance="neutral" [attr.data-testid]="testIdPrefix() + '-owner-badge'">{{
+    'teams.members.ownerBadge' | transloco
+  }}</span>
+}
+@if (source(); as mapping) {
+  <span
+    tuiBadge
+    appearance="info"
+    iconStart="@tui.workflow"
+    class="managed"
+    [attr.data-testid]="testIdPrefix() + '-managed-badge'"
+    [tuiHint]="'project.members.managedHint' | transloco: { mapping }"
+    >{{ 'project.members.managedBy' | transloco: { mapping } }}</span
+  >
+}

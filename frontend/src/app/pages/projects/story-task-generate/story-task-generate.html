@@ -1,0 +1,35 @@
+@if (templates().length > 0) {
+  <div class="generate" data-testid="kn-story-tasks-generate">
+    <tui-textfield
+      tuiChevron
+      tuiTextfieldSize="m"
+      tuiDropdownLimitWidth="min"
+      class="template"
+      [tuiTextfieldCleaner]="false"
+      [stringify]="label()"
+    >
+      <label tuiLabel>{{ 'details.tasks.template' | transloco }}</label>
+      <input
+        #select
+        tuiSelect
+        data-testid="kn-story-tasks-generate-select"
+        [ngModel]="selected()"
+        (ngModelChange)="selected.set($event)"
+      />
+      <tui-data-list-wrapper *tuiDropdown [items]="ids()" />
+    </tui-textfield>
+    <button
+      tuiButton
+      size="m"
+      appearance="secondary"
+      type="button"
+      iconStart="@tui.list-plus"
+      data-testid="kn-story-tasks-generate-button"
+      [disabled]="selected() === null"
+      [loading]="busy()"
+      (click)="generate()"
+    >
+      {{ 'details.tasks.generate' | transloco }}
+    </button>
+  </div>
+}

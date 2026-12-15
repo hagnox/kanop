@@ -1,0 +1,259 @@
+<button
+  #toggle
+  appearance="flat-grayscale"
+  iconStart="@tui.search"
+  size="s"
+  tuiIconButton
+  type="button"
+  class="toggle"
+  data-testid="kn-global-search-button"
+  [attr.aria-label]="'search.label' | transloco"
+  [attr.aria-keyshortcuts]="shortcut"
+  [tuiHint]="'search.button' | transloco: { key: shortcut }"
+  (click)="expand()"
+></button>
+<span
+  knAppTheme
+  class="anchor"
+  tuiDropdownAlign="end"
+  [tuiDropdownMaxHeight]="maxHeight"
+  tuiDropdownRole="dialog"
+  [class.expanded]="expanded()"
+  [tuiDropdown]="panel"
+  [tuiDropdownOpen]="open()"
+  (tuiDropdownOpenChange)="onOpenChange($event)"
+>
+  <span tuiTheme="dark" role="search" class="ground">
+    <tui-textfield iconStart="@tui.search" tuiTextfieldSize="s" class="field">
+      <input
+        #input
+        tuiInput
+        autocomplete="off"
+        spellcheck="false"
+        enterkeyhint="search"
+        role="combobox"
+        aria-autocomplete="list"
+        data-testid="kn-global-search-input"
+        [attr.aria-expanded]="open()"
+        [attr.aria-label]="'search.label' | transloco"
+        [attr.aria-keyshortcuts]="shortcut"
+        [placeholder]="'search.placeholder' | transloco"
+        [ngModel]="query()"
+        (ngModelChange)="onQuery($event ?? '')"
+        (focus)="onFocus()"
+        (blur)="onBlur()"
+        (keydown.escape)="onEscape()"
+        (keydown.arrowDown)="onArrowDown($event)"
+      />
+      @if (query() === '' && !expanded()) {
+        <kbd class="shortcut" aria-hidden="true">{{ shortcut }}</kbd>
+      }
+    </tui-textfield>
+  </span>
+</span>
+
+<span class="kn-visually-hidden" aria-live="polite" data-testid="kn-global-search-status">
+  @if (open() && !tooShort()) {
+    @switch (state().kind) {
+      @case ('loading') {
+        {{ 'search.loading' | transloco }}
+      }
+      @case ('failed') {
+        {{ failure() | transloco }}
+      }
+      @case ('done') {
+        {{ 'search.count' | transloco: { count: count() } }}
+      }
+    }
+  }
+</span>
+
+<ng-template #panel>
+  <div class="panel" data-testid="kn-global-search-panel">
+    <p #label="knPopupLabel" knPopupLabel class="header" data-testid="kn-global-search-header">
+      @if (tooShort()) {
+        {{ 'search.hint' | transloco: { min: minLength } }}
+      } @else {
+        {{ 'search.resultsFor' | transloco: { term: term() } }}
+      }
+    </p>
+    @if (!tooShort()) {
+      <div
+        #filters
+        class="filters"
+        data-testid="kn-global-search-filters"
+        (keydown.arrowDown)="toFirstResult($event)"
+      >
+        <tui-segmented
+          size="s"
+          class="types"
+          data-testid="kn-global-search-type-filter"
+          [attr.aria-label]="'search.filters.type' | transloco"
+          [activeItemIndex]="typeIndex()"
+          (activeItemIndexChange)="selectType($event)"
+        >
+          @for (type of typeFilters; track $index) {
+            <button
+              type="button"
+              [attr.aria-pressed]="type === this.type()"
+              [attr.data-testid]="'kn-global-search-type-' + (type ?? 'all').toLowerCase()"
+            >
+              {{ (type ? 'search.filters.types.' + type : 'search.filters.all') | transloco }}
+            </button>
+          }
+        </tui-segmented>
+        @if (project(); as current) {
+          <button
+            tuiChip
+            size="s"
+            type="button"
+            class="here"
+            data-testid="kn-global-search-here-filter"
+            [appearance]="here() ? 'primary' : 'neutral'"
+            [attr.aria-pressed]="here()"
+            (click)="toggleHere()"
+          >
+            {{ 'search.filters.here' | transloco: { key: current.pkey } }}
+          </button>
+        }
+      </div>
+      @switch (state().kind) {
+        @case ('loading') {
+          <tui-loader class="state" size="m" data-testid="kn-global-search-loading" />
+        }
+        @case ('failed') {
+          <div class="state" role="alert" data-testid="kn-global-search-error">
+            <p>{{ failure() | transloco }}</p>
+            <button
+              appearance="secondary"
+              size="s"
+              tuiButton
+              type="button"
+              data-testid="kn-global-search-retry-button"
+              (click)="retry()"
+            >
+              {{ 'common.retry' | transloco }}
+            </button>
+          </div>
+        }
+        @case ('done') {
+          @if (groups().length === 0) {
+            @if (filtered()) {
+              <div class="state" data-testid="kn-global-search-empty">
+                <p>{{ 'search.emptyFiltered' | transloco: { term: term() } }}</p>
+                <button
+                  appearance="flat"
+                  size="s"
+                  tuiButton
+                  type="button"
+                  data-testid="kn-global-search-clear-filters"
+                  (click)="clearFilters()"
+                >
+                  {{ 'search.filters.clear' | transloco }}
+                </button>
+              </div>
+            } @else {
+              <p class="state" data-testid="kn-global-search-empty">
+                {{ 'search.empty' | transloco: { term: term() } }}
+              </p>
+            }
+          } @else {
+            <tui-data-list
+              #results
+              size="m"
+              class="results"
+              data-testid="kn-global-search-results"
+              [attr.aria-labelledby]="label.id"
+              (keydown.arrowUp)="toFilters($event)"
+            >
+              @for (group of groups(); track group.key) {
+                <tui-opt-group
+                  [label]="'search.groups.' + group.key | transloco"
+                  [attr.aria-label]="'search.groups.' + group.key | transloco"
+                  [attr.data-testid]="'kn-global-search-group-' + group.key"
+                >
+                  @for (row of group.rows; track row.hit.id) {
+                    <a
+                      tuiOption
+                      class="row"
+                      [attr.data-hit]="row.hit.type + '-' + row.hit.id"
+                      [routerLink]="row.link.commands"
+                      [queryParams]="row.link.queryParams"
+                      [attr.data-testid]="
+                        'kn-global-search-result-' + row.hit.type.toLowerCase() + '-' + row.hit.id
+                      "
+                      (click)="chosen()"
+                    >
+                      <span tuiTitle class="text">
+                        <span class="line">
+                          <span class="ref">{{ row.label }}</span>
+                          <span class="name" tuiHintOverflow>{{ row.hit.name }}</span>
+                        </span>
+                        @if (row.excerpt) {
+                          <span
+                            tuiSubtitle
+                            class="excerpt"
+                            [attr.data-testid]="
+                              'kn-global-search-excerpt-' +
+                              row.hit.type.toLowerCase() +
+                              '-' +
+                              row.hit.id
+                            "
+                            >{{ row.excerpt }}</span
+                          >
+                        }
+                        @if (row.hit.projectId !== null && row.hit.tags.length > 0) {
+                          <kn-note-tags
+                            class="tags"
+                            [tags]="row.hit.tags"
+                            [projectId]="row.hit.projectId"
+                          />
+                        }
+                        @if (row.hit.spaceName; as spaceName) {
+                          <span tuiSubtitle class="project">{{
+                            'search.inSpace' | transloco: { name: spaceName }
+                          }}</span>
+                        } @else {
+                          <span tuiSubtitle class="project">{{ row.hit.projectName }}</span>
+                        }
+                      </span>
+                      @if (row.badge; as badge) {
+                        <span tuiBadge size="s" class="badge" [appearance]="badge.appearance">{{
+                          badge.key | transloco
+                        }}</span>
+                      }
+                    </a>
+                  }
+                  @if (group.more) {
+                    <button
+                      tuiOption
+                      type="button"
+                      class="more"
+                      [attr.aria-busy]="loadingMore() === group.key"
+                      [attr.data-testid]="'kn-global-search-more-' + group.key"
+                      (click)="showMore(group.key)"
+                    >
+                      @if (loadingMore() === group.key) {
+                        <tui-loader size="s" />
+                      }
+                      {{ 'search.more.' + group.key | transloco }}
+                    </button>
+                  }
+                  @if (moreFailed() === group.key) {
+                    <p
+                      class="more-failed"
+                      role="alert"
+                      [attr.data-testid]="'kn-global-search-more-failed-' + group.key"
+                    >
+                      {{ 'search.moreFailed' | transloco }}
+                    </p>
+                  }
+                </tui-opt-group>
+              }
+            </tui-data-list>
+          }
+        }
+      }
+    }
+  </div>
+</ng-template>

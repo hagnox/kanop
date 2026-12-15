@@ -1,0 +1,78 @@
+@if (!readOnly() && description()) {
+  <button
+    tuiButton
+    size="s"
+    appearance="flat"
+    type="button"
+    iconStart="@tui.user-round"
+    class="as-a"
+    tuiDropdownAlign="start"
+    tuiDropdownRole="menu"
+    [tuiDropdown]="menu"
+    [tuiDropdownOpen]="helperOpen()"
+    (tuiDropdownOpenChange)="toggleHelper($event)"
+    [attr.data-testid]="testId() + '-as-a'"
+  >
+    {{ 'actors.asA.button' | transloco }}
+  </button>
+  <ng-template #menu>
+    <tui-data-list
+      class="menu"
+      [attr.aria-label]="'actors.asA.menu' | transloco"
+      [emptyContent]="(loading() ? 'common.loading' : 'actors.asA.none') | transloco"
+    >
+      @for (actor of actors(); track actor.id) {
+        <button
+          tuiOption
+          type="button"
+          [attr.data-testid]="testId() + '-as-a-' + actor.id"
+          (click)="writeAs(actor)"
+        >
+          <span class="option-name" tuiHintOverflow>{{ actor.name }}</span>
+          @if (linked(actor)) {
+            <tui-icon
+              icon="@tui.check"
+              [attr.aria-label]="'actors.asA.linked' | transloco"
+              [attr.data-testid]="testId() + '-as-a-' + actor.id + '-linked'"
+            />
+          }
+        </button>
+      }
+    </tui-data-list>
+  </ng-template>
+}
+<tui-textfield
+  multi
+  tuiChevron
+  [tuiTextfieldCleaner]="false"
+  [stringify]="label"
+  [disabledItemHandler]="refused"
+>
+  <label tuiLabel>{{ 'actors.field.label' | transloco }}</label>
+  <input
+    tuiInputChip
+    [formControl]="control()"
+    [readOnly]="readOnly()"
+    [placeholder]="readOnly() ? '' : ('actors.field.placeholder' | transloco)"
+    [attr.data-testid]="testId()"
+    (focus)="want()"
+  />
+  <!-- A long name is cut in its chip on a narrow screen: the hint shows it whole. -->
+  <tui-input-chip
+    *tuiItem="let context"
+    [tuiHint]="label(context.item)"
+    [attr.data-testid]="testId() + '-chip'"
+  />
+  @if (!readOnly()) {
+    <tui-data-list
+      *tuiDropdown
+      tuiMultiSelectGroup
+      [attr.data-testid]="testId() + '-options'"
+      [emptyContent]="'actors.field.noMatch' | transloco"
+    >
+      @for (id of actorIds() | tuiFilterByInput; track id) {
+        <button tuiOption type="button" [value]="id">{{ label(id) }}</button>
+      }
+    </tui-data-list>
+  }
+</tui-textfield>

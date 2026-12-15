@@ -1,0 +1,65 @@
+@if (loading()) {
+  <div class="kn-skeleton-list" role="status" data-testid="kn-item-history-loading">
+    <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+    @for (item of placeholders; track item) {
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(50)"></div>
+    }
+  </div>
+} @else if (failed()) {
+  <p class="muted" role="alert" data-testid="kn-item-history-error">
+    {{ 'common.loadFailed' | transloco }}
+  </p>
+} @else if (activities().length === 0) {
+  <p class="muted" data-testid="kn-item-history-empty">{{ 'history.empty' | transloco }}</p>
+} @else {
+  <ol class="entries" data-testid="kn-item-history-list">
+    @for (activity of activities(); track activity.id) {
+      <li class="entry" [attr.data-testid]="'kn-item-history-' + activity.id">
+        <span class="head">
+          <kn-user-avatar size="xs" [user]="activity.user" />
+          <strong>{{ author(activity) }}</strong>
+          <time class="muted" [attr.datetime]="activity.createdAt">{{
+            activity.createdAt | dateTime
+          }}</time>
+        </span>
+        <span data-testid="kn-item-history-text">
+          @switch (activity.code) {
+            @case ('UPDATED') {
+              {{
+                'history.updated'
+                  | transloco: { field: ('history.fields.' + activity.field | transloco) }
+              }}
+              @if (activity.oldValue !== null || activity.newValue !== null) {
+                <span class="change">
+                  <del>{{ activity.oldValue ?? ('history.none' | transloco) }}</del>
+                  →
+                  <ins>{{ activity.newValue ?? ('history.none' | transloco) }}</ins>
+                </span>
+              }
+            }
+            @case ('STATE') {
+              @let from = valueKey(activity, activity.oldValue);
+              @let to = valueKey(activity, activity.newValue);
+              {{
+                'history.state'
+                  | transloco
+                    : {
+                        from: from ? (from | transloco) : '',
+                        to: to ? (to | transloco) : '',
+                      }
+              }}
+            }
+            @default {
+              {{ 'history.' + activity.code | transloco }}
+            }
+          }
+        </span>
+        @if (activity.cause; as cause) {
+          <span class="muted" data-testid="kn-item-history-cause">
+            {{ 'history.cause.' + cause.kind | transloco: { label: cause.label } }}
+          </span>
+        }
+      </li>
+    }
+  </ol>
+}

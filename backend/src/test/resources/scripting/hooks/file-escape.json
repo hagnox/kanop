@@ -1,0 +1,9 @@
+{
+  "name": "file-escape",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": { "projectKeys": ["BOXFILE"] },
+  "retry": { "max": 0 },
+  "script": { "file": "escape.mjs" }
+}

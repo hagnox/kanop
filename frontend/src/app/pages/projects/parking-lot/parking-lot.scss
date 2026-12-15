@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/breakpoints';
+
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.order {
+  margin: 0 0 0.75rem;
+  font: var(--tui-typography-body-s);
+  color: var(--tui-text-secondary);
+}
+
+.features {
+  display: grid;
+  grid-template-columns: minmax(8rem, clamp(16rem, 25%, 32rem)) minmax(8rem, 1fr) auto auto;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// The cells line up across features.
+.feature {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.name {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-inline-size: 0;
+  font: var(--tui-typography-body-s);
+}
+
+.name-text {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.swatch {
+  flex: none;
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border-radius: 0.125rem;
+}
+
+.bar {
+  inline-size: 100%;
+}
+
+.percent {
+  font: var(--tui-typography-body-s);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.count {
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-xs);
+  white-space: nowrap;
+}
+
+.status-icon {
+  inline-size: 3rem;
+  block-size: 3rem;
+  color: var(--tui-text-tertiary);
+}
+
+// Narrow: the name on its own line, then the bar, then the figures.
+@media #{breakpoints.$phone} {
+  .features {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feature {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .name {
+    grid-column: 1 / -1;
+  }
+
+  .bar {
+    grid-column: 1 / -1;
+  }
+}

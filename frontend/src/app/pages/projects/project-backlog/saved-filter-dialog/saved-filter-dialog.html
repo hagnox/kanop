@@ -1,0 +1,60 @@
+<form
+  tuiForm="m"
+  novalidate
+  data-testid="kn-saved-filter-form"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+  <tui-textfield>
+    <label tuiLabel
+      >{{ 'backlog.savedFilters.name' | transloco
+      }}<span class="kn-required" aria-hidden="true"> *</span></label
+    >
+    <input
+      tuiAutoFocus
+      tuiInput
+      formControlName="name"
+      required
+      data-testid="kn-saved-filter-name-input"
+      [maxlength]="maxName"
+    />
+  </tui-textfield>
+  @if (nameError(); as error) {
+    <tui-error data-testid="kn-saved-filter-name-error" [error]="error" />
+  }
+
+  @if (data.canShare) {
+    <label class="share">
+      <input
+        tuiCheckbox
+        type="checkbox"
+        formControlName="shared"
+        data-testid="kn-saved-filter-shared-checkbox"
+      />
+      <span>
+        {{ 'backlog.savedFilters.share' | transloco }}
+        <small>{{ 'backlog.savedFilters.shareHint' | transloco }}</small>
+      </span>
+    </label>
+  }
+
+  <footer>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-saved-filter-cancel-button"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      type="submit"
+      data-testid="kn-saved-filter-submit-button"
+      [loading]="loading()"
+    >
+      {{ 'common.save' | transloco }}
+    </button>
+  </footer>
+</form>

@@ -1,0 +1,107 @@
+<section class="identities" data-testid="kn-linked-accounts-page">
+  <header tuiHeader>
+    <h2 tuiTitle data-testid="kn-linked-accounts-title">
+      {{ 'identities.title' | transloco }}
+      <span tuiSubtitle>{{ 'identities.subtitle' | transloco }}</span>
+    </h2>
+  </header>
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-linked-accounts-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  } @else if (failed()) {
+    <tui-block-status size="m" role="alert" data-testid="kn-linked-accounts-error">
+      <h3>{{ 'identities.loadFailed' | transloco }}</h3>
+      {{ 'errors.' + failureCode() | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-linked-accounts-retry-button"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else {
+    @if (identities().length) {
+      <ul class="list" data-testid="kn-linked-accounts-list">
+        @for (identity of identities(); track identity.id) {
+          <li
+            appearance="outline-grayscale"
+            tuiCardLarge="compact"
+            class="row"
+            [attr.data-testid]="'kn-linked-accounts-row-' + identity.id"
+          >
+            <div class="content">
+              <div class="main">
+                <strong class="name" data-testid="kn-linked-accounts-provider">{{
+                  providerName(identity)
+                }}</strong>
+                <span
+                  class="hint"
+                  data-testid="kn-linked-accounts-subject"
+                  [title]="identity.issuer"
+                  >{{ identity.subjectHint }}</span
+                >
+              </div>
+              <dl class="dates">
+                <div>
+                  <dt>{{ 'identities.linkedAt' | transloco }}</dt>
+                  <dd data-testid="kn-linked-accounts-linked-at">
+                    {{ formatDate(identity.linkedAt) }}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+            <button
+              tuiButton
+              appearance="secondary-destructive"
+              size="s"
+              type="button"
+              class="unlink"
+              [attr.data-testid]="'kn-linked-accounts-unlink-button-' + identity.id"
+              (click)="unlink(identity)"
+            >
+              {{ 'identities.unlink' | transloco }}
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div appearance="outline-grayscale" tuiCardLarge="compact">
+        <tui-block-status size="m" data-testid="kn-linked-accounts-empty">
+          <h3>{{ 'identities.empty.title' | transloco }}</h3>
+          {{ (providers().length ? 'identities.empty.hint' : 'identities.noProvider') | transloco }}
+        </tui-block-status>
+      </div>
+    }
+
+    @if (available().length) {
+      <div data-testid="kn-linked-accounts-available">
+        <h3 class="subheading">{{ 'identities.available' | transloco }}</h3>
+        <div class="buttons">
+          @for (provider of available(); track provider.id) {
+            <button
+              appearance="secondary"
+              iconStart="@tui.link"
+              tuiButton
+              type="button"
+              [attr.data-testid]="'kn-linked-accounts-link-button-' + provider.id"
+              [loading]="linking() === provider.id"
+              [disabled]="linking() !== null"
+              (click)="link(provider)"
+            >
+              {{ 'identities.link' | transloco: { name: provider.name } }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  }
+</section>

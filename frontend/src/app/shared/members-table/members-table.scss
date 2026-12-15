@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../breakpoints';
+
+:host {
+  display: block;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+// Below the minimum the wrapper scrolls rather than squeezing the names to nothing. No maximum: the
+// table follows its section, whose separators run to the edge on ultrawide screens.
+.table {
+  --kn-member-name-max: none;
+
+  inline-size: 100%;
+  min-inline-size: 28rem;
+  table-layout: fixed;
+
+  // Stacked (global kn-stacked-table): one block per member, no minimum width to scroll for.
+  @media #{breakpoints.$phone} {
+    min-inline-size: 0;
+  }
+}
+
+// Role is the only labelled cell: a label column as wide as the stacked tables' (10rem) would leave
+// the role a third of the block.
+@media #{breakpoints.$phone} {
+  .table.kn-stacked-table td[tuiTd][data-label] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+// Fits the longest role in a size-s select with its chevron ("Responsable métier" in French).
+.role-column {
+  inline-size: 12rem;
+}
+
+// One small button (Remove / Retirer, about 4.75rem) plus the cell padding: every pixel above it is
+// taken from the names.
+.actions-column {
+  inline-size: 6.25rem;
+}
+
+.role-text {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tui-height-s);
+
+  // Starts where the selector's value starts in the other rows: Taiga drops the padding of a cell
+  // holding a field, which overlaps the cell border by 1px and pads its value by --tui-padding-s,
+  // while this cell keeps the 0.75rem table padding (3px further right). Stacked cells have none.
+  margin-inline-start: calc(var(--tui-padding-s) - 1px - 0.75rem);
+
+  @media #{breakpoints.$phone} {
+    margin-inline-start: calc(var(--tui-padding-s) - 1px);
+  }
+}
+
+// Starts where the Remove label of the other rows starts, after the size-s button's padding.
+.protected {
+  margin-inline-start: var(--tui-padding-s);
+  color: var(--tui-text-secondary);
+}
+
+tui-textfield,
+.role-text {
+  vertical-align: middle;
+}
+
+// A field straight in a Taiga table cell stretches to the row height with its value at the top,
+// above the member name (rows are taller than the field because of the avatars). In this box it
+// keeps its own height and the cell centres it.
+.role-field {
+  display: block;
+
+  // The stacked cell aligns its content to the start: without a width the field shrinks to its chevron.
+  @media #{breakpoints.$phone} {
+    inline-size: 100%;
+    max-inline-size: 16rem;
+  }
+}
+
+// Taiga's table appearance gives the input a 100rem transparent bottom border so a click anywhere
+// in a tall cell lands on it. Here the field keeps its own height, so that border only made the
+// input 1638 px tall: a click at its centre (Playwright, assistive tools) fell outside the clipped
+// field, on whatever lies below. Selector weight above Taiga's rule (0-4-2).
+.table .role-field input[tuiInput] {
+  border-block-end-width: 0;
+}
+
+.table [tuiTd] {
+  vertical-align: middle;
+}
+
+// On wide screens the role sits far from its name: the hovered row shows which line it is on.
+.table tbody tr:hover {
+  background: var(--tui-background-neutral-1);
+}

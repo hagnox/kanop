@@ -1,0 +1,94 @@
+<section class="portfolios" data-testid="kn-portfolios-page">
+  <kn-page-header
+    testId="kn-portfolios-title"
+    [heading]="'portfolios.title' | transloco"
+    [subtitle]="'portfolios.subtitle' | transloco"
+    [count]="loading() || failed() ? null : portfolios().length"
+  >
+    @if (portfolios().length > 0) {
+      <button
+        knPageActions
+        tuiButton
+        size="s"
+        type="button"
+        iconStart="@tui.plus"
+        data-testid="kn-portfolios-create-button"
+        (click)="openCreate()"
+      >
+        {{ 'portfolios.create.open' | transloco }}
+      </button>
+    }
+  </kn-page-header>
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-portfolios-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  } @else if (failed()) {
+    <tui-block-status size="m" role="alert" data-testid="kn-portfolios-error">
+      <h4>{{ 'common.loadFailed' | transloco }}</h4>
+      {{ 'errors.UNKNOWN' | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-portfolios-retry-button"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (portfolios().length > 0) {
+    <ul class="grid" data-testid="kn-portfolios-list">
+      @for (portfolio of portfolios(); track portfolio.id) {
+        <li>
+          <a
+            appearance="floating"
+            class="card"
+            tuiCardLarge
+            [attr.data-testid]="'kn-portfolios-card-' + portfolio.fkey"
+            [routerLink]="['/portfolios', portfolio.id]"
+          >
+            <header tuiHeader>
+              <h2 tuiTitle>
+                <span class="key">{{ portfolio.fkey }}</span>
+                <span tuiSubtitle tuiHintOverflow class="name">{{ portfolio.name }}</span>
+              </h2>
+            </header>
+            <div class="badges">
+              <span tuiBadge appearance="neutral" iconStart="@tui.folder-kanban">{{
+                'portfolios.projectCount' | transloco: { count: portfolio.projects.length }
+              }}</span>
+              <span
+                tuiBadge
+                appearance="info"
+                [attr.data-testid]="'kn-portfolios-card-role-' + portfolio.fkey"
+                >{{ 'portfolios.roles.' + (portfolio.role ?? 'ADMIN') | transloco }}</span
+              >
+            </div>
+          </a>
+        </li>
+      }
+    </ul>
+  } @else {
+    <tui-block-status size="m" role="status" data-testid="kn-portfolios-empty">
+      <tui-icon tuiSlot="top" icon="@tui.briefcase" />
+      <h4>{{ 'portfolios.emptyTitle' | transloco }}</h4>
+      {{ 'portfolios.empty' | transloco }}
+      <button
+        tuiButton
+        size="s"
+        type="button"
+        iconStart="@tui.plus"
+        data-testid="kn-portfolios-empty-create-button"
+        (click)="openCreate()"
+      >
+        {{ 'portfolios.create.first' | transloco }}
+      </button>
+    </tui-block-status>
+  }
+</section>

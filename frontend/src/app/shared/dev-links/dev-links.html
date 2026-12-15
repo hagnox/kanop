@@ -1,0 +1,176 @@
+@if (loading()) {
+  <div class="kn-skeleton-list" role="status" data-testid="kn-dev-links-loading">
+    <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+    @for (item of placeholders; track item) {
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(50)"></div>
+    }
+  </div>
+} @else if (failed()) {
+  <p class="muted" role="alert" data-testid="kn-dev-links-error">
+    {{ 'common.loadFailed' | transloco }}
+    <button
+      tuiButton
+      size="xs"
+      appearance="flat"
+      type="button"
+      data-testid="kn-dev-links-retry"
+      (click)="load()"
+    >
+      {{ 'common.retry' | transloco }}
+    </button>
+  </p>
+} @else if (groups().length === 0) {
+  <div class="empty" data-testid="kn-dev-links-empty">
+    <p class="muted">
+      {{ (kind() === 'STORY' ? 'devLinks.emptyStory' : 'devLinks.emptyTask') | transloco }}
+    </p>
+    <p class="muted" data-testid="kn-dev-links-empty-reference">
+      {{ 'devLinks.emptyExample' | transloco }} <code>{{ reference() }}</code>
+    </p>
+  </div>
+} @else {
+  @for (group of groups(); track group.kind) {
+    <section
+      class="group"
+      [attr.aria-labelledby]="'kn-dev-links-' + group.kind + '-title'"
+      [attr.data-testid]="'kn-dev-links-group-' + group.kind"
+    >
+      <h4 class="group-title" [id]="'kn-dev-links-' + group.kind + '-title'">
+        <tui-icon [icon]="kindIcon[group.kind]" aria-hidden="true" />
+        {{ 'devLinks.kind.' + group.kind | transloco }}
+        <span tuiBadge size="s" appearance="neutral">{{ group.links.length }}</span>
+      </h4>
+      <ul class="links">
+        @for (link of group.links; track link.id) {
+          <li class="link" [attr.data-testid]="'kn-dev-link-' + link.id">
+            <tui-icon
+              class="forge"
+              role="img"
+              [icon]="icon[link.forge]"
+              [tuiHint]="'scm.type.' + link.forge | transloco"
+              [attr.aria-label]="'scm.type.' + link.forge | transloco"
+              [attr.data-testid]="'kn-dev-link-' + link.id + '-forge'"
+            />
+            <span class="main">
+              <span
+                class="key"
+                knClampHint
+                [attr.data-testid]="'kn-dev-link-' + link.id + '-key'"
+                >{{ key(link) }}</span
+              >
+              @if (title(link); as text) {
+                <span
+                  class="title"
+                  knClampHint
+                  [attr.data-testid]="'kn-dev-link-' + link.id + '-title'"
+                  >{{ text }}</span
+                >
+              }
+            </span>
+            <span class="actions">
+              @if (link.ci; as ci) {
+                @if (safe(ci.url); as href) {
+                  <a
+                    tuiBadge
+                    size="s"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    [href]="href"
+                    [appearance]="ciBadge[ci.status].appearance"
+                    [iconStart]="ciBadge[ci.status].icon"
+                    [tuiHint]="'devLinks.ci.open' | transloco"
+                    [attr.data-testid]="'kn-dev-link-' + link.id + '-ci'"
+                    >{{ 'devLinks.ci.' + ci.status | transloco }}</a
+                  >
+                } @else {
+                  <span
+                    tuiBadge
+                    size="s"
+                    [appearance]="ciBadge[ci.status].appearance"
+                    [iconStart]="ciBadge[ci.status].icon"
+                    [attr.data-testid]="'kn-dev-link-' + link.id + '-ci'"
+                    >{{ 'devLinks.ci.' + ci.status | transloco }}</span
+                  >
+                }
+              }
+              @if (badge(link); as state) {
+                <span
+                  tuiBadge
+                  size="s"
+                  [appearance]="state.appearance"
+                  [iconStart]="state.icon"
+                  [attr.data-testid]="'kn-dev-link-' + link.id + '-state'"
+                  >{{ 'devLinks.state.' + link.state | transloco }}</span
+                >
+              }
+              @if (url(link); as href) {
+                <a
+                  tuiIconButton
+                  size="xs"
+                  appearance="flat"
+                  iconStart="@tui.external-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  [href]="href"
+                  [attr.aria-label]="'devLinks.open' | transloco: { key: key(link) }"
+                  [attr.data-testid]="'kn-dev-link-' + link.id + '-open'"
+                ></a>
+              }
+            </span>
+            <span class="meta">
+              <span
+                class="repository"
+                tuiHintOverflow
+                [attr.data-testid]="'kn-dev-link-' + link.id + '-repository'"
+                >{{ link.repositoryPath }}</span
+              >
+              @if (taskReference(link); as taskRef) {
+                <span
+                  tuiBadge
+                  size="s"
+                  appearance="neutral"
+                  [attr.data-testid]="'kn-dev-link-' + link.id + '-task'"
+                  >{{ taskRef }}</span
+                >
+              }
+              @if (link.author; as author) {
+                <span class="author" [attr.data-testid]="'kn-dev-link-' + link.id + '-author'">
+                  <kn-user-avatar size="xs" [user]="author" />
+                  <span class="author-name" tuiHintOverflow>{{ userName(author) }}</span>
+                </span>
+              } @else if (link.authorName) {
+                <span
+                  class="author author-name"
+                  tuiHintOverflow
+                  [attr.data-testid]="'kn-dev-link-' + link.id + '-author'"
+                  >{{ link.authorName }}</span
+                >
+              }
+              @if (!link.verified) {
+                <span
+                  tuiBadge
+                  size="s"
+                  appearance="warning"
+                  iconStart="@tui.shield-alert"
+                  [tuiHint]="'devLinks.unverifiedHint' | transloco"
+                  [attr.data-testid]="'kn-dev-link-' + link.id + '-unverified'"
+                  >{{ 'devLinks.unverified' | transloco
+                  }}<span class="kn-visually-hidden">{{
+                    'devLinks.unverifiedHint' | transloco
+                  }}</span></span
+                >
+              }
+              <time
+                class="date"
+                [attr.datetime]="link.occurredAt"
+                [tuiHint]="absolute(link.occurredAt)"
+                [attr.data-testid]="'kn-dev-link-' + link.id + '-date'"
+                >{{ relative(link.occurredAt) }}</time
+              >
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}

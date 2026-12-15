@@ -1,0 +1,52 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.detail {
+  min-inline-size: 0;
+  outline: none;
+}
+
+.heading {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.workflow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+// Legacy details form layout, read only: two columns, long texts across both.
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.field {
+  min-inline-size: 0;
+
+  dt {
+    font: var(--tui-typography-body-s);
+    color: var(--tui-text-secondary);
+  }
+
+  dd {
+    margin: 0.25rem 0 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.text {
+  white-space: pre-line;
+}
+
+// Room under the Save button: it was cut by the panel's bottom edge.
+.notes,
+.attachments {
+  padding-block-end: 1rem;
+}

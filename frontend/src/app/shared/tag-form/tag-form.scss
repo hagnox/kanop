@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: block;
+  max-inline-size: 48rem;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}

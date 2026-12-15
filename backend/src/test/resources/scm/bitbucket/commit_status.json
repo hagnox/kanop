@@ -1,0 +1,56 @@
+{
+  "actor": {
+    "display_name": "Tom Member",
+    "links": {
+      "self": {
+        "href": "https://api.bitbucket.org/2.0/users/%7B1c2d3e4f5a6b%7D"
+      },
+      "html": {
+        "href": "https://bitbucket.org/%7B1c2d3e4f5a6b%7D/"
+      }
+    },
+    "type": "user",
+    "uuid": "{0d6c9a1e-2b3f-4c5d-8e9f-1c2d3e4f5a6b}",
+    "account_id": "557058:4f1c2e3a-0b6d-4e8f-9a7b-1c2d3e4f5a6b",
+    "nickname": "tm-bb"
+  },
+  "repository": {
+    "type": "repository",
+    "full_name": "kanop-test/backend",
+    "name": "backend",
+    "links": {
+      "self": {
+        "href": "https://api.bitbucket.org/2.0/repositories/kanop-test/backend"
+      },
+      "html": {
+        "href": "https://bitbucket.org/kanop-test/backend"
+      }
+    },
+    "uuid": "{5a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d}",
+    "scm": "git",
+    "is_private": true,
+    "workspace": {
+      "type": "workspace",
+      "slug": "kanop-test",
+      "name": "Kanop test"
+    }
+  },
+  "commit_status": {
+    "name": "Unit tests",
+    "description": "Build started",
+    "state": "INPROGRESS",
+    "key": "pipelines",
+    "url": "https://ci.example.test/builds/KAN/BUILD-7",
+    "type": "build",
+    "created_on": "2026-11-23T08:12:00.547563+00:00",
+    "updated_on": "2026-11-23T08:12:00.547563+00:00",
+    "links": {
+      "commit": {
+        "href": "https://api.bitbucket.org/2.0/repositories/kanop-test/backend/commit/a1b2c3d4e5f60718293a4b5c6d7e8f9012345678"
+      },
+      "self": {
+        "href": "https://api.bitbucket.org/2.0/repositories/kanop-test/backend/commit/a1b2c3d4e5f60718293a4b5c6d7e8f9012345678/statuses/build/pipelines"
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Segmented tabs do not wrap and squeeze their labels when short of room: the host scrolls sideways
+// on a phone instead, and Taiga's fade (tuiFade, which hides the scrollbar) shows there is more.
+// Block, not inline: an inline element does not scroll.
+:host {
+  display: block;
+  align-self: flex-start;
+  max-inline-size: 100%;
+}
+
+.tabs {
+  min-inline-size: max-content;
+}

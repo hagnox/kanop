@@ -1,0 +1,91 @@
+@if (canCreate()) {
+  <kn-story-task-generate
+    class="generate"
+    [projectId]="projectId()"
+    [storyId]="storyId()"
+    [templateId]="templateId()"
+    (generated)="onAdded()"
+  />
+}
+
+@if (loading()) {
+  <div class="kn-skeleton-list" role="status" data-testid="kn-story-tasks-loading">
+    <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+    <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+  </div>
+} @else if (failed()) {
+  <p class="muted" role="alert" data-testid="kn-story-tasks-error">
+    {{ 'common.loadFailed' | transloco }}
+  </p>
+} @else if (tasks().length === 0) {
+  <p class="muted" data-testid="kn-story-tasks-empty">
+    {{ (canCreate() ? 'details.tasks.emptyEditable' : 'details.tasks.empty') | transloco }}
+  </p>
+} @else {
+  <ul class="tasks" data-testid="kn-story-tasks-list">
+    @for (task of tasks(); track task.id) {
+      <li class="task" [attr.data-testid]="rowId(task)">
+        <span class="uid"><kn-own-color-mark [color]="ownColor(task.color)" />#{{ task.uid }}</span>
+        <button
+          type="button"
+          class="name"
+          tuiHintOverflow
+          [attr.data-testid]="rowId(task) + '-open'"
+          (click)="opened.emit(task)"
+        >
+          {{ task.name }}
+        </button>
+        <span class="state">
+          <kn-task-state [task]="task" [testId]="rowId(task)" />
+          @if (canAdvance() && nextState(task); as next) {
+            <button
+              tuiIconButton
+              type="button"
+              size="xs"
+              appearance="flat"
+              iconStart="@tui.arrow-right"
+              [attr.data-testid]="rowId(task) + '-advance'"
+              [tuiHint]="
+                'details.tasks.moveTo' | transloco: { state: ('board.state.' + next | transloco) }
+              "
+              (click)="advance(task, next)"
+            >
+              {{
+                'details.tasks.moveTo' | transloco: { state: ('board.state.' + next | transloco) }
+              }}
+            </button>
+          }
+        </span>
+        <div class="meta">
+          <kn-user-avatar
+            size="xs"
+            class="responsible"
+            [user]="task.responsible"
+            [label]="
+              task.responsible ? userName(task.responsible) : ('board.task.unassigned' | transloco)
+            "
+            [tuiHint]="
+              task.responsible ? userName(task.responsible) : ('board.task.unassigned' | transloco)
+            "
+            [attr.data-testid]="rowId(task) + '-responsible'"
+          />
+          <span class="muted remaining">{{
+            task.estimation !== null
+              ? ('details.tasks.remaining'
+                | transloco: { value: (task.estimation | localizedNumber) })
+              : ''
+          }}</span>
+        </div>
+      </li>
+    }
+  </ul>
+}
+
+@if (canCreate()) {
+  <kn-story-task-create
+    class="create"
+    [projectId]="projectId()"
+    [storyId]="storyId()"
+    (created)="onAdded($event)"
+  />
+}

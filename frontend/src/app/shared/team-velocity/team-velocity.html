@@ -1,0 +1,6 @@
+@let value = velocity();
+@if (value !== null) {
+  {{ 'teams.editor.velocityValue' | transloco: { value: (value | localizedNumber) } }}
+} @else {
+  <span class="none">{{ 'teams.editor.noVelocity' | transloco }}</span>
+}

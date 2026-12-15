@@ -1,0 +1,57 @@
+<form
+  appearance="floating"
+  tuiCardLarge
+  tuiForm="m"
+  novalidate
+  [attr.data-testid]="testIds() + '-form'"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+  <header tuiHeader>
+    <h1 tuiTitle>
+      {{ texts() + '.title' | transloco }}
+      <span tuiSubtitle>{{ texts() + '.subtitle' | transloco }}</span>
+    </h1>
+  </header>
+
+  @if (sent()) {
+    <div
+      appearance="positive"
+      tuiNotification
+      role="status"
+      [attr.data-testid]="testIds() + '-confirmation'"
+    >
+      {{ texts() + '.confirmation' | transloco }}
+    </div>
+  } @else {
+    <ng-content select="[knNotice]" />
+
+    <tui-textfield>
+      <label tuiLabel>{{ texts() + '.email' | transloco }}<span aria-hidden="true"> *</span></label>
+      <input
+        autocomplete="email"
+        formControlName="email"
+        required
+        tuiInput
+        type="email"
+        [attr.data-testid]="testIds() + '-email-input'"
+      />
+    </tui-textfield>
+    <tui-error [error]="emailError()" />
+
+    <footer>
+      <button
+        tuiButton
+        type="submit"
+        [attr.data-testid]="testIds() + '-submit-button'"
+        [loading]="loading()"
+      >
+        {{ texts() + '.submit' | transloco }}
+      </button>
+    </footer>
+  }
+
+  <p class="alt">
+    <ng-content />
+  </p>
+</form>

@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/standalone-page';
+
+.page {
+  @include standalone-page.page;
+}
+
+form {
+  inline-size: 100%;
+  max-inline-size: 26rem;
+}
+
+.alt {
+  margin: 0;
+  text-align: center;
+}
+
+.separator {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+
+  &::before,
+  &::after {
+    flex: 1;
+    border-block-start: 1px solid var(--tui-border-normal);
+    content: '';
+  }
+}
+
+.sso {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}

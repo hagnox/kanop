@@ -1,0 +1,19 @@
+{
+  "name": "crm-webhook-b64",
+  "path": "hooks/crm-b64",
+  "methods": [
+    "POST"
+  ],
+  "auth": {
+    "type": "hmac",
+    "header": "X-Signature",
+    "encoding": "base64",
+    "secret": "${WEBHOOK_SECRET_B64}",
+    "timestampHeader": "X-Timestamp",
+    "toleranceSeconds": 300
+  },
+  "runAs": "hookbot",
+  "script": {
+    "source": "export default function () { return { status: 202, body: {} }; }"
+  }
+}

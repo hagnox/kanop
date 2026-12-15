@@ -1,0 +1,10 @@
+{
+  "name": "write-in-sync",
+  "on": "story.updated",
+  "mode": "sync",
+  "runAs": "hookbot",
+  "filter": { "projectKeys": ["SCRRO"] },
+  "script": {
+    "source": "export default function (input, kanop) { kanop.comments.add(input.projectKey, 'STORY', input.story.id, 'from sync'); }"
+  }
+}

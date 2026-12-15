@@ -1,0 +1,7 @@
+{
+  "name": "invalid-syntax",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "script": { "source": "export default function ( {" }
+}

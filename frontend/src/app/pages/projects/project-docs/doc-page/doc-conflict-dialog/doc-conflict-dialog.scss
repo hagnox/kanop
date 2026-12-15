@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.content {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.choices {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  color: var(--tui-text-secondary);
+}
+
+.footer {
+  flex-wrap: wrap;
+}

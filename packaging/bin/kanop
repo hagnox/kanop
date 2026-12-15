@@ -1,0 +1,46 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-only
+# Starts Kanop from an unpacked release archive. Arguments are passed to the application, for example
+# --spring.mail.host=smtp.example.org.
+#
+# Settings come from the environment and from the file KANOP_ENV_FILE (default: config/kanop.env next to
+# this folder). The file is read like docker --env-file reads it: one NAME=value per line, taken as is
+# (no quotes, no expansion), lines starting with # and blank lines skipped. Its values replace those of the
+# environment. JAVA_HOME selects the Java 25 runtime, JAVA_OPTS adds JVM options.
+set -eu
+
+home=$(cd "$(dirname "$0")/.." && pwd)
+env_file=${KANOP_ENV_FILE:-$home/config/kanop.env}
+
+if [ -f "$env_file" ]; then
+  number=0
+  while IFS= read -r line || [ -n "$line" ]; do
+    number=$((number + 1))
+    line=${line%"$(printf '\r')"}
+    case $line in
+      '' | '#'*) continue ;;
+    esac
+    name=${line%%=*}
+    case $name in
+      "$line" | '' | [0-9]* | *[!A-Za-z0-9_]*)
+        # The line itself is not printed: it may hold a password.
+        echo "kanop: $env_file line $number: not a NAME=value line" >&2
+        exit 2
+        ;;
+    esac
+    export "$name=${line#*=}"
+  done < "$env_file"
+fi
+
+# Same default as the Docker image: the prod profile is always on, other profiles are added with
+# SPRING_PROFILES_ACTIVE.
+export SPRING_PROFILES_INCLUDE="${SPRING_PROFILES_INCLUDE:-prod}"
+
+java=java
+if [ -n "${JAVA_HOME:-}" ]; then
+  java=$JAVA_HOME/bin/java
+fi
+
+# JAVA_OPTS is split on spaces on purpose, like other Java launchers.
+# shellcheck disable=SC2086
+exec "$java" ${JAVA_OPTS:-} -jar "$home/lib/kanop.jar" "$@"

@@ -1,0 +1,48 @@
+@if (followers(); as followers) {
+  <ng-template #hint>
+    <div data-testid="kn-story-follow-hint">
+      <strong>{{ title() }}</strong>
+      <div>{{ detail() }}</div>
+    </div>
+  </ng-template>
+
+  <span class="kn-visually-hidden" data-testid="kn-story-follow-summary" [id]="summaryId()"
+    >{{ title() }}. {{ detail() }}</span
+  >
+
+  @if (writable()) {
+    <button
+      tuiIconButton
+      appearance="flat"
+      size="s"
+      type="button"
+      data-testid="kn-story-follow-button"
+      [iconStart]="followers.following ? '@tui.star-filled' : '@tui.star'"
+      [attr.aria-pressed]="followers.following"
+      [attr.aria-busy]="busy()"
+      [attr.aria-label]="'followers.follow' | transloco"
+      [attr.aria-describedby]="summaryId()"
+      [tuiHint]="hint"
+      (click)="toggle()"
+    >
+      {{ 'followers.follow' | transloco }}
+    </button>
+    <span class="count" aria-hidden="true" data-testid="kn-story-follow-count">{{
+      followers.count
+    }}</span>
+  } @else {
+    <span
+      class="readonly"
+      tabindex="0"
+      role="group"
+      data-testid="kn-story-follow-readonly"
+      [attr.aria-labelledby]="summaryId()"
+      [tuiHint]="hint"
+    >
+      <tui-icon icon="@tui.users" aria-hidden="true" />
+      <span class="count" aria-hidden="true" data-testid="kn-story-follow-count">{{
+        followers.count
+      }}</span>
+    </span>
+  }
+}

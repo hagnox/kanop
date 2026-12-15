@@ -1,0 +1,33 @@
+<section class="retention" data-testid="kn-audit-retention">
+  <header tuiHeader="h6">
+    <h2 tuiTitle>
+      {{ 'admin.audit.retention.title' | transloco }}
+      <span tuiSubtitle>{{ 'admin.audit.retention.intro' | transloco }}</span>
+    </h2>
+  </header>
+  <form class="row" (ngSubmit)="save()">
+    <tui-textfield tuiTextfieldSize="m" class="days" [tuiSkeleton]="saved() === null">
+      <label tuiLabel>{{ 'admin.audit.retention.days' | transloco }}</label>
+      <input
+        tuiInputNumber
+        name="days"
+        data-testid="kn-audit-retention-input"
+        [min]="min"
+        [max]="max"
+        [ngModel]="days()"
+        (ngModelChange)="days.set($event)"
+      />
+    </tui-textfield>
+    <button
+      tuiButton
+      appearance="secondary"
+      size="m"
+      type="submit"
+      data-testid="kn-audit-retention-save-button"
+      [disabled]="!valid(days()) || days() === saved()"
+      [loading]="saving()"
+    >
+      {{ 'common.save' | transloco }}
+    </button>
+  </form>
+</section>

@@ -1,0 +1,93 @@
+<span
+  knAppTheme
+  class="anchor"
+  tuiDropdownRole="dialog"
+  [tuiDropdown]="list"
+  [tuiDropdownOpen]="open()"
+  (tuiDropdownOpenChange)="toggle($event)"
+>
+  <button
+    #trigger
+    tuiButton
+    tuiChevron
+    tuiTheme="dark"
+    type="button"
+    appearance="flat-grayscale"
+    size="s"
+    data-testid="kn-project-switcher-button"
+    [attr.aria-label]="
+      project()
+        ? ('project.switcher.buttonIn' | transloco: { key: project()!.pkey, name: project()!.name })
+        : null
+    "
+  >
+    {{ 'project.switcher.label' | transloco }}
+  </button>
+</span>
+
+<ng-template #list>
+  <div class="panel" data-testid="kn-project-switcher-panel">
+    <p #label="knPopupLabel" knPopupLabel class="header" data-testid="kn-project-switcher-header">
+      @if (page()) {
+        {{
+          'project.switcher.headerPage' | transloco: { page: 'project.tabs.' + page() | transloco }
+        }}
+      } @else {
+        {{ 'project.switcher.header' | transloco }}
+      }
+    </p>
+    @if (rows(); as rows) {
+      <tui-data-list size="l" [attr.aria-labelledby]="label.id">
+        @for (row of rows; track row.id) {
+          <button
+            tuiOption
+            type="button"
+            class="row"
+            [tuiAutoFocus]="row.id === currentId()"
+            [attr.aria-current]="row.id === currentId() ? 'true' : null"
+            [attr.data-testid]="'kn-project-switcher-option-' + row.id"
+            (click)="choose(row)"
+          >
+            <span class="key">{{ row.pkey }}</span>
+            <span class="name" tuiHintOverflow>{{ row.name }}</span>
+            @if (row.privateProject) {
+              <tui-icon
+                icon="@tui.lock"
+                class="lock"
+                [attr.data-testid]="'kn-project-switcher-private-' + row.id"
+              />
+              <span class="kn-visually-hidden">{{ 'project.switcher.private' | transloco }}</span>
+            }
+            @if (row.id === currentId()) {
+              <tui-icon
+                icon="@tui.check"
+                class="check"
+                [attr.data-testid]="'kn-project-switcher-current-' + row.id"
+              />
+            }
+          </button>
+        }
+        <hr />
+        <a tuiOption routerLink="/projects" data-testid="kn-project-switcher-all" (click)="close()">
+          {{ 'project.switcher.all' | transloco }}
+        </a>
+      </tui-data-list>
+    } @else if (failed()) {
+      <div class="state" role="alert" data-testid="kn-project-switcher-error">
+        <p>{{ 'common.loadFailed' | transloco }}</p>
+        <button
+          appearance="secondary"
+          size="s"
+          tuiButton
+          type="button"
+          data-testid="kn-project-switcher-retry-button"
+          (click)="load()"
+        >
+          {{ 'common.retry' | transloco }}
+        </button>
+      </div>
+    } @else {
+      <tui-loader class="state" size="m" data-testid="kn-project-switcher-loading" />
+    }
+  </div>
+</ng-template>

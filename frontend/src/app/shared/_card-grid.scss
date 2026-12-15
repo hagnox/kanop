@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Grid of link cards of the list pages (projects, documentation spaces).
+@mixin grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@mixin card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  block-size: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+@mixin badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}

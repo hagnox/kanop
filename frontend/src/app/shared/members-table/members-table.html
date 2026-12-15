@@ -1,0 +1,86 @@
+@let prefix = testIdPrefix();
+@let keys = labels();
+<div class="scroll">
+  <table
+    tuiTable
+    class="table kn-stacked-table"
+    [attr.data-testid]="prefix + '-table'"
+    [columns]="canManage() ? ['user', 'role', 'actions'] : ['user', 'role']"
+  >
+    <thead>
+      <tr>
+        <th tuiTh>{{ 'common.member' | transloco }}</th>
+        <th tuiTh class="role-column">{{ keys + '.role' | transloco }}</th>
+        @if (canManage()) {
+          <th tuiTh class="actions-column">
+            <span class="kn-visually-hidden">{{ keys + '.actions' | transloco }}</span>
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody tuiTbody [data]="members()">
+      @for (row of rows(); track row.key) {
+        @let member = row.member;
+        <tr [attr.data-testid]="prefix + '-row-' + member.user.username">
+          <td tuiTd>
+            <kn-member-cell [testIdPrefix]="prefix" [user]="member.user" />
+          </td>
+          <td tuiTd [attr.data-label]="keys + '.role' | transloco">
+            @if (canManage() && member.user.id !== protectedUserId()) {
+              <div class="role-field">
+                <tui-textfield
+                  tuiChevron
+                  tuiDropdownLimitWidth="min"
+                  tuiTextfieldSize="s"
+                  [tuiTextfieldCleaner]="false"
+                  [stringify]="roleLabel()"
+                >
+                  <input
+                    tuiSelect
+                    [attr.aria-label]="keys + '.roleOf' | transloco: { name: member.user.username }"
+                    [attr.data-testid]="prefix + '-role-select-' + member.user.username"
+                    [disabled]="busy()"
+                    [ngModel]="member.role"
+                    (ngModelChange)="changeRole(member, $event)"
+                  />
+                  <tui-data-list-wrapper *tuiDropdown [items]="roles()" />
+                </tui-textfield>
+              </div>
+            } @else {
+              <span
+                class="role-text"
+                [attr.data-testid]="prefix + '-role-' + member.user.username"
+                >{{ roleLabel()(member.role) }}</span
+              >
+            }
+          </td>
+          @if (canManage()) {
+            <td tuiTd>
+              @if (member.user.id === protectedUserId()) {
+                <tui-icon
+                  icon="@tui.info"
+                  class="protected"
+                  [tuiTooltip]="keys + '.protected' | transloco"
+                  [attr.aria-label]="keys + '.protected' | transloco"
+                  [attr.data-testid]="prefix + '-protected-' + member.user.username"
+                />
+              } @else {
+                <button
+                  tuiButton
+                  appearance="action-destructive"
+                  size="s"
+                  type="button"
+                  [attr.data-testid]="prefix + '-remove-button-' + member.user.username"
+                  [disabled]="busy()"
+                  (click)="remove.emit(member)"
+                >
+                  {{ keys + '.remove' | transloco }}
+                </button>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

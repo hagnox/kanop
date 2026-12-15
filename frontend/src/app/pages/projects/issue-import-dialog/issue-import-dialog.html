@@ -1,0 +1,220 @@
+@if (repositories() === null && !repositoriesFailed()) {
+  <div class="kn-skeleton-list" role="status" data-testid="kn-issue-import-repositories-loading">
+    <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+    <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+  </div>
+} @else if (repositoriesFailed()) {
+  <tui-block-status size="m" role="alert" data-testid="kn-issue-import-repositories-error">
+    {{ 'common.loadFailed' | transloco }}
+  </tui-block-status>
+} @else if (repositoryIds().length === 0) {
+  <tui-block-status size="m" data-testid="kn-issue-import-no-repository">
+    <h4>{{ 'backlog.import.noRepositoryTitle' | transloco }}</h4>
+    {{ 'backlog.import.noRepository' | transloco }}
+  </tui-block-status>
+} @else {
+  <div class="filters">
+    <tui-textfield
+      tuiChevron
+      tuiTextfieldSize="m"
+      tuiDropdownLimitWidth="min"
+      class="repository"
+      [tuiTextfieldCleaner]="false"
+      [stringify]="repositoryLabel()"
+    >
+      <label tuiLabel>{{ 'backlog.import.repository' | transloco }}</label>
+      <input
+        tuiSelect
+        data-testid="kn-issue-import-repository-select"
+        [ngModel]="repositoryId()"
+        (ngModelChange)="chooseRepository($event)"
+      />
+      <tui-data-list-wrapper *tuiDropdown [items]="repositoryIds()" />
+    </tui-textfield>
+    <tui-segmented
+      size="m"
+      data-testid="kn-issue-import-state"
+      [attr.aria-label]="'backlog.import.state.label' | transloco"
+      [activeItemIndex]="stateIndex()"
+      (activeItemIndexChange)="chooseState($event)"
+    >
+      @for (state of states; track state) {
+        <button type="button" [attr.data-testid]="'kn-issue-import-state-' + state">
+          {{ 'backlog.import.state.' + state | transloco }}
+        </button>
+      }
+    </tui-segmented>
+    <form class="label" role="search" (ngSubmit)="applyLabel()">
+      <tui-textfield tuiTextfieldSize="m" iconStart="@tui.tag">
+        <label tuiLabel>{{ 'backlog.import.label' | transloco }}</label>
+        <input
+          tuiInput
+          autocomplete="off"
+          maxlength="255"
+          name="label"
+          data-testid="kn-issue-import-label-input"
+          [ngModel]="labelInput()"
+          (ngModelChange)="labelInput.set($event ?? '')"
+          (blur)="applyLabel()"
+        />
+      </tui-textfield>
+    </form>
+  </div>
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-issue-import-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  } @else if (errorCode(); as code) {
+    <tui-block-status size="m" role="alert" data-testid="kn-issue-import-error">
+      <h4>{{ 'backlog.import.loadFailed' | transloco }}</h4>
+      {{ errorText(code) }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-issue-import-retry-button"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (issues().length === 0) {
+    <tui-block-status size="m" data-testid="kn-issue-import-empty">
+      {{ (result()?.hasMore ? 'backlog.import.emptyPage' : 'backlog.import.empty') | transloco }}
+    </tui-block-status>
+  } @else {
+    <ul class="issues" data-testid="kn-issue-import-list">
+      @for (issue of issues(); track issue.number) {
+        <li
+          class="issue"
+          [class.imported]="issue.story !== null"
+          [attr.data-testid]="'kn-issue-import-issue-' + issue.number"
+        >
+          <label class="choice">
+            <input
+              tuiCheckbox
+              type="checkbox"
+              size="s"
+              [ngModel]="isSelected(issue)"
+              [disabled]="isDisabled(issue)"
+              [attr.data-testid]="'kn-issue-import-issue-' + issue.number + '-checkbox'"
+              (ngModelChange)="toggle(issue, $event)"
+            />
+            <span class="number">#{{ issue.number }}</span>
+            <span
+              class="title"
+              knClampHint
+              [attr.data-testid]="'kn-issue-import-issue-' + issue.number + '-title'"
+              >{{ issue.title }}</span
+            >
+          </label>
+          <span class="meta">
+            @if (issue.state === 'CLOSED') {
+              <span tuiBadge size="s" appearance="neutral" iconStart="@tui.circle-check">{{
+                'backlog.import.closed' | transloco
+              }}</span>
+            }
+            @for (name of labels(issue).shown; track name) {
+              <span tuiBadge size="s" appearance="neutral" class="tag" knClampHint>{{ name }}</span>
+            }
+            @if (labels(issue).more > 0) {
+              <span tuiBadge size="s" appearance="neutral">+{{ labels(issue).more }}</span>
+            }
+            @if (issue.story !== null) {
+              <span
+                tuiBadge
+                size="s"
+                appearance="info"
+                iconStart="@tui.check"
+                [attr.data-testid]="'kn-issue-import-issue-' + issue.number + '-imported'"
+                >{{ 'backlog.import.imported' | transloco: { id: storyKey(issue) } }}</span
+              >
+            }
+            @if (url(issue); as href) {
+              <a
+                tuiIconButton
+                size="xs"
+                appearance="flat"
+                iconStart="@tui.external-link"
+                target="_blank"
+                rel="noopener noreferrer"
+                [href]="href"
+                [attr.aria-label]="'backlog.import.openIssue' | transloco: { number: issue.number }"
+                [tuiHint]="'backlog.import.openIssue' | transloco: { number: issue.number }"
+                [attr.data-testid]="'kn-issue-import-issue-' + issue.number + '-link'"
+              ></a>
+            }
+          </span>
+        </li>
+      }
+    </ul>
+  }
+
+  <nav class="pager" [attr.aria-label]="'backlog.import.pages' | transloco">
+    <button
+      tuiButton
+      size="s"
+      appearance="flat"
+      type="button"
+      iconStart="@tui.chevron-left"
+      data-testid="kn-issue-import-previous-button"
+      [disabled]="page() === 1 || loading()"
+      (click)="previous()"
+    >
+      {{ 'backlog.import.previous' | transloco }}
+    </button>
+    <span data-testid="kn-issue-import-page">{{
+      'backlog.import.page' | transloco: { page: page() }
+    }}</span>
+    <button
+      tuiButton
+      size="s"
+      appearance="flat"
+      type="button"
+      iconEnd="@tui.chevron-right"
+      data-testid="kn-issue-import-next-button"
+      [disabled]="!result()?.hasMore || loading()"
+      (click)="next()"
+    >
+      {{ 'backlog.import.next' | transloco }}
+    </button>
+  </nav>
+}
+
+@if (importError(); as message) {
+  <p class="import-error" role="alert" data-testid="kn-issue-import-submit-error">{{ message }}</p>
+}
+
+<footer>
+  <span class="count" aria-live="polite" data-testid="kn-issue-import-selected">
+    @if (full()) {
+      {{ 'backlog.import.full' | transloco: { max: max } }}
+    } @else {
+      {{ 'backlog.import.selected' | transloco: { count: selectedCount() } }}
+    }
+  </span>
+  <button
+    tuiButton
+    appearance="secondary"
+    type="button"
+    data-testid="kn-issue-import-cancel-button"
+    (click)="cancel()"
+  >
+    {{ 'common.cancel' | transloco }}
+  </button>
+  <button
+    tuiButton
+    type="button"
+    data-testid="kn-issue-import-submit-button"
+    [disabled]="selectedCount() === 0"
+    [loading]="importing()"
+    (click)="submit()"
+  >
+    {{ 'backlog.import.submit' | transloco }}
+  </button>
+</footer>

@@ -1,0 +1,7 @@
+{
+  "name": "invalid-run-as",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "nobody",
+  "script": { "source": "export default function () {}" }
+}

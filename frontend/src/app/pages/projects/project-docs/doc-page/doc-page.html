@@ -1,0 +1,307 @@
+@switch (state()) {
+  @case ('loading') {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-doc-page-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      <div class="kn-skeleton-row skeleton-title" [tuiSkeleton]="'x'.repeat(20)"></div>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  }
+  @case ('failed') {
+    <tui-block-status size="m" role="alert" data-testid="kn-doc-page-error">
+      <h4>{{ 'common.loadFailed' | transloco }}</h4>
+      {{ 'errors.UNKNOWN' | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-doc-page-retry-button"
+        (click)="retry()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  }
+  @case ('missing') {
+    <kn-not-found-state
+      titleKey="docs.tree.notFoundTitle"
+      messageKey="errors.DOC_PAGE_NOT_FOUND"
+      messageTestId="kn-doc-page-not-found"
+      backLinkTestId="kn-doc-page-back"
+      backLabelKey="docs.tree.backToDocs"
+      [backLink]="backLink()"
+    />
+  }
+  @case ('ready') {
+    @if (page(); as page) {
+      <article
+        class="page"
+        data-testid="kn-doc-page"
+        [style.--kn-doc-stuck-header.px]="stuckHeader()"
+      >
+        <header
+          #header
+          tuiHeader
+          class="header"
+          data-testid="kn-doc-page-header"
+          [class.header_sticky]="writeMode() || editing()"
+          [class.header_editing]="editing()"
+        >
+          <hgroup tuiTitle class="heading">
+            <h3 class="title" data-testid="kn-doc-page-title">
+              @if (editing()) {
+                <span class="title-long">{{
+                  'docs.page.editing' | transloco: { title: page.title }
+                }}</span>
+                <span
+                  knClampHint
+                  aria-hidden="true"
+                  class="title-short"
+                  data-testid="kn-doc-page-title-short">{{
+                  page.title
+                }}</span>
+              } @else {
+                {{ page.title }}
+              }
+            </h3>
+            <p tuiSubtitle class="meta" data-testid="kn-doc-page-meta">
+              @if (codeLink()?.toReview && !editing()) {
+                <span
+                  tuiBadge
+                  appearance="warning"
+                  size="s"
+                  class="review-badge"
+                  data-testid="kn-doc-page-review-badge"
+                  >{{ 'docs.codeLink.badge' | transloco }}</span
+                >
+              }
+              {{ page.reference }} ·
+              @if (updated(); as updated) {
+                <time
+                  tabindex="0"
+                  tuiHintDescribe
+                  [attr.datetime]="updated.at"
+                  [tuiHint]="
+                    (editor() ? 'docs.tree.updatedBy' : 'docs.tree.updated')
+                      | transloco: { date: updated.exact, name: editor() }
+                  "
+                  >{{
+                    (editor() ? 'docs.tree.updatedBy' : 'docs.tree.updated')
+                      | transloco: { date: updated.when, name: editor() }
+                  }}</time
+                >
+              }
+            </p>
+          </hgroup>
+          <div tuiAccessories class="actions">
+            @if (editing()) {
+              <button
+                tuiButton
+                appearance="secondary"
+                size="s"
+                type="button"
+                data-testid="kn-doc-page-cancel-button"
+                [disabled]="saving()"
+                (click)="cancel()"
+              >
+                {{ 'common.cancel' | transloco }}
+              </button>
+              <button
+                tuiButton
+                appearance="primary"
+                size="s"
+                type="button"
+                iconStart="@tui.save"
+                data-testid="kn-doc-page-save-button"
+                [loading]="saving()"
+                (click)="save()"
+              >
+                {{ 'common.save' | transloco }}
+              </button>
+            } @else {
+              @if (writeMode()) {
+                <!-- Icon only here: three labelled buttons would push the title onto more lines. -->
+                <a
+                  tuiIconButton
+                  appearance="secondary"
+                  size="s"
+                  iconStart="@tui.history"
+                  tuiHintDescribe
+                  data-testid="kn-doc-page-history-link"
+                  [routerLink]="'history'"
+                  [attr.aria-label]="'docs.history.history' | transloco"
+                  [tuiHint]="'docs.history.history' | transloco"
+                >
+                  {{ 'docs.history.history' | transloco }}
+                </a>
+                <button
+                  tuiButton
+                  appearance="secondary"
+                  size="s"
+                  type="button"
+                  iconStart="@tui.file-code"
+                  data-testid="kn-doc-page-source-button"
+                  (click)="edit()"
+                >
+                  {{ 'docs.page.editSource' | transloco }}
+                </button>
+                <button
+                  tuiButton
+                  appearance="primary"
+                  size="s"
+                  type="button"
+                  iconStart="@tui.check"
+                  data-testid="kn-doc-page-done-button"
+                  (click)="leaveWriteMode()"
+                >
+                  {{ 'docs.page.done' | transloco }}
+                </button>
+              } @else {
+                <a
+                  tuiButton
+                  appearance="secondary"
+                  size="s"
+                  iconStart="@tui.history"
+                  data-testid="kn-doc-page-history-link"
+                  [routerLink]="'history'"
+                >
+                  {{ 'docs.history.history' | transloco }}
+                </a>
+                @if (canWrite()) {
+                  <button
+                    tuiButton
+                    appearance="secondary"
+                    size="s"
+                    type="button"
+                    iconStart="@tui.square-pen"
+                    data-testid="kn-doc-page-edit-button"
+                    (click)="enterWriteMode()"
+                  >
+                    {{ 'common.edit' | transloco }}
+                  </button>
+                }
+              }
+            }
+          </div>
+        </header>
+
+        @if (!editing()) {
+          <kn-doc-page-code-link
+            class="code-link"
+            [pageId]="page.id"
+            [writable]="canWrite()"
+            [editable]="writeMode() && codeLinksActive()"
+            [(link)]="codeLink"
+          />
+        }
+
+        @if (draft(); as draft) {
+          <kn-doc-page-editor
+            [page]="page"
+            [title]="draft.title"
+            [body]="draft.body"
+            [references]="references()"
+            [titleError]="titleError()"
+            [bodyError]="bodyError()"
+            (titleChange)="setTitle($event)"
+            (bodyChange)="setBody($event)"
+            [attachmentUrl]="attachmentUrl()"
+            [(attachments)]="attachments"
+            (picked)="addReference($event)"
+            (save)="save()"
+          >
+            @if (remote(); as change) {
+              <kn-remote-change-notice
+                knEditorNotice
+                testId="kn-doc-page-remote-change"
+                [oneLine]="true"
+                [change]="change"
+                (reload)="reloadDraft()"
+              />
+            }
+          </kn-doc-page-editor>
+        } @else {
+          @if (page.body.trim()) {
+            <kn-markdown-view
+              class="body kn-md_page"
+              data-testid="kn-doc-page-body"
+              [source]="page.body"
+              [references]="page.references"
+              [attachmentUrl]="attachmentUrl()"
+              [drawings]="drawings()"
+              [sectionEdit]="writeMode()"
+              [sectionAdd]="writeMode()"
+              [diagramEdit]="writeMode()"
+              [drawingEdit]="writeMode() && canDraw()"
+              [openParts]="writeMode() ? openParts() : []"
+              [partTemplate]="partEditor"
+              (headings)="showSections($event)"
+              (editSection)="editSection($event)"
+              (editIntro)="editIntro()"
+              (addSection)="addSection($event)"
+              (editDiagram)="editDiagram($event)"
+              (editDrawing)="editDrawing($event)"
+            />
+          } @else {
+            <tui-block-status size="m" data-testid="kn-doc-page-empty">
+              <h4>{{ 'docs.page.emptyTitle' | transloco }}</h4>
+              {{ (canWrite() ? 'docs.page.emptyWriter' : 'docs.page.emptyReader') | transloco }}
+              @if (canWrite()) {
+                <button
+                  tuiButton
+                  appearance="primary"
+                  size="s"
+                  type="button"
+                  iconStart="@tui.square-pen"
+                  data-testid="kn-doc-page-write-button"
+                  (click)="edit()"
+                >
+                  {{ 'docs.page.write' | transloco }}
+                </button>
+              }
+            </tui-block-status>
+          }
+          <kn-doc-page-comments [page]="page" [writable]="canComment()" />
+        }
+        <!-- Moved by the page view to the place of the section each one edits or adds. -->
+        <ng-template #partEditor let-key>
+          @if (editDraft(key); as draft) {
+            <kn-doc-section-inline-editor
+              [attr.data-part]="key"
+              [draft]="draft"
+              [page]="page"
+              [references]="references()"
+              [attachmentUrl]="attachmentUrl()"
+              [(attachments)]="attachments"
+              (picked)="addReference($event)"
+              (save)="saveDraft(draft)"
+              (cancel)="cancelDraft(draft)"
+            />
+          } @else if (addDraft(key); as draft) {
+            <kn-doc-section-add-editor
+              [attr.data-part]="key"
+              [draft]="draft"
+              [label]="addLabel(draft)"
+              [page]="page"
+              [references]="references()"
+              [attachmentUrl]="attachmentUrl()"
+              [(attachments)]="attachments"
+              (picked)="addReference($event)"
+              (save)="saveDraft(draft)"
+              (cancel)="cancelDraft(draft)"
+            />
+          }
+        </ng-template>
+        <kn-doc-page-attachments
+          [page]="page"
+          [writable]="canWrite()"
+          [editing]="editing()"
+          [(attachments)]="attachments"
+          (inserted)="insertInEditor($event)"
+        />
+      </article>
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schemas": [
+    "urn:ietf:params:scim:schemas:core:2.0:Group"
+  ],
+  "id": "{team:Engineering EMEA}",
+  "displayName": "Engineering EMEA",
+  "members": [
+    {
+      "value": "{user:jane.doe}",
+      "display": "jane.doe@okta.example"
+    }
+  ]
+}

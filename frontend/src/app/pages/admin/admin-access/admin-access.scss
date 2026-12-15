@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+
+  [tuiTitle] {
+    flex: 1;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+
+  [tuiHeader] {
+    flex: 1;
+    min-inline-size: 0;
+  }
+}
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.lock {
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--tui-text-secondary);
+}
+
+.control {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.state,
+.hint {
+  margin: 0;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}
+
+[tuiNotification][size='s'] {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+// A saving switch stays focusable, so it cannot be disabled; dim it instead.
+[tuiSwitch][aria-busy='true'] {
+  opacity: var(--tui-disabled-opacity);
+}

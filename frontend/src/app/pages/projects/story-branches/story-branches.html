@@ -1,0 +1,76 @@
+<div class="toolbar">
+  <p class="kn-section-hint hint">{{ 'devLinks.branches.hint' | transloco }}</p>
+  <button
+    tuiButton
+    size="s"
+    appearance="secondary"
+    type="button"
+    iconStart="@tui.git-branch-plus"
+    data-testid="kn-story-branches-create-button"
+    [loading]="creating()"
+    (click)="create()"
+  >
+    {{ 'devLinks.branches.create' | transloco }}
+  </button>
+</div>
+
+<div aria-live="polite">
+  @if (results().length > 0) {
+    <ul
+      class="results"
+      [attr.aria-label]="'devLinks.branches.results' | transloco"
+      data-testid="kn-story-branches-results"
+    >
+      @for (result of results(); track result.repositoryId) {
+        <li
+          class="result"
+          [attr.data-status]="result.status"
+          [attr.data-testid]="'kn-story-branch-' + result.repositoryId"
+        >
+          <tui-icon class="icon" icon="@tui.git-branch" aria-hidden="true" />
+          @if (url(result); as href) {
+            <a
+              class="branch"
+              tuiHintOverflow
+              target="_blank"
+              rel="noopener noreferrer"
+              [href]="href"
+              [attr.data-testid]="'kn-story-branch-' + result.repositoryId + '-name'"
+              >{{ result.branch }}</a
+            >
+          } @else {
+            <span
+              class="branch"
+              tuiHintOverflow
+              [attr.data-testid]="'kn-story-branch-' + result.repositoryId + '-name'"
+              >{{ result.branch }}</span
+            >
+          }
+          <span
+            tuiBadge
+            size="s"
+            class="status"
+            [appearance]="badge[result.status].appearance"
+            [iconStart]="badge[result.status].icon"
+            [attr.data-testid]="'kn-story-branch-' + result.repositoryId + '-status'"
+            >{{ 'devLinks.branches.status.' + result.status | transloco }}</span
+          >
+          <span
+            class="repository"
+            tuiHintOverflow
+            [attr.data-testid]="'kn-story-branch-' + result.repositoryId + '-repository'"
+            >{{ result.repositoryPath }}</span
+          >
+          @if (result.status === 'FAILED') {
+            <span
+              class="reason"
+              role="alert"
+              [attr.data-testid]="'kn-story-branch-' + result.repositoryId + '-reason'"
+              >{{ reason(result) }}</span
+            >
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>

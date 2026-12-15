@@ -1,0 +1,12 @@
+<kn-app-logo size="l" class="logo" data-testid="kn-login-brand-logo" [src]="logo()" />
+<header tuiHeader>
+  <h1 tuiTitle>
+    {{ 'login.title' | transloco }}
+    <span tuiSubtitle data-testid="kn-login-brand-welcome">{{
+      'login.subtitle' | transloco: { name: name() }
+    }}</span>
+  </h1>
+</header>
+@if (message()) {
+  <p class="message" data-testid="kn-login-brand-message">{{ message() }}</p>
+}

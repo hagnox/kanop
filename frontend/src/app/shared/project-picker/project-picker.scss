@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: block;
+}
+
+.empty {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  color: var(--tui-text-secondary);
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+// Taiga dims a disabled option as a whole: only the name is dimmed here, so that the reason stays readable.
+[tuiOption]:disabled,
+[tuiOption]:disabled .option {
+  opacity: 1;
+
+  .name {
+    opacity: var(--tui-disabled-opacity);
+  }
+}
+
+.reason {
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-xs);
+}

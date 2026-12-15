@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Layout of the inline template forms of the project settings (story and notes templates): a
+// heading row, an ordered list of rows (grip, number, fields, tools) and the action footer.
+// Plain rules: each form's own stylesheet `@use`s this file so they are scoped to it.
+:host {
+  display: block;
+  container-type: inline-size;
+  // A single form: it keeps a readable measure on wide screens, left-aligned (kanop-ux).
+  max-inline-size: var(--kn-page-width-narrow);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+// `tuiForm` pulls every `tui-error` up by one gap, which is right under a field that is a direct
+// child of the form; inside a cell (a grid or flex item) it overlapped the field above.
+.cell tui-error {
+  margin-block-start: 0;
+}
+
+.list-title {
+  margin: 0;
+  font: var(--tui-typography-heading-h6);
+}
+
+.muted {
+  margin: 0;
+  color: var(--tui-text-secondary);
+}
+
+.hint {
+  font: var(--tui-typography-body-s);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// border-box: the drag preview Taiga/CDK clones takes the row's box, which must be its real size.
+.item {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--tui-background-base);
+  border: 1px solid var(--tui-border-normal);
+  border-radius: var(--tui-radius-m);
+}
+
+// One line per row: grip, number, fields (the first takes the free width), tools. A narrow
+// container wraps the fields onto their own lines instead of squeezing them.
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  margin-inline-start: auto;
+}
+
+.grip,
+.position {
+  align-self: center;
+}
+
+.grip {
+  cursor: grab;
+  color: var(--tui-text-secondary);
+}
+
+.position {
+  min-inline-size: 1.25rem;
+  font-weight: bold;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+// Under the row's fields: the width of the grip and the number, and their gaps, measured at 60px.
+.indent {
+  margin-inline-start: 3.75rem;
+}
+
+// On a phone: grip, number and tools share the first line, every field then takes the full
+// width, and a row is a band between rules instead of a card inside the card.
+@container (max-width: 32rem) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .line > :not(.grip, .position, .tools) {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .indent {
+    margin-inline-start: 0;
+  }
+
+  .item {
+    padding-inline: 0;
+    background: none;
+    border-inline: none;
+    border-radius: 0;
+  }
+}

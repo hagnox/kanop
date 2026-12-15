@@ -1,0 +1,61 @@
+<div
+  class="table-wrap"
+  tabindex="0"
+  role="region"
+  [attr.aria-label]="'kanbanMetrics.finished' | transloco"
+>
+  <table
+    tuiTable
+    size="s"
+    class="table"
+    data-testid="kn-kanban-metrics-stories"
+    [columns]="columns"
+  >
+    <thead>
+      <tr>
+        <th tuiTh scope="col">{{ 'kanbanMetrics.columns.story' | transloco }}</th>
+        <th tuiTh scope="col">{{ 'kanbanMetrics.columns.inProgressAt' | transloco }}</th>
+        <th tuiTh scope="col">{{ 'kanbanMetrics.columns.doneAt' | transloco }}</th>
+        <th tuiTh scope="col">{{ 'kanbanMetrics.columns.cycleTime' | transloco }}</th>
+      </tr>
+    </thead>
+    <tbody tuiTbody [data]="stories()">
+      @for (story of stories(); track story.storyId) {
+        <tr [attr.data-testid]="'kn-kanban-metrics-story-' + story.uid">
+          <th tuiTd scope="row">
+            <a
+              tuiLink
+              class="story"
+              [routerLink]="link(story).commands"
+              [queryParams]="link(story).queryParams"
+              [attr.data-testid]="'kn-kanban-metrics-story-link-' + story.uid"
+            >
+              <span class="uid">{{ pkey() }}-{{ story.uid }}</span>
+              <span class="name" tuiHintOverflow>{{ story.name }}</span>
+            </a>
+          </th>
+          <td tuiTd class="date">
+            {{ story.inProgressAt ? (story.inProgressAt | dateTime: 'short') : '—' }}
+          </td>
+          <td tuiTd class="date">{{ story.doneAt | dateTime: 'short' }}</td>
+          <td
+            tuiTd
+            class="number"
+            [attr.data-testid]="'kn-kanban-metrics-story-cycle-' + story.uid"
+          >
+            @if (story.cycleTime !== null) {
+              {{
+                'kanbanMetrics.days'
+                  | pluralKey: story.cycleTime
+                  | transloco: { days: (story.cycleTime | localizedNumber) }
+              }}
+            } @else {
+              <span aria-hidden="true">—</span>
+              <span class="kn-visually-hidden">{{ 'kanbanMetrics.noCycleTime' | transloco }}</span>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

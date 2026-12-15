@@ -1,0 +1,17 @@
+{
+  "name": "http-big",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": {
+    "projectKeys": [
+      "BOXBIG"
+    ]
+  },
+  "retry": {
+    "max": 0
+  },
+  "script": {
+    "source": "export default function (input, kanop) { kanop.http.request({ url: 'http://local.example.test/big' }); }"
+  }
+}

@@ -1,0 +1,175 @@
+<section class="page" data-testid="kn-admin-audit-page">
+  <kn-page-header
+    [heading]="heading | transloco"
+    [subtitle]="'admin.audit.intro' | transloco"
+    [crumbs]="crumbs"
+  >
+    <ng-container ngProjectAs="[knPageActions]">
+      <button
+        tuiButton
+        tuiChevron
+        tuiDropdownAuto
+        tuiDropdownRole="menu"
+        appearance="secondary"
+        iconStart="@tui.download"
+        size="s"
+        type="button"
+        data-testid="kn-admin-audit-export-button"
+        [tuiDropdown]="exportMenu"
+      >
+        {{ 'admin.audit.export' | transloco }}
+      </button>
+      <ng-template #exportMenu>
+        <tui-data-list>
+          @for (item of exports(); track item.format) {
+            <a
+              tuiOption
+              download
+              role="menuitem"
+              [href]="item.url"
+              [attr.data-testid]="'kn-admin-audit-export-' + item.format"
+              >{{ 'admin.audit.exportAs.' + item.format | transloco }}</a
+            >
+          }
+        </tui-data-list>
+      </ng-template>
+    </ng-container>
+  </kn-page-header>
+
+  <div class="filters" role="search" [attr.aria-label]="'admin.filters' | transloco">
+    <tui-textfield iconStart="@tui.search" tuiTextfieldSize="m">
+      <label tuiLabel>{{ 'admin.audit.actor' | transloco }}</label>
+      <input
+        tuiInput
+        autocomplete="off"
+        enterkeyhint="search"
+        data-testid="kn-admin-audit-actor-input"
+        [ngModel]="actor()"
+        (ngModelChange)="actor.set($event ?? '')"
+      />
+    </tui-textfield>
+    <kn-filter-select
+      label="admin.audit.columns.action"
+      optionKeyPrefix="admin.audit.action."
+      testId="kn-admin-audit-action-filter"
+      [options]="actions"
+      [(value)]="action"
+    />
+    <kn-filter-select
+      label="admin.audit.columns.outcome"
+      optionKeyPrefix="admin.audit.outcome."
+      testId="kn-admin-audit-outcome-filter"
+      [options]="outcomes"
+      [(value)]="outcome"
+    />
+    <tui-textfield tuiTextfieldSize="m" class="date">
+      <label tuiLabel>{{ 'admin.audit.from' | transloco }}</label>
+      <input
+        tuiInputDate
+        data-testid="kn-admin-audit-from-input"
+        [max]="to()"
+        [ngModel]="from()"
+        (ngModelChange)="from.set($event)"
+      />
+      <tui-calendar *tuiDropdown />
+    </tui-textfield>
+    <tui-textfield tuiTextfieldSize="m" class="date">
+      <label tuiLabel>{{ 'admin.audit.to' | transloco }}</label>
+      <input
+        tuiInputDate
+        data-testid="kn-admin-audit-to-input"
+        [min]="from()"
+        [ngModel]="to()"
+        (ngModelChange)="to.set($event)"
+      />
+      <tui-calendar *tuiDropdown />
+    </tui-textfield>
+  </div>
+
+  @if (events.loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-admin-audit-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  } @else if (events.failureCode(); as code) {
+    <tui-block-status size="m" role="alert" data-testid="kn-admin-audit-error">
+      <h4>{{ 'common.loadFailed' | transloco }}</h4>
+      {{ 'errors.' + code | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-admin-audit-retry-button"
+        (click)="events.load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (events.items().length) {
+    <div class="scroll">
+      <table tuiTable class="table" data-testid="kn-admin-audit-table" [columns]="columns">
+        <thead>
+          <tr>
+            @for (column of columns; track column) {
+              <th tuiTh>{{ 'admin.audit.columns.' + column | transloco }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody tuiTbody [data]="events.items()">
+          @for (event of events.items(); track event.id) {
+            <tr [attr.data-testid]="'kn-admin-audit-row-' + event.id">
+              <td tuiTd>{{ event.occurredAt | dateTime }}</td>
+              <td tuiTd class="strong" data-testid="kn-admin-audit-actor">
+                {{ event.actorName ?? ('admin.audit.unknownActor' | transloco) }}
+              </td>
+              <td tuiTd data-testid="kn-admin-audit-action">
+                {{ 'admin.audit.action.' + event.action | transloco }}
+              </td>
+              <td tuiTd>
+                <span
+                  tuiBadge
+                  size="s"
+                  data-testid="kn-admin-audit-outcome"
+                  [appearance]="event.outcome === 'SUCCESS' ? 'positive' : 'negative'"
+                  >{{ 'admin.audit.outcome.' + event.outcome | transloco }}</span
+                >
+              </td>
+              <td tuiTd>
+                @if (event.targetType) {
+                  <span class="secondary">{{
+                    'admin.audit.targetType.' + event.targetType | transloco
+                  }}</span>
+                  {{ event.targetLabel }}
+                }
+              </td>
+              <td tuiTd>
+                @if (event.detail) {
+                  <span class="text secondary" tuiHintOverflow>{{ event.detail }}</span>
+                }
+              </td>
+              <td tuiTd class="mono">{{ event.ipAddress }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (events.pages() > 1) {
+      <div class="footer">
+        <tui-pagination
+          data-testid="kn-admin-audit-pagination"
+          [index]="events.page()"
+          [length]="events.pages()"
+          (indexChange)="events.load($event)"
+        />
+      </div>
+    }
+  } @else {
+    <tui-block-status size="m" data-testid="kn-admin-audit-empty">
+      <h4>{{ 'admin.audit.empty' | transloco }}</h4>
+    </tui-block-status>
+  }
+  <kn-audit-retention />
+</section>

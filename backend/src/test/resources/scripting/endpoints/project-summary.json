@@ -1,0 +1,18 @@
+{
+  "name": "project-summary",
+  "path": "projects/{projectKey}/summary",
+  "methods": [
+    "GET"
+  ],
+  "auth": {
+    "type": "kanop",
+    "roles": [
+      "PRODUCT_OWNER",
+      "SCRUM_MASTER"
+    ]
+  },
+  "runAs": "caller",
+  "script": {
+    "source": "export default function (input, kanop) { const project = kanop.projects.get(input.params.projectKey); return { status: 200, headers: { 'Cache-Control': 'no-store', 'Set-Cookie': 'x=1' }, body: { name: project.name, caller: input.caller } }; }"
+  }
+}

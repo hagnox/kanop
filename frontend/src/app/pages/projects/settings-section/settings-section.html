@@ -1,0 +1,47 @@
+@if (context.project(); as project) {
+  <kn-page-header
+    testId="kn-project-settings-title"
+    [heading]="heading() | transloco"
+    [subtitle]="hint ? (hint | transloco) : null"
+  />
+  @switch (section) {
+    @case ('team') {
+      <kn-project-team-settings [projectId]="project.id" />
+    }
+    @case ('columns') {
+      <kn-board-columns-editor
+        [board]="context.type()"
+        [projectId]="project.id"
+        [editable]="context.canConfigureBoards()"
+      />
+    }
+    @case ('templates') {
+      <kn-story-templates-editor
+        [projectId]="project.id"
+        [editable]="context.canManageStoryTemplates()"
+      />
+    }
+    @case ('notes-templates') {
+      <kn-notes-templates-editor
+        [projectId]="project.id"
+        [editable]="context.canManageNotesTemplates()"
+      />
+    }
+    @case ('tags') {
+      @if (context.canManageTags()) {
+        <kn-tag-catalog [projectId]="project.id" [editable]="true" />
+      }
+    }
+    @case ('actors') {
+      <kn-project-actors [projectId]="project.id" [editable]="context.canPlan()" />
+    }
+    @case ('apps') {
+      <kn-project-apps [projectId]="project.id" [editable]="context.canManageApps()" />
+    }
+    @case ('repositories') {
+      @if (context.canViewRepositories()) {
+        <kn-scm-settings [projectId]="project.id" [pkey]="project.pkey" />
+      }
+    }
+  }
+}

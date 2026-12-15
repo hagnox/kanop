@@ -1,0 +1,10 @@
+{
+  "name": "idm-unguarded",
+  "triggers": [
+    "schedule:0 0 6 1 1 *"
+  ],
+  "maxRemovals": -1,
+  "script": {
+    "file": "idm-sync.mjs"
+  }
+}

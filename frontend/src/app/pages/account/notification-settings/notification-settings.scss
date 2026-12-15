@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.notifications {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: var(--kn-page-padding);
+}
+
+.setting {
+  gap: 0.25rem;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.hint {
+  margin: 0;
+  padding-inline-start: 3.25rem;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}
+
+.note {
+  margin: 0;
+  max-inline-size: 40rem;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-s);
+}

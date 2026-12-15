@@ -1,0 +1,16 @@
+<tui-textfield
+  tuiChevron
+  tuiTextfieldAppearance="textfield"
+  tuiTextfieldSize="m"
+  [stringify]="stringify"
+>
+  <label tuiLabel>{{ label() | transloco }}</label>
+  <input
+    tuiComboBox
+    autocomplete="off"
+    [attr.data-testid]="testId()"
+    [formControl]="control"
+    [strict]="false"
+  />
+  <tui-data-list-wrapper *tuiDropdown [items]="candidates()" />
+</tui-textfield>

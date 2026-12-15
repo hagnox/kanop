@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/breakpoints';
+
+.container-actions {
+  display: contents;
+}
+
+.docs {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.body {
+  // 17rem at 1280 px: about 25 characters of a title beside its icon, chevron and menu.
+  --kn-docs-tree-width: clamp(17rem, 19vw, 20rem);
+  --kn-docs-outline-width: clamp(11rem, 12vw, 16rem);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  // Wide enough for the write-mode section outline, drawn 0.5rem outside the text.
+  gap: 2rem;
+  min-inline-size: 0;
+}
+
+.body_tree {
+  grid-template-columns: var(--kn-docs-tree-width) minmax(0, 1fr);
+}
+
+.body_outline {
+  grid-template-columns: minmax(0, 1fr) var(--kn-docs-outline-width);
+}
+
+.body_tree.body_outline {
+  grid-template-columns: var(--kn-docs-tree-width) minmax(0, 1fr) var(--kn-docs-outline-width);
+}
+
+// Both panels stay in view while a long page scrolls, each with its own scroll when longer.
+.panel {
+  position: sticky;
+  inset-block-start: calc(var(--kn-header-height) + var(--kn-window-bar-height) + 1rem);
+  max-block-size: calc(100vh - var(--kn-header-height) - var(--kn-window-bar-height) - 2rem);
+  overflow-y: auto;
+  min-inline-size: 0;
+}
+
+.panel_tree {
+  padding-inline-end: 0.75rem;
+  border-inline-end: 1px solid var(--tui-border-normal);
+}
+
+.content {
+  min-inline-size: 0;
+}
+
+.drawer {
+  inline-size: min(20rem, 85vw);
+}
+
+// The drawer's 1.5rem padding came on top of the chevron column: the rows started 56 px in, against
+// 32 px in the docked tree. The tree keeps 0.5rem from the drawer's edges, the room of the focus ring.
+.drawer kn-doc-tree {
+  margin-inline: -1rem;
+}
+
+@media #{breakpoints.$phone} {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    position: static;
+    max-block-size: none;
+  }
+}

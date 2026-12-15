@@ -1,0 +1,45 @@
+@if (context.project(); as project) {
+  <kn-sidebar
+    testId="kn-project-sidebar"
+    label="project.navigation"
+    [sections]="sections()"
+    [bottom]="bottom()"
+    [current]="current()"
+    [expanded]="expanded()"
+    [drawer]="drawer()"
+    (toggle)="toggle.emit()"
+  >
+    <header
+      knSidebarHeader
+      class="head"
+      data-testid="kn-project-sidebar-header"
+      [class.folded]="!expanded()"
+    >
+      <span
+        class="avatar"
+        aria-hidden="true"
+        tuiHintDirection="end"
+        [tuiHint]="expanded() ? null : project.name"
+        >{{ project.pkey.slice(0, 2) }}</span
+      >
+      <span class="identity">
+        <span class="name" tuiHintOverflow data-testid="kn-project-name">{{ project.name }}</span>
+        <span class="meta">
+          <span data-testid="kn-project-pkey">{{ project.pkey }}</span>
+          · {{ 'projects.type.' + context.type() | transloco }}
+        </span>
+      </span>
+      @if (project.archived) {
+        <span
+          tuiBadge
+          appearance="warning"
+          size="s"
+          iconStart="@tui.archive"
+          class="badge"
+          data-testid="kn-project-archived-badge"
+          >{{ 'projects.badge.archived' | transloco }}</span
+        >
+      }
+    </header>
+  </kn-sidebar>
+}

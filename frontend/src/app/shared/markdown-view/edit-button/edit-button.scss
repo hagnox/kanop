@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+// Only as write mode begins (MarkdownView sets the class): a button mounted again by a later
+// render shows at once.
+:host-context(.kn-md_entering) {
+  animation: kn-edit-button-in var(--tui-duration-fast, 0.15s) ease-in-out;
+}
+
+@keyframes kn-edit-button-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host-context(.kn-md_entering) {
+    animation: none;
+  }
+}

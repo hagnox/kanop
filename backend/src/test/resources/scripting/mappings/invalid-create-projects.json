@@ -1,0 +1,10 @@
+{
+  "name": "invalid-create-projects",
+  "triggers": [
+    "login"
+  ],
+  "createProjects": true,
+  "script": {
+    "file": "sso-groups.mjs"
+  }
+}

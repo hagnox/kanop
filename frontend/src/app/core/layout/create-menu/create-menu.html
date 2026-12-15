@@ -1,0 +1,38 @@
+@if (actions().length) {
+  <span
+    knAppTheme
+    class="anchor"
+    tuiDropdownAlign="start"
+    [tuiDropdown]="menu"
+    [(tuiDropdownOpen)]="open"
+  >
+    <button
+      tuiButton
+      tuiChevron
+      type="button"
+      size="s"
+      appearance="primary"
+      iconStart="@tui.plus"
+      tuiTheme="dark"
+      class="create"
+      data-testid="kn-shell-create-button"
+    >
+      <span [class.kn-visually-hidden]="compact()">{{ 'shell.create.button' | transloco }}</span>
+    </button>
+  </span>
+  <ng-template #menu>
+    <tui-data-list [attr.aria-label]="'shell.create.menu' | transloco">
+      @for (action of actions(); track action.id) {
+        <button
+          tuiOption
+          type="button"
+          [iconStart]="action.icon"
+          [attr.data-testid]="'kn-shell-create-' + action.id"
+          (click)="run(action)"
+        >
+          {{ action.label | transloco }}
+        </button>
+      }
+    </tui-data-list>
+  </ng-template>
+}

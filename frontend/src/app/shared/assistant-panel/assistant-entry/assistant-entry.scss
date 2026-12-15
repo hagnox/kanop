@@ -1,0 +1,75 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+.user {
+  display: flex;
+  justify-content: flex-end;
+  padding-inline-start: 2.5rem;
+}
+
+.bubble {
+  max-inline-size: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+// The answer is Markdown (lists, code): a block, not a one-line bubble.
+.assistant {
+  display: block;
+  white-space: normal;
+  margin-inline-end: 2.5rem;
+}
+
+.tool {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font: var(--tui-typography-body-s);
+  color: var(--tui-text-secondary);
+}
+
+.tool-icon {
+  flex: none;
+  inline-size: var(--kn-icon-s);
+  block-size: var(--kn-icon-s);
+  margin-block-start: 0.125rem;
+}
+
+[data-outcome='done'] .tool-icon {
+  color: var(--tui-status-positive);
+}
+
+[data-outcome='refused'],
+[data-outcome='failed'] {
+  color: var(--tui-text-negative);
+}
+
+.tool-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.tool-label,
+.tool-detail {
+  overflow-wrap: anywhere;
+}
+
+.tool-detail {
+  color: var(--tui-text-primary);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+
+.links a {
+  overflow-wrap: anywhere;
+}

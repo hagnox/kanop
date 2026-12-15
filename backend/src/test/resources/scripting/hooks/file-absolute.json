@@ -1,0 +1,17 @@
+{
+  "name": "file-absolute",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": {
+    "projectKeys": [
+      "BOXABS"
+    ]
+  },
+  "retry": {
+    "max": 0
+  },
+  "script": {
+    "file": "absolute.mjs"
+  }
+}

@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/template-list';
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.task-name,
+.task-repository {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-repository {
+  --t-gap: 0.125rem;
+  flex: 0 1 auto;
+  max-inline-size: 50%;
+}
+
+.description {
+  margin: 0 0 0.5rem;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

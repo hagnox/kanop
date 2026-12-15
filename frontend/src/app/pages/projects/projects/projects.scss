@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/breakpoints';
+
+@use '../../../shared/card-grid';
+
+.projects {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: var(--kn-page-padding);
+}
+
+.grid {
+  @include card-grid.grid;
+}
+
+.card {
+  @include card-grid.card;
+}
+
+.archived {
+  opacity: 0.6;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+  }
+}
+
+.pkey {
+  font-weight: bold;
+}
+
+.badges {
+  @include card-grid.badges;
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+
+  // tui-block-status puts a bottom margin on its buttons; the flex gap spaces them here.
+  > * {
+    margin: 0;
+  }
+
+  @media #{breakpoints.$phone} {
+    flex-direction: column;
+    align-items: stretch;
+    inline-size: 100%;
+  }
+}

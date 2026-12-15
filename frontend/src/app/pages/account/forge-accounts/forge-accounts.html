@@ -1,0 +1,52 @@
+<section class="forge-accounts" data-testid="kn-forge-accounts-page">
+  <kn-page-header
+    [heading]="heading | transloco"
+    [subtitle]="'forgeAccounts.subtitle' | transloco"
+    [crumbs]="crumbs"
+  />
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-forge-accounts-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  } @else if (failed()) {
+    <tui-block-status size="m" role="alert" data-testid="kn-forge-accounts-error">
+      <h4>{{ 'forgeAccounts.loadFailed' | transloco }}</h4>
+      {{ 'errors.' + failureCode() | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-forge-accounts-retry-button"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (entries().length) {
+    <ul class="list" data-testid="kn-forge-accounts-list">
+      @for (entry of entries(); track entry.connectionId) {
+        <li>
+          <kn-forge-account-row
+            [entry]="entry"
+            [busy]="busy() === entry.connectionId"
+            [serverError]="errorOf(entry)"
+            (linkRequested)="link(entry, $event)"
+            (unlinkRequested)="unlink(entry)"
+          />
+        </li>
+      }
+    </ul>
+  } @else {
+    <div appearance="outline-grayscale" tuiCardLarge="compact">
+      <tui-block-status size="m" data-testid="kn-forge-accounts-empty">
+        <h4>{{ 'forgeAccounts.empty.title' | transloco }}</h4>
+        {{ 'forgeAccounts.empty.hint' | transloco }}
+      </tui-block-status>
+    </div>
+  }
+</section>

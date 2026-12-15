@@ -1,0 +1,18 @@
+{
+  "name": "internal-elsewhere",
+  "path": "internal/elsewhere",
+  "methods": [
+    "GET"
+  ],
+  "auth": {
+    "type": "bearer-secret",
+    "secret": "${INTERNAL_TOKEN}",
+    "allowedIps": [
+      "10.1.2.3"
+    ]
+  },
+  "runAs": "hookbot",
+  "script": {
+    "source": "export default function () { return { status: 200, body: {} }; }"
+  }
+}

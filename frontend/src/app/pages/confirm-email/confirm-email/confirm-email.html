@@ -1,0 +1,45 @@
+<main class="page">
+  <kn-preferences-switch floating />
+  @if (state() === 'checking') {
+    <section
+      appearance="floating"
+      tuiCardLarge
+      class="card"
+      data-testid="kn-confirm-email-checking"
+    >
+      <tui-loader size="l" />
+      <p class="status" role="status">{{ 'confirmEmail.checking' | transloco }}</p>
+    </section>
+  } @else {
+    <section appearance="floating" tuiCardLarge class="card" data-testid="kn-confirm-email-result">
+      <header tuiHeader>
+        <h1 tuiTitle>{{ 'confirmEmail.title' | transloco }}</h1>
+      </header>
+      @if (state() === 'confirmed') {
+        <div
+          appearance="positive"
+          tuiNotification
+          role="status"
+          data-testid="kn-confirm-email-confirmed"
+        >
+          {{ 'confirmEmail.confirmed' | transloco }}
+        </div>
+      } @else {
+        <div
+          appearance="negative"
+          tuiNotification
+          role="alert"
+          data-testid="kn-confirm-email-error"
+          [attr.data-outcome]="state()"
+        >
+          {{ 'confirmEmail.' + state() | transloco }}
+        </div>
+      }
+      <footer>
+        <a routerLink="/profile" tuiButton data-testid="kn-confirm-email-profile-button">{{
+          'confirmEmail.toProfile' | transloco
+        }}</a>
+      </footer>
+    </section>
+  }
+</main>

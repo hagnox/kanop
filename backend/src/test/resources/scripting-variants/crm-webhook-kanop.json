@@ -1,0 +1,14 @@
+{
+  "name": "crm-webhook",
+  "path": "hooks/crm",
+  "methods": [
+    "POST"
+  ],
+  "auth": {
+    "type": "kanop"
+  },
+  "runAs": "caller",
+  "script": {
+    "source": "export default function (input) { return { status: 202, body: { caller: input.caller } }; }"
+  }
+}

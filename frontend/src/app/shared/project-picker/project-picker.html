@@ -1,0 +1,33 @@
+<tui-textfield multi tuiChevron [stringify]="projectLabel()">
+  <label tuiLabel>{{ label() }}</label>
+  <input
+    tuiInputChip
+    [formControl]="control()"
+    [placeholder]="control().value.length ? '' : allText()"
+    [attr.data-testid]="testId() + '-input'"
+  />
+  <tui-input-chip *tuiItem="let context" [tuiHint]="projectLabel()(context.item)" />
+  <tui-data-list *tuiDropdown tuiMultiSelectGroup>
+    @for (id of projectIds() | tuiFilterByInput; track id) {
+      @let reason = unavailable()(id);
+      <button
+        tuiOption
+        type="button"
+        [value]="id"
+        [disabled]="optionDisabled(id)"
+        [attr.data-testid]="testId() + '-option-' + id"
+      >
+        <span class="option">
+          <span class="name">{{ projectLabel()(id) }}</span>
+          @if (reason !== null) {
+            <small class="reason" [attr.data-testid]="testId() + '-reason-' + id">{{
+              reason
+            }}</small>
+          }
+        </span>
+      </button>
+    } @empty {
+      <span class="empty">{{ noneText() }}</span>
+    }
+  </tui-data-list>
+</tui-textfield>

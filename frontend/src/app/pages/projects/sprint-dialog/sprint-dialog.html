@@ -1,0 +1,107 @@
+<form
+  tuiForm="m"
+  novalidate
+  data-testid="kn-sprint-dialog-form"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+  <tui-textfield>
+    <label tuiLabel>{{ 'planning.fields.goal' | transloco }}</label>
+    <textarea
+      tuiAutoFocus
+      tuiTextarea
+      formControlName="goal"
+      data-testid="kn-sprint-dialog-goal-input"
+    ></textarea>
+  </tui-textfield>
+  <tui-error [error]="goalError()" data-testid="kn-sprint-dialog-goal-error" />
+
+  <tui-textfield>
+    <label tuiLabel
+      >{{ 'planning.fields.startDate' | transloco }}<span aria-hidden="true"> *</span></label
+    >
+    <input
+      tuiInputDate
+      formControlName="startDate"
+      required
+      data-testid="kn-sprint-dialog-start-input"
+      [min]="min"
+      [max]="max"
+      [readonly]="startLocked"
+      (input)="clearServerError()"
+    />
+    <tui-calendar *tuiDropdown />
+  </tui-textfield>
+  <tui-error [error]="startError()" data-testid="kn-sprint-dialog-start-error" />
+
+  <tui-textfield>
+    <label tuiLabel
+      >{{ 'planning.fields.endDate' | transloco }}<span aria-hidden="true"> *</span></label
+    >
+    <input
+      tuiInputDate
+      formControlName="endDate"
+      required
+      data-testid="kn-sprint-dialog-end-input"
+      [min]="min"
+      [max]="max"
+      [readonly]="datesLocked"
+      (input)="clearServerError()"
+    />
+    <tui-calendar *tuiDropdown />
+  </tui-textfield>
+  <tui-error [error]="endError()" data-testid="kn-sprint-dialog-end-error" />
+
+  @if (editing) {
+    <tui-textfield>
+      <label tuiLabel>{{ 'planning.fields.deliveredVersion' | transloco }}</label>
+      <input
+        tuiInput
+        autocomplete="off"
+        formControlName="deliveredVersion"
+        data-testid="kn-sprint-dialog-version-input"
+      />
+    </tui-textfield>
+    <tui-error [error]="versionError()" />
+
+    <tui-textfield>
+      <label tuiLabel>{{ 'planning.fields.doneDefinition' | transloco }}</label>
+      <textarea
+        tuiTextarea
+        formControlName="doneDefinition"
+        data-testid="kn-sprint-dialog-done-definition-input"
+      ></textarea>
+    </tui-textfield>
+    <tui-error [error]="doneDefinitionError()" />
+
+    <tui-textfield>
+      <label tuiLabel>{{ 'planning.fields.retrospective' | transloco }}</label>
+      <textarea
+        tuiTextarea
+        formControlName="retrospective"
+        data-testid="kn-sprint-dialog-retrospective-input"
+      ></textarea>
+    </tui-textfield>
+    <tui-error [error]="retrospectiveError()" />
+  }
+
+  <footer>
+    <button
+      tuiButton
+      appearance="secondary"
+      type="button"
+      data-testid="kn-sprint-dialog-cancel-button"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      tuiButton
+      type="submit"
+      data-testid="kn-sprint-dialog-submit-button"
+      [loading]="loading()"
+    >
+      {{ (editing ? 'common.save' : 'planning.sprints.create') | transloco }}
+    </button>
+  </footer>
+</form>

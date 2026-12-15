@@ -1,0 +1,107 @@
+<section class="page" data-testid="kn-admin-provisioning-page">
+  <kn-page-header
+    [heading]="heading | transloco"
+    [subtitle]="'admin.provisioning.intro' | transloco"
+    [crumbs]="crumbs"
+  />
+
+  <div class="layout">
+    <section
+      appearance="outline-grayscale"
+      tuiCardLarge="compact"
+      aria-labelledby="kn-admin-provisioning-connection-title"
+      data-testid="kn-admin-provisioning-connection"
+    >
+      <header tuiHeader="h6">
+        <h2 id="kn-admin-provisioning-connection-title" tuiTitle>
+          {{ 'admin.provisioning.connection.title' | transloco }}
+        </h2>
+      </header>
+      <dl class="facts">
+        <div>
+          <dt>{{ 'admin.provisioning.connection.url' | transloco }}</dt>
+          <dd class="url">
+            <code class="code" data-testid="kn-admin-provisioning-url">{{ scimUrl }}</code>
+            <button
+              appearance="secondary"
+              size="xs"
+              data-testid="kn-admin-provisioning-copy-url-button"
+              [tuiButtonCopy]="scimUrl"
+            >
+              {{ 'admin.provisioning.connection.copy' | transloco }}
+            </button>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'admin.provisioning.connection.authentication' | transloco }}</dt>
+          <dd>{{ 'admin.provisioning.connection.bearer' | transloco }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'admin.provisioning.connection.resources' | transloco }}</dt>
+          <dd data-testid="kn-admin-provisioning-resources">
+            {{ 'admin.provisioning.connection.resourceList' | transloco }}
+          </dd>
+        </div>
+      </dl>
+      <p class="hint">{{ 'admin.provisioning.connection.never' | transloco }}</p>
+    </section>
+
+    <section
+      appearance="outline-grayscale"
+      tuiCardLarge="compact"
+      aria-labelledby="kn-admin-provisioning-token-title"
+      data-testid="kn-admin-provisioning-token"
+    >
+      <header tuiHeader="h6">
+        <h2 id="kn-admin-provisioning-token-title" tuiTitle>
+          {{ 'admin.provisioning.token.title' | transloco }}
+        </h2>
+      </header>
+      <ol class="steps">
+        <li>
+          {{ 'admin.provisioning.token.create' | transloco }}
+          <a tuiLink data-testid="kn-admin-provisioning-tokens-link" [routerLink]="tokensPage">{{
+            'admin.provisioning.token.tokensPage' | transloco
+          }}</a>
+        </li>
+        <li>{{ 'admin.provisioning.token.paste' | transloco }}</li>
+        <li>{{ 'admin.provisioning.token.renew' | transloco }}</li>
+      </ol>
+      <p class="hint">{{ 'admin.provisioning.token.owner' | transloco }}</p>
+    </section>
+
+    <section
+      appearance="outline-grayscale"
+      tuiCardLarge="compact"
+      aria-labelledby="kn-admin-provisioning-mapping-title"
+      data-testid="kn-admin-provisioning-mapping"
+    >
+      <header tuiHeader="h6">
+        <h2 id="kn-admin-provisioning-mapping-title" tuiTitle>
+          {{ 'admin.provisioning.mapping.title' | transloco }}
+        </h2>
+      </header>
+      <p class="text">{{ 'admin.provisioning.mapping.text' | transloco }}</p>
+      <dl class="facts">
+        <div>
+          <dt>Entra ID</dt>
+          <dd><code class="code">mailNickname</code></dd>
+        </div>
+        <div>
+          <dt>Okta</dt>
+          <dd>{{ 'admin.provisioning.mapping.okta' | transloco }}</dd>
+        </div>
+      </dl>
+      @if (docs(); as docs) {
+        <a
+          tuiLink
+          target="_blank"
+          rel="noopener"
+          data-testid="kn-admin-provisioning-docs-link"
+          [href]="docs"
+          >{{ 'admin.provisioning.mapping.docs' | transloco }}</a
+        >
+      }
+    </section>
+  </div>
+</section>

@@ -1,0 +1,163 @@
+<section class="tokens" data-testid="kn-access-tokens-page">
+  <kn-page-header
+    [heading]="heading | transloco"
+    [subtitle]="'tokens.subtitle' | transloco"
+    [crumbs]="crumbs"
+  >
+    @if (!tokensOff()) {
+      <button
+        knPageActions
+        tuiButton
+        size="s"
+        type="button"
+        iconStart="@tui.plus"
+        data-testid="kn-access-tokens-create-button"
+        (click)="openCreate()"
+      >
+        {{ 'tokens.create.open' | transloco }}
+      </button>
+    }
+  </kn-page-header>
+
+  @if (tokensOff()) {
+    <p tuiNotification appearance="warning" size="m" data-testid="kn-access-tokens-off">
+      <span tuiTitle>
+        {{ 'tokens.off.title' | transloco }}
+        <span tuiSubtitle>{{ 'tokens.off.text' | transloco }}</span>
+      </span>
+    </p>
+  } @else if (mcpOff()) {
+    <p tuiNotification appearance="info" size="m" data-testid="kn-access-tokens-mcp-off">
+      {{ 'tokens.mcpOff' | transloco }}
+    </p>
+  }
+
+  @if (created(); as token) {
+    <kn-token-reveal
+      [token]="token"
+      [mcpUrl]="mcpUrl"
+      [mcpShown]="!mcpOff()"
+      (dismissed)="dismiss()"
+    />
+  }
+
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-access-tokens-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      @for (item of placeholders; track item) {
+        <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(60)"></div>
+      }
+    </div>
+  } @else if (failed()) {
+    <tui-block-status size="m" role="alert" data-testid="kn-access-tokens-error">
+      <h4>{{ 'tokens.loadFailed' | transloco }}</h4>
+      {{ 'errors.' + failureCode() | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-access-tokens-retry-button"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  } @else if (tokens().length) {
+    <ul class="list" data-testid="kn-access-tokens-list">
+      @for (token of tokens(); track token.id) {
+        <li
+          appearance="outline-grayscale"
+          tuiCardLarge="compact"
+          class="row"
+          [attr.data-testid]="'kn-access-tokens-row-' + token.id"
+        >
+          <div class="content">
+            <div class="main">
+              <span class="name" tuiHintOverflow data-testid="kn-access-tokens-name">{{
+                token.name
+              }}</span>
+              <span
+                tuiBadge
+                size="s"
+                data-testid="kn-access-tokens-status"
+                [appearance]="appearance(token)"
+                [attr.data-status]="status(token)"
+                [iconStart]="icon(token)"
+              >
+                {{ 'tokens.status.' + status(token) | transloco }}
+              </span>
+              @for (scope of token.scopes; track scope) {
+                <span
+                  tuiBadge
+                  size="s"
+                  data-testid="kn-access-tokens-scope"
+                  [appearance]="scope === 'kanop.mcp' && mcpOff() ? 'warning' : 'neutral'"
+                  [attr.data-scope]="scope"
+                  [attr.data-off]="scope === 'kanop.mcp' && mcpOff() ? '' : null"
+                  [title]="scope"
+                  >{{
+                    (scope === 'kanop.mcp' && mcpOff()
+                      ? 'tokens.scopeOff'
+                      : 'tokens.scopeNames.' + scope
+                    ) | transloco: { scope: ('tokens.scopeNames.' + scope | transloco) }
+                  }}</span
+                >
+              }
+            </div>
+            <dl class="dates" data-testid="kn-access-tokens-dates">
+              <div>
+                <dt>{{ 'tokens.limits.label' | transloco }}</dt>
+                <dd
+                  data-testid="kn-access-tokens-limits"
+                  [attr.data-level]="token.level"
+                  [title]="limitTitle(token) ?? ''"
+                >
+                  {{ limits(token) }}
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'tokens.created' | transloco }}</dt>
+                <dd data-testid="kn-access-tokens-created">{{ formatDate(token.createdAt) }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'tokens.expires' | transloco }}</dt>
+                <dd data-testid="kn-access-tokens-expires">{{ formatDate(token.expiresAt) }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'tokens.lastUsed' | transloco }}</dt>
+                <dd data-testid="kn-access-tokens-last-used">
+                  {{
+                    token.lastUsedAt
+                      ? formatDate(token.lastUsedAt)
+                      : ('tokens.neverUsed' | transloco)
+                  }}
+                </dd>
+              </div>
+            </dl>
+          </div>
+          @if (status(token) === 'active' || status(token) === 'suspended') {
+            <button
+              tuiButton
+              appearance="secondary-destructive"
+              size="s"
+              type="button"
+              class="revoke"
+              [attr.data-testid]="'kn-access-tokens-revoke-button-' + token.id"
+              (click)="revoke(token)"
+            >
+              {{ 'tokens.revoke' | transloco }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <div appearance="outline-grayscale" tuiCardLarge="compact">
+      <tui-block-status size="m" data-testid="kn-access-tokens-empty">
+        <h4>{{ 'tokens.empty.title' | transloco }}</h4>
+        {{ (mcpOff() ? 'tokens.empty.hintMcpOff' : 'tokens.empty.hint') | transloco }}
+      </tui-block-status>
+    </div>
+  }
+</section>

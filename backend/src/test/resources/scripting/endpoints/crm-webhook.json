@@ -1,0 +1,20 @@
+{
+  "name": "crm-webhook",
+  "path": "hooks/crm",
+  "methods": [
+    "POST"
+  ],
+  "auth": {
+    "type": "hmac",
+    "header": "X-Signature",
+    "prefix": "sha256=",
+    "secret": "${WEBHOOK_SECRET}",
+    "timestampHeader": "X-Timestamp",
+    "toleranceSeconds": 300
+  },
+  "runAs": "hookbot",
+  "maxBodyBytes": 256,
+  "script": {
+    "source": "export default function (input) { return { status: 202, body: { received: input.body.event, caller: input.caller } }; }"
+  }
+}

@@ -1,0 +1,89 @@
+<section
+  tuiCardLarge="compact"
+  appearance="outline-grayscale"
+  class="section"
+  id="kn-project-apps"
+  data-testid="kn-project-apps"
+>
+  @if (loading()) {
+    <div class="kn-skeleton-list" role="status" data-testid="kn-project-apps-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      <div class="kn-skeleton-row" [tuiSkeleton]="'x'.repeat(40)"></div>
+    </div>
+  } @else if (failed()) {
+    <p class="kn-section-hint" role="alert" data-testid="kn-project-apps-error">
+      {{ 'common.loadFailed' | transloco }}
+      <button
+        tuiButton
+        size="xs"
+        appearance="flat"
+        type="button"
+        data-testid="kn-project-apps-retry"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </p>
+  } @else if (apps().length === 0) {
+    <p class="kn-section-hint" data-testid="kn-project-apps-empty">
+      {{ 'apps.empty' | transloco }}
+    </p>
+  } @else {
+    @if (!editable()) {
+      <output tuiNotification appearance="info" size="s" data-testid="kn-project-apps-readonly">
+        {{ (archived() ? 'apps.archivedNotice' : 'apps.readonlyNotice') | transloco }}
+      </output>
+    }
+    <ul class="apps">
+      @for (app of apps(); track app.id) {
+        <li class="app" [attr.data-testid]="'kn-project-app-' + app.id">
+          <div class="summary">
+            <span class="name" [attr.data-testid]="'kn-project-app-' + app.id + '-name'">{{
+              'apps.' + app.id + '.name' | transloco
+            }}</span>
+            <span
+              tuiBadge
+              size="s"
+              [appearance]="state(app).appearance"
+              [attr.data-app-state]="state(app).key"
+              [attr.data-testid]="'kn-project-app-' + app.id + '-state'"
+              >{{ 'apps.state.' + state(app).key | transloco }}</span
+            >
+          </div>
+          <p class="kn-section-hint description">
+            {{ 'apps.' + app.id + '.description' | transloco }}
+          </p>
+          <footer class="footer">
+            @if (docs(app); as url) {
+              <a
+                tuiLink
+                target="_blank"
+                rel="noopener"
+                iconEnd="@tui.external-link"
+                [href]="url"
+                [attr.data-testid]="'kn-project-app-' + app.id + '-docs'"
+                ><span>{{ 'apps.docs' | transloco }}</span></a
+              >
+            }
+            @if (editable()) {
+              <button
+                tuiButton
+                size="s"
+                class="switch"
+                type="button"
+                [appearance]="app.enabled ? 'secondary' : 'primary'"
+                [loading]="switching() === app.id"
+                [attr.data-testid]="
+                  'kn-project-app-' + app.id + (app.enabled ? '-disable' : '-enable')
+                "
+                (click)="toggle(app)"
+              >
+                {{ (app.enabled ? 'apps.disable' : 'apps.enable') | transloco }}
+              </button>
+            }
+          </footer>
+        </li>
+      }
+    </ul>
+  }
+</section>

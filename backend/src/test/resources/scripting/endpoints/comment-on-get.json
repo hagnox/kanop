@@ -1,0 +1,15 @@
+{
+  "name": "comment-on-get",
+  "path": "projects/{projectKey}/stories/{storyId}/note",
+  "methods": [
+    "GET",
+    "POST"
+  ],
+  "auth": {
+    "type": "kanop"
+  },
+  "runAs": "caller",
+  "script": {
+    "source": "export default function (input, kanop) { kanop.comments.add(input.params.projectKey, 'STORY', Number(input.params.storyId), input.query.text); return { status: 200, body: {} }; }"
+  }
+}

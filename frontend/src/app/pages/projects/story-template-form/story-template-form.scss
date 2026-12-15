@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/template-form';
+
+.name {
+  flex: 1 1 12rem;
+}
+
+.estimation {
+  flex: 0 0 7rem;
+}
+
+.repository {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+
+// The list is at least as wide as the field and about 24rem (a group/project path), never wider
+// than the window; a longer path is ellipsized with a hint instead of widening the options.
+.repository-options {
+  min-inline-size: min(24rem, calc(100vw - 2rem));
+}

@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.card {
+  gap: 1rem;
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+
+  .user {
+    flex: 1 1 16rem;
+  }
+
+  .role {
+    flex: 0 1 14rem;
+    min-inline-size: 12rem;
+  }
+}
+
+.hint {
+  margin: 0;
+  color: var(--tui-text-secondary);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+// The editor column is narrow in the settings layout: with fixed columns the member column takes
+// what the role and the actions leave and the name ellipsizes (hinted), instead of the long names
+// widening the table past its card.
+.table {
+  table-layout: fixed;
+}
+
+.role-column {
+  inline-size: 8rem;
+}
+
+.actions-column {
+  inline-size: 7rem;
+}
+
+.center {
+  text-align: center;
+}

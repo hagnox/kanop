@@ -1,0 +1,22 @@
+@if (points().length === 0) {
+  <tui-block-status size="m" role="status" [attr.data-testid]="testid() + '-empty'">
+    <tui-icon icon="@tui.chart-column-stacked" tuiSlot="top" class="status-icon" />
+    {{ 'reports.cumulativeFlow.empty' | transloco }}
+  </tui-block-status>
+} @else {
+  <p class="scope" [attr.data-testid]="testid() + '-scope'">
+    {{ 'reports.cumulativeFlow.scope' | transloco }}
+  </p>
+  <kn-report-chart
+    kind="bar"
+    [stacked]="true"
+    [integer]="true"
+    [testid]="testid()"
+    [categories]="categories()"
+    [shortCategories]="shortCategories()"
+    [series]="series()"
+    [caption]="'reports.cumulativeFlow.label' | transloco"
+    [axisName]="'reports.axis.stories' | transloco"
+    [categoryName]="'reports.axis.sprint' | transloco"
+  />
+}

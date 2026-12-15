@@ -1,0 +1,77 @@
+<form tuiForm="m" novalidate data-testid="kn-tag-form" [formGroup]="form" (ngSubmit)="save()">
+  <div class="cell">
+    <tui-textfield [invalid]="!!nameError()">
+      <label tuiLabel
+        >{{ 'tags.catalog.name' | transloco }}<span aria-hidden="true"> *</span></label
+      >
+      <input
+        tuiInput
+        autocomplete="off"
+        formControlName="name"
+        required
+        data-testid="kn-tag-form-name-input"
+        [maxlength]="maxName"
+        (input)="clearNameTaken()"
+      />
+    </tui-textfield>
+    <tui-error [error]="nameError()" data-testid="kn-tag-form-name-error" />
+  </div>
+
+  <kn-color-picker
+    testId="kn-tag-form-color"
+    [control]="form.controls.color"
+    [label]="'tags.catalog.color' | transloco"
+    [palette]="palette"
+    [allowOther]="false"
+  />
+
+  <div class="cell">
+    <tui-textfield>
+      <label tuiLabel>{{ 'tags.catalog.description' | transloco }}</label>
+      <textarea
+        tuiTextarea
+        formControlName="description"
+        data-testid="kn-tag-form-description-input"
+        [minRows]="2"
+        [maxRows]="5"
+        [maxlength]="maxDescription"
+      ></textarea>
+    </tui-textfield>
+    <tui-error [error]="descriptionError()" />
+  </div>
+
+  @if (tag()) {
+    <div class="cell">
+      <label class="switch">
+        <input
+          tuiSwitch
+          type="checkbox"
+          size="s"
+          formControlName="archived"
+          aria-describedby="kn-tag-form-archived-hint"
+          data-testid="kn-tag-form-archived-switch"
+        />
+        <span>{{ 'tags.catalog.archived' | transloco }}</span>
+      </label>
+      <p class="kn-section-hint" id="kn-tag-form-archived-hint">
+        {{ 'tags.catalog.archivedHint' | transloco }}
+      </p>
+    </div>
+  }
+
+  <footer class="actions">
+    <button
+      tuiButton
+      size="m"
+      appearance="secondary"
+      type="button"
+      data-testid="kn-tag-form-cancel"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button tuiButton size="m" type="submit" data-testid="kn-tag-form-save" [loading]="saving()">
+      {{ 'common.save' | transloco }}
+    </button>
+  </footer>
+</form>

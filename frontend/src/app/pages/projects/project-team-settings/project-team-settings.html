@@ -1,0 +1,86 @@
+<section
+  tuiCardLarge="compact"
+  appearance="outline-grayscale"
+  class="card"
+  data-testid="kn-project-team-settings"
+>
+  @if (failed()) {
+    <p class="error" role="alert" data-testid="kn-project-team-error">
+      {{ 'project.team.loadFailed' | transloco }}
+      <button
+        tuiButton
+        appearance="flat"
+        size="s"
+        type="button"
+        data-testid="kn-project-team-retry-button"
+        (click)="load()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </p>
+  } @else if (team(); as team) {
+    <dl class="kn-facts">
+      <div class="kn-fact">
+        <dt>{{ 'project.team.name' | transloco }}</dt>
+        <dd data-testid="kn-project-team-name">
+          @if (canOpenTeam()) {
+            <a tuiLink [routerLink]="['/teams', team.id]">{{ team.name }}</a>
+          } @else {
+            {{ team.name }}
+          }
+        </dd>
+      </div>
+      <div class="kn-fact">
+        <dt>{{ 'teams.editor.owner' | transloco }}</dt>
+        <dd data-testid="kn-project-team-owner">
+          {{ label(team.owner) }}
+        </dd>
+      </div>
+      <div class="kn-fact">
+        <dt>{{ 'teams.editor.velocity' | transloco }}</dt>
+        <dd data-testid="kn-project-team-velocity">
+          <kn-team-velocity [velocity]="team.velocity" />
+        </dd>
+      </div>
+    </dl>
+
+    @if (canChange()) {
+      @if (targets().length) {
+        <div class="change">
+          <tui-textfield
+            tuiChevron
+            tuiTextfieldSize="m"
+            class="target"
+            [tuiTextfieldCleaner]="false"
+            [stringify]="targetLabel()"
+          >
+            <label tuiLabel>{{ 'project.team.target' | transloco }}</label>
+            <input
+              tuiSelect
+              data-testid="kn-project-team-select"
+              [ngModel]="target()"
+              (ngModelChange)="target.set($event)"
+            />
+            <tui-data-list-wrapper *tuiDropdown [items]="targets()" />
+          </tui-textfield>
+          <button
+            tuiButton
+            appearance="secondary"
+            size="m"
+            type="button"
+            data-testid="kn-project-team-change-button"
+            [disabled]="target() === null"
+            [loading]="busy()"
+            (click)="change()"
+          >
+            {{ 'project.team.change' | transloco }}
+          </button>
+        </div>
+      } @else {
+        <p class="kn-section-hint" data-testid="kn-project-team-no-target">
+          {{ 'project.team.noTarget' | transloco }}
+        </p>
+      }
+    }
+  }
+</section>

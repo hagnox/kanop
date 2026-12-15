@@ -1,0 +1,10 @@
+{
+  "name": "sso-groups",
+  "description": "Just-in-time memberships from the SSO groups claim",
+  "triggers": [
+    "login"
+  ],
+  "script": {
+    "file": "sso-groups.mjs"
+  }
+}

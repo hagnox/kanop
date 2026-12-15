@@ -1,0 +1,6 @@
+<ng-content />
+@if (open()) {
+  <tui-drawer class="drawer" data-testid="kn-details-drawer" [class.drawer_focus]="focus()">
+    <ng-content select="[knDetails]" />
+  </tui-drawer>
+}

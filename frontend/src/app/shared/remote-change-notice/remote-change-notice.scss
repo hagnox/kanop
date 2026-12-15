@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../visually-hidden';
+
+:host {
+  display: block;
+}
+
+:host(.one-line) {
+  container: kn-remote-notice / inline-size;
+}
+
+@container kn-remote-notice (max-inline-size: 36rem) {
+  .body {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  // Cut name: whole in the hint, and in the status read out.
+  .text {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // Still read out with the status; what it says is the rule of every form with edits kept.
+  .keep {
+    @include visually-hidden.visually-hidden;
+  }
+}

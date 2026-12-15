@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+.members {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+
+  .user {
+    flex: 1 1 16rem;
+  }
+
+  .role {
+    flex: 0 1 18rem;
+    min-inline-size: 14rem;
+  }
+}
+
+.row-role {
+  inline-size: 16rem;
+  max-inline-size: 100%;
+}
+
+.roles {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.none {
+  color: var(--tui-text-secondary);
+}
+
+.team-link {
+  margin-inline-start: 0.25rem;
+}
+
+.hint {
+  margin: 0;
+  color: var(--tui-text-secondary);
+}
+
+.scroll {
+  overflow-x: auto;
+}

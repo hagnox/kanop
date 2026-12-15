@@ -1,0 +1,188 @@
+<section class="info" data-testid="kn-profile-info-page">
+  <kn-page-header
+    [heading]="'profile.title' | transloco"
+    [subtitle]="'profile.info.intro' | transloco"
+  />
+
+  @if (user(); as user) {
+    <div appearance="outline-grayscale" tuiCardLarge="compact" class="card">
+      <div class="identity">
+        <kn-user-avatar size="l" [name]="displayName()" [user]="user" />
+        <div class="names">
+          <span class="name" data-testid="kn-profile-info-name">{{ displayName() }}</span>
+          <span class="username">
+            {{ 'profile.info.username' | transloco }}:
+            <span data-testid="kn-profile-info-username">{{ user.username }}</span>
+          </span>
+          @if (user.admin) {
+            <span
+              tuiBadge
+              appearance="info"
+              size="s"
+              iconStart="@tui.shield"
+              data-testid="kn-profile-info-admin-badge"
+              >{{ 'profile.info.administrator' | transloco }}</span
+            >
+          }
+        </div>
+      </div>
+
+      <form
+        tuiForm="m"
+        novalidate
+        class="kn-field-width"
+        data-testid="kn-profile-info-form"
+        [formGroup]="form"
+        (ngSubmit)="save()"
+      >
+        <div class="kn-form-row">
+          <div class="kn-form-field">
+            <tui-textfield>
+              <label tuiLabel
+                >{{ 'profile.info.firstName' | transloco
+                }}<span class="kn-required" aria-hidden="true"> *</span></label
+              >
+              <input
+                autocomplete="given-name"
+                formControlName="firstName"
+                required
+                tuiInput
+                data-testid="kn-profile-info-first-name-input"
+              />
+            </tui-textfield>
+            <tui-error [error]="errors().firstName" />
+          </div>
+          <div class="kn-form-field">
+            <tui-textfield>
+              <label tuiLabel
+                >{{ 'profile.info.lastName' | transloco
+                }}<span class="kn-required" aria-hidden="true"> *</span></label
+              >
+              <input
+                autocomplete="family-name"
+                formControlName="lastName"
+                required
+                tuiInput
+                data-testid="kn-profile-info-last-name-input"
+              />
+            </tui-textfield>
+            <tui-error [error]="errors().lastName" />
+          </div>
+        </div>
+
+        <tui-textfield>
+          <label tuiLabel
+            >{{ 'profile.info.email' | transloco
+            }}<span class="kn-required" aria-hidden="true"> *</span></label
+          >
+          <input
+            autocomplete="email"
+            formControlName="email"
+            required
+            tuiInput
+            type="email"
+            data-testid="kn-profile-info-email-input"
+            [readOnly]="emailLocked()"
+          />
+        </tui-textfield>
+        <tui-error [error]="errors().email" />
+        @if (user.pendingEmail; as pendingEmail) {
+          <div
+            appearance="info"
+            size="m"
+            tuiNotification
+            role="status"
+            data-testid="kn-profile-info-pending-email"
+          >
+            <div tuiTitle>
+              <span class="pending-address" data-testid="kn-profile-info-pending-email-text">{{
+                'profile.info.pendingTitle' | transloco: { email: pendingEmail }
+              }}</span>
+              <span tuiSubtitle>{{ 'profile.info.pendingHint' | transloco }}</span>
+              <span class="pending-actions">
+                <button
+                  appearance="secondary"
+                  size="s"
+                  tuiButton
+                  type="button"
+                  data-testid="kn-profile-info-pending-resend-button"
+                  [disabled]="pendingAction() === 'cancel'"
+                  [loading]="pendingAction() === 'resend'"
+                  (click)="resendEmailChange()"
+                >
+                  {{ 'profile.info.pendingResend' | transloco }}
+                </button>
+                <button
+                  appearance="flat"
+                  size="s"
+                  tuiButton
+                  type="button"
+                  data-testid="kn-profile-info-pending-cancel-button"
+                  [disabled]="pendingAction() === 'resend'"
+                  [loading]="pendingAction() === 'cancel'"
+                  (click)="cancelEmailChange()"
+                >
+                  {{ 'profile.info.pendingCancel' | transloco }}
+                </button>
+              </span>
+            </div>
+          </div>
+        }
+        @if (emailLocked()) {
+          <p class="note" data-testid="kn-profile-info-email-admin-hint">
+            {{ 'profile.info.emailByAdmin' | transloco }}
+          </p>
+        } @else if (emailChanged()) {
+          <tui-textfield>
+            <label tuiLabel
+              >{{ 'profile.info.currentPassword' | transloco
+              }}<span class="kn-required" aria-hidden="true"> *</span></label
+            >
+            <input
+              autocomplete="current-password"
+              formControlName="currentPassword"
+              required
+              tuiInput
+              type="password"
+              aria-describedby="kn-profile-info-current-password-hint"
+              data-testid="kn-profile-info-current-password-input"
+            />
+            <tui-icon tuiPassword />
+          </tui-textfield>
+          <tui-error
+            data-testid="kn-profile-info-current-password-error"
+            [error]="errors().currentPassword"
+          />
+          <p
+            class="note"
+            id="kn-profile-info-current-password-hint"
+            data-testid="kn-profile-info-current-password-hint"
+          >
+            {{ 'profile.info.currentPasswordHint' | transloco }}
+          </p>
+        }
+
+        <footer>
+          <button
+            tuiButton
+            type="submit"
+            data-testid="kn-profile-info-save-button"
+            [disabled]="!dirty()"
+            [loading]="saving()"
+          >
+            {{ 'common.save' | transloco }}
+          </button>
+        </footer>
+      </form>
+    </div>
+
+    <kn-profile-photo />
+
+    <p class="note" data-testid="kn-profile-info-security-hint">
+      {{ 'profile.info.securityHint' | transloco }}
+      <a tuiLink data-testid="kn-profile-info-security-link" [routerLink]="securityPage">{{
+        'profile.info.securityLink' | transloco
+      }}</a>
+    </p>
+  }
+</section>

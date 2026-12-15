@@ -1,0 +1,37 @@
+@switch (context.state()) {
+  @case ('ready') {
+    <kn-project-docs />
+  }
+  @case ('missing') {
+    <kn-not-found-state
+      titleKey="spaces.notFoundTitle"
+      messageKey="errors.DOC_SPACE_NOT_FOUND"
+      messageTestId="kn-space-not-found"
+      backLinkTestId="kn-space-back"
+      backLink="/spaces"
+      backLabelKey="spaces.backToSpaces"
+    />
+  }
+  @case ('failed') {
+    <tui-block-status size="m" role="alert" data-testid="kn-space-error">
+      <h4>{{ 'common.loadFailed' | transloco }}</h4>
+      {{ 'errors.UNKNOWN' | transloco }}
+      <button
+        tuiButton
+        appearance="secondary"
+        size="s"
+        type="button"
+        data-testid="kn-space-retry-button"
+        (click)="context.reload()"
+      >
+        {{ 'common.retry' | transloco }}
+      </button>
+    </tui-block-status>
+  }
+  @default {
+    <div class="loading" role="status" data-testid="kn-space-loading">
+      <span class="kn-visually-hidden">{{ 'common.loading' | transloco }}</span>
+      <h1 class="title" [tuiSkeleton]="'x'.repeat(20)"></h1>
+    </div>
+  }
+}

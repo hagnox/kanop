@@ -1,0 +1,17 @@
+{
+  "name": "http-userinfo",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": {
+    "projectKeys": [
+      "BOXUSER"
+    ]
+  },
+  "retry": {
+    "max": 0
+  },
+  "script": {
+    "source": "export default function (input, kanop) { kanop.http.request({ url: 'https://user:pass@crm.example.test/tickets' }); }"
+  }
+}

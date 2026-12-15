@@ -1,0 +1,17 @@
+{
+  "name": "huge-string",
+  "on": "story.created",
+  "mode": "async",
+  "runAs": "hookbot",
+  "filter": {
+    "projectKeys": [
+      "BOXSTR"
+    ]
+  },
+  "retry": {
+    "max": 0
+  },
+  "script": {
+    "source": "export default function () { return 'x'.repeat(20000000).length; }"
+  }
+}

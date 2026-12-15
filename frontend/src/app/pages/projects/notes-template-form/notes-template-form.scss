@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+@use '../../../shared/template-form';
+
+.type {
+  flex: 0 1 12rem;
+  min-inline-size: 9rem;
+}
+
+.tags {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+
+.section-texts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.code {
+  font-family: ui-monospace, monospace;
+}
+
+.help code {
+  overflow-wrap: anywhere;
+}

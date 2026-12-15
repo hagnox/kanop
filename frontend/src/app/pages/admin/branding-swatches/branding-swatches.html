@@ -1,0 +1,65 @@
+@if (palette()) {
+  <ul class="swatches" data-testid="kn-branding-swatches">
+    @for (swatch of swatches(); track swatch.id) {
+      <li tuiCell [attr.data-testid]="'kn-branding-swatch-' + swatch.id">
+        <span
+          aria-hidden="true"
+          class="sample"
+          [style.background]="swatch.background"
+          [style.color]="swatch.foreground"
+        >
+          @if (swatch.line) {
+            <span class="line" [style.background]="swatch.foreground"></span>
+          } @else {
+            Aa
+          }
+        </span>
+        <span tuiTitle>
+          {{ 'admin.branding.swatches.' + swatch.id + '.title' | transloco }}
+          <span tuiSubtitle>
+            <span class="hex" [attr.data-testid]="'kn-branding-swatch-' + swatch.id + '-color'">{{
+              swatch.color
+            }}</span>
+            ·
+            <span [attr.data-testid]="'kn-branding-swatch-' + swatch.id + '-ratio'">{{
+              'admin.branding.swatches.ratio'
+                | transloco
+                  : {
+                      ratio: swatch.ratio | localizedNumber,
+                      target: swatch.target | localizedNumber,
+                    }
+            }}</span>
+          </span>
+          <span tuiSubtitle [attr.data-testid]="'kn-branding-swatch-' + swatch.id + '-note'">{{
+            (swatch.adjusted === null
+              ? whiteText()
+                ? 'admin.branding.swatches.accent.white'
+                : 'admin.branding.swatches.accent.black'
+              : swatch.adjusted
+                ? 'admin.branding.swatches.' + swatch.id + '.adjusted'
+                : 'admin.branding.swatches.kept'
+            ) | transloco
+          }}</span>
+        </span>
+        @if (swatch.adjusted !== null) {
+          <span
+            size="m"
+            tuiBadge
+            [appearance]="swatch.adjusted ? 'info' : 'positive'"
+            [attr.data-testid]="'kn-branding-swatch-' + swatch.id + '-state'"
+            >{{
+              (swatch.adjusted
+                ? 'admin.branding.swatches.adjustedBadge'
+                : 'admin.branding.swatches.keptBadge'
+              ) | transloco
+            }}</span
+          >
+        }
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="kn-section-hint" data-testid="kn-branding-swatches-none">
+    {{ 'admin.branding.swatches.none' | transloco }}
+  </p>
+}

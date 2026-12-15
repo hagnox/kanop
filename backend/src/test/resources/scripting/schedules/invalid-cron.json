@@ -1,0 +1,8 @@
+{
+  "name": "invalid-cron",
+  "cron": "every day",
+  "runAs": "schedbot",
+  "script": {
+    "source": "export default function () {}"
+  }
+}

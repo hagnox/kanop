@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The logo, header and message are items of the card's form layout, spaced like its fields.
+:host {
+  display: contents;
+}
+
+.logo {
+  justify-content: center;
+}
+
+.message {
+  margin: 0;
+  color: var(--tui-text-secondary);
+  font: var(--tui-typography-body-m);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

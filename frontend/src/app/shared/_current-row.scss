@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The current entry of a navigation list (the sidebar's page, the open page of the docs tree):
+// tinted with the accent, with a bar at its start, so that it never reads as a hovered row.
+@mixin current-row {
+  background: color-mix(in srgb, var(--kn-accent) 14%, transparent);
+  // The accent text alone is 3.6:1 (light) / 4.1:1 (dark) on the tinted row; mixed with the
+  // theme's text colour it passes 4.5:1 in both.
+  color: color-mix(in srgb, var(--kn-accent-text) 70%, var(--tui-text-primary));
+  font-weight: 600;
+  box-shadow: inset var(--kn-nav-underline) 0 var(--kn-accent-line);
+}

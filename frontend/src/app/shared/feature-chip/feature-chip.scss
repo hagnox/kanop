@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+:host {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.chip {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  font-weight: 500;
+  // Keeps a chip of a colour close to the card's (white on light, black on dark) visible.
+  box-shadow: inset 0 0 0 1px var(--kn-card-band-line);
+}
+
+.name {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// A pill with the features' puzzle icon: never read as one of the square tags beside it. The
+// attribute matches Taiga's own size rule, which set a small radius.
+.chip[tuiChip] {
+  border-radius: 1rem;
+}

@@ -34,7 +34,7 @@
     "@taiga-ui/layout": "^5.31.0",
     "dompurify": "^3.5.0",
     "markdown-it": "^14.3.3",
-    "mermaid": "^11.17.2",
+    "mermaid": "^12.4.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
